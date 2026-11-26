@@ -741,18 +741,20 @@ function DefaultsPanel() {
           <h2>New batch defaults</h2>
           <p>Applied when you create batches from the admin portal.</p>
         </header>
-        <label className="as-field">
-          <span>Default batch duration (months)</span>
-          <input
-            type="number"
-            min={1}
-            max={24}
-            value={draft.defaultBatchDurationMonths}
-            onChange={(e) =>
-              patchDraft({ defaultBatchDurationMonths: Math.max(1, Number(e.target.value) || 1) })
-            }
-          />
-        </label>
+        <div className="as-form-grid">
+          <label className="as-field">
+            <span>Default batch duration (months)</span>
+            <input
+              type="number"
+              min={1}
+              max={24}
+              value={draft.defaultBatchDurationMonths}
+              onChange={(e) =>
+                patchDraft({ defaultBatchDurationMonths: Math.max(1, Number(e.target.value) || 1) })
+              }
+            />
+          </label>
+        </div>
       </section>
 
       <section className="as-block">
@@ -954,31 +956,48 @@ const TITLES = {
   notifications: ["Notifications", "Email and alert preferences"],
 };
 
-const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
-
 export default function Settings() {
-  const [searchParams] = useSearchParams();
-  const initialSection = searchParams.get("section");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sectionParam = searchParams.get("section");
   const [active, setActive] = useState(
-    TITLES[initialSection] ? initialSection : "appearance"
+    TITLES[sectionParam] ? sectionParam : "appearance"
   );
   const [query, setQuery] = useState("");
 
-  const filteredItems = useMemo(() => {
+  useEffect(() => {
+    if (TITLES[sectionParam] && sectionParam !== active) {
+      setActive(sectionParam);
+    }
+  }, [sectionParam]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return ALL_NAV_ITEMS;
-    return ALL_NAV_ITEMS.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q)
-    );
+    if (!q) return NAV_GROUPS;
+    return NAV_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q)
+      ),
+    })).filter((group) => group.items.length > 0);
   }, [query]);
+
+  const filteredItems = useMemo(
+    () => filteredGroups.flatMap((group) => group.items),
+    [filteredGroups]
+  );
 
   useEffect(() => {
     if (!filteredItems.some((item) => item.id === active) && filteredItems[0]) {
       setActive(filteredItems[0].id);
     }
   }, [filteredItems, active]);
+
+  const selectSection = (id) => {
+    setActive(id);
+    setSearchParams({ section: id }, { replace: true });
+  };
 
   const Panel = PANELS[active] || AppearancePanel;
   const [title, subtitle] = TITLES[active] || TITLES.appearance;
@@ -1001,32 +1020,46 @@ export default function Settings() {
         </label>
       </header>
 
-      <nav className="as-tabs" aria-label="Settings sections">
-        {filteredItems.length === 0 ? (
-          <p className="as-tabs-empty">No matching settings.</p>
-        ) : (
-          filteredItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`as-tab ${active === item.id ? "is-active" : ""}`}
-              onClick={() => setActive(item.id)}
-            >
-              <i className={`bi ${item.icon}`} aria-hidden="true" />
-              <span>{item.label}</span>
-            </button>
-          ))
-        )}
-      </nav>
+      <div className="as-layout">
+        <aside className="as-nav" aria-label="Settings sections">
+          {filteredGroups.length === 0 ? (
+            <p className="as-nav-empty">No matching settings.</p>
+          ) : (
+            filteredGroups.map((group) => (
+              <div key={group.id} className="as-nav-group">
+                <p className="as-nav-group-label">{group.label}</p>
+                <div className="as-nav-list" role="tablist" aria-orientation="vertical">
+                  {group.items.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active === item.id}
+                      className={`as-nav-item ${active === item.id ? "is-active" : ""}`}
+                      onClick={() => selectSection(item.id)}
+                    >
+                      <i className={`bi ${item.icon}`} aria-hidden="true" />
+                      <span className="as-nav-item-copy">
+                        <strong>{item.label}</strong>
+                        <em>{item.desc}</em>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
+        </aside>
 
-      <section className="as-main">
-        <div className="as-main-title">
-          <h2>{title}</h2>
-          <p>{subtitle}</p>
-        </div>
+        <section className="as-main">
+          <div className="as-main-title">
+            <h2>{title}</h2>
+            <p>{subtitle}</p>
+          </div>
 
-        <Panel />
-      </section>
+          <Panel />
+        </section>
+      </div>
     </div>
   );
 }
