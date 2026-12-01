@@ -61,7 +61,7 @@ export default function TrainerDailyReport() {
         </label>
       </header>
 
-      {isLoading || isFetching ? (
+      {isLoading ? (
         <Loader message="Loading daily report..." />
       ) : isError ? (
         <ErrorState
@@ -71,9 +71,10 @@ export default function TrainerDailyReport() {
         />
       ) : (
         <>
-          <div className="tdr-kpis">
+          {isFetching ? <p className="tdr-fetching">Updating…</p> : null}
+          <div className="tdr-kpis" role="list">
             {kpis.map((kpi) => (
-              <article key={kpi.label}>
+              <article key={kpi.label} role="listitem">
                 <span>{kpi.label}</span>
                 <strong>{kpi.value}</strong>
               </article>
@@ -88,7 +89,7 @@ export default function TrainerDailyReport() {
               ) : (
                 <ul>
                   {data.scheduledBatches.map((batch) => (
-                    <li key={batch.batchId}>
+                    <li key={String(batch.batchId)}>
                       <strong>{batch.batchName}</strong>
                       <span>{batch.timing || "Timing not set"}</span>
                     </li>
@@ -109,22 +110,28 @@ export default function TrainerDailyReport() {
                   <table>
                     <thead>
                       <tr>
-                        <th>Batch</th>
-                        <th>Time</th>
-                        <th>Attendance</th>
-                        <th>Status</th>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Attendance</th>
+                        <th scope="col">Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.sessions.map((session) => (
-                        <tr key={session.sessionId}>
+                        <tr key={String(session.sessionId)}>
                           <td>{session.batchName}</td>
                           <td>{formatTime(session.startTime)}</td>
                           <td>
                             {session.attendance.rate}% ({session.attendance.present}P /{" "}
                             {session.attendance.late}L / {session.attendance.absent}A)
                           </td>
-                          <td>{session.isLive ? "Live" : "Ended"}</td>
+                          <td>
+                            <span
+                              className={`tdr-status ${session.isLive ? "is-live" : "is-ended"}`}
+                            >
+                              {session.isLive ? "Live" : "Ended"}
+                            </span>
+                          </td>
                         </tr>
                       ))}
                     </tbody>

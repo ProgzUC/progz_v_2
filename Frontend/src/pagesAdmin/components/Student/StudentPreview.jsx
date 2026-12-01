@@ -80,6 +80,7 @@ const StudentPreview = ({ student, onCancel }) => {
     const payload = {
       ...formData,
       education: formData.qualification,
+      canAccessRecordings: Boolean(formData.canAccessRecordings),
     };
     delete payload.qualification;
 

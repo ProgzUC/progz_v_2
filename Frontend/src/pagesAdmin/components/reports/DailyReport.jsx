@@ -71,7 +71,7 @@ export default function DailyReport() {
           </label>
         </div>
 
-        {isLoading || isFetching ? (
+        {isLoading ? (
           <Loader message="Loading daily report..." inline />
         ) : isError ? (
           <ErrorState
@@ -81,9 +81,10 @@ export default function DailyReport() {
           />
         ) : (
           <>
-            <div className="kpi-row">
+            {isFetching ? <p className="fetching-note">Updating…</p> : null}
+            <div className="kpi-row" role="list">
               {kpis.map((kpi) => (
-                <article key={kpi.label} className="kpi">
+                <article key={kpi.label} className="kpi" role="listitem">
                   <span>{kpi.label}</span>
                   <strong>{kpi.value}</strong>
                 </article>
@@ -101,7 +102,7 @@ export default function DailyReport() {
                 ) : (
                   <ul className="list">
                     {data.scheduledBatches.map((batch) => (
-                      <li key={batch.batchId}>
+                      <li key={String(batch.batchId)}>
                         <strong>{batch.batchName}</strong>
                         <span>{batch.timing || "Timing not set"}</span>
                         <span>{batch.studentCount} students</span>
@@ -123,16 +124,16 @@ export default function DailyReport() {
                     <table>
                       <thead>
                         <tr>
-                          <th>Batch</th>
-                          <th>Trainer</th>
-                          <th>Time</th>
-                          <th>Attendance</th>
-                          <th>Status</th>
+                          <th scope="col">Batch</th>
+                          <th scope="col">Trainer</th>
+                          <th scope="col">Time</th>
+                          <th scope="col">Attendance</th>
+                          <th scope="col">Status</th>
                         </tr>
                       </thead>
                       <tbody>
                         {data.sessions.map((session) => (
-                          <tr key={session.sessionId}>
+                          <tr key={String(session.sessionId)}>
                             <td>{session.batchName}</td>
                             <td>{session.trainerName}</td>
                             <td>
@@ -143,7 +144,13 @@ export default function DailyReport() {
                               {session.attendance.rate}% ({session.attendance.present}P /{" "}
                               {session.attendance.late}L / {session.attendance.absent}A)
                             </td>
-                            <td>{session.isLive ? "Live" : "Ended"}</td>
+                            <td>
+                              <span
+                                className={`status-pill ${session.isLive ? "is-live" : "is-ended"}`}
+                              >
+                                {session.isLive ? "Live" : "Ended"}
+                              </span>
+                            </td>
                           </tr>
                         ))}
                       </tbody>

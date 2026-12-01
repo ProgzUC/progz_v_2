@@ -156,12 +156,22 @@ export default function StudentAttendance() {
                     <p className="attendance-daily-muted">Loading day summary…</p>
                 ) : (
                     <>
-                        <div className="attendance-daily-stats">
-                            <span>Scheduled: {daily?.scheduledBatches?.length ?? 0}</span>
-                            <span>Present: {daily?.studentDay?.summary?.present ?? 0}</span>
-                            <span>Late: {daily?.studentDay?.summary?.late ?? 0}</span>
-                            <span>Absent: {daily?.studentDay?.summary?.absent ?? 0}</span>
+                        <div className="attendance-daily-stats" role="list">
+                            <span role="listitem">Scheduled: {daily?.scheduledBatches?.length ?? 0}</span>
+                            <span role="listitem">Present: {daily?.studentDay?.summary?.present ?? 0}</span>
+                            <span role="listitem">Late: {daily?.studentDay?.summary?.late ?? 0}</span>
+                            <span role="listitem">Absent: {daily?.studentDay?.summary?.absent ?? 0}</span>
                         </div>
+                        {daily?.scheduledBatches?.length ? (
+                            <ul className="attendance-daily-schedule">
+                                {daily.scheduledBatches.map((batch) => (
+                                    <li key={String(batch.batchId)}>
+                                        <strong>{batch.batchName}</strong>
+                                        <span>{batch.timing || "Scheduled"}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : null}
                         {!daily?.studentDay?.entries?.length ? (
                             <p className="attendance-daily-muted">
                                 No class attendance recorded for this day yet.
@@ -169,9 +179,11 @@ export default function StudentAttendance() {
                         ) : (
                             <ul className="attendance-daily-list">
                                 {daily.studentDay.entries.map((entry) => (
-                                    <li key={entry.sessionId}>
+                                    <li key={String(entry.sessionId)}>
                                         <strong>{entry.batchName}</strong>
-                                        <span>{entry.status}</span>
+                                        <span className={`attendance-daily-status is-${String(entry.status || "").toLowerCase()}`}>
+                                            {entry.status}
+                                        </span>
                                     </li>
                                 ))}
                             </ul>

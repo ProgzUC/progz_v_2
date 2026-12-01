@@ -405,22 +405,56 @@
     font-size: 0.92rem;
 }
 
+.attendance-daily-schedule,
 .attendance-daily-list {
     list-style: none;
-    margin: 0;
+    margin: 0 0 10px;
     padding: 0;
     display: grid;
     gap: 8px;
 }
 
+.attendance-daily-schedule li,
 .attendance-daily-list li {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 10px;
     padding: 10px 12px;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     font-size: 0.92rem;
+}
+
+.attendance-daily-schedule li strong,
+.attendance-daily-list li strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.attendance-daily-status {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 650;
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.attendance-daily-status.is-present {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.attendance-daily-status.is-late {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.attendance-daily-status.is-absent {
+    background: #fef2f2;
+    color: #b91c1c;
 }
 
 @media (prefers-reduced-motion: reduce) {

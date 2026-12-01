@@ -194,7 +194,7 @@
 .admin-students-page .data-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 780px;
+  min-width: 920px;
   table-layout: fixed;
 }
 
@@ -237,19 +237,29 @@
   font-weight: 500;
 }
 
-/* Fixed column widths — S.No | Student | E-mail | Mobile No | Qualification | Actions */
+/* Fixed column widths — S.No | Student | E-mail | Mobile | Qualification | Recordings | Actions */
 .admin-students-page .data-table th:nth-child(1),
-.admin-students-page .data-table td:nth-child(1) { width: 56px; }
+.admin-students-page .data-table td:nth-child(1) { width: 52px; }
 .admin-students-page .data-table th:nth-child(2),
-.admin-students-page .data-table td:nth-child(2) { width: 22%; }
+.admin-students-page .data-table td:nth-child(2) { width: 20%; }
 .admin-students-page .data-table th:nth-child(3),
-.admin-students-page .data-table td:nth-child(3) { width: 28%; }
+.admin-students-page .data-table td:nth-child(3) { width: 22%; }
 .admin-students-page .data-table th:nth-child(4),
-.admin-students-page .data-table td:nth-child(4) { width: 16%; }
+.admin-students-page .data-table td:nth-child(4) { width: 12%; }
 .admin-students-page .data-table th:nth-child(5),
-.admin-students-page .data-table td:nth-child(5) { width: 18%; white-space: normal; }
+.admin-students-page .data-table td:nth-child(5) { width: 16%; white-space: normal; }
 .admin-students-page .data-table th:nth-child(6),
-.admin-students-page .data-table td:nth-child(6) { width: 130px; text-align: center; }
+.admin-students-page .data-table td:nth-child(6) {
+  width: 110px;
+  text-align: center;
+  vertical-align: middle;
+}
+.admin-students-page .data-table th:nth-child(7),
+.admin-students-page .data-table td:nth-child(7) {
+  width: 130px;
+  text-align: center;
+  vertical-align: middle;
+}
 
 .admin-students-page .person-chip {
   display: inline-flex;
@@ -454,6 +464,6 @@
   }
 
   .admin-students-page .data-table {
-    min-width: 640px;
+    min-width: 860px;
   }
 }

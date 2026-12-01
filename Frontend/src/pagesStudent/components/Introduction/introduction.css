@@ -309,6 +309,12 @@
   align-items: center;
 }
 
+.video-actions .play-button,
+.video-actions .download-button {
+  min-height: 40px;
+  justify-content: center;
+}
+
 .play-button,
 .download-button {
   background: var(--color-primary);

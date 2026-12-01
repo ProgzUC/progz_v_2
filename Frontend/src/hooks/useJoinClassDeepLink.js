@@ -45,13 +45,16 @@ export default function useJoinClassDeepLink() {
         } else {
           showSuccess("Opening class meeting…");
         }
+        clearParam();
       } catch (err) {
+        // Allow retry on the same joinBatch after a failed attempt
+        handledRef.current = null;
         showError(
           err.response?.data?.message || err.message || "Could not join class"
         );
+        clearParam();
       } finally {
         joiningRef.current = false;
-        clearParam();
       }
     })();
   }, [batchId, isPending, mutateAsync, setSearchParams]);
