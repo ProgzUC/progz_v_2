@@ -1,0 +1,135 @@
+.trainer-daily-page {
+  padding: 28px 0 48px;
+}
+
+.tdr-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.tdr-kicker {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.tdr-hero h1 {
+  margin: 0 0 6px;
+  font-size: 1.7rem;
+}
+
+.tdr-hero p {
+  margin: 0;
+  color: #64748b;
+}
+
+.tdr-date {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.tdr-date input {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.tdr-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.tdr-kpis article {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.tdr-kpis span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.tdr-kpis strong {
+  font-size: 1.2rem;
+}
+
+.tdr-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.35fr;
+  gap: 16px;
+}
+
+.tdr-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.tdr-card h2 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.tdr-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.tdr-card li {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.tdr-card li span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.tdr-table-wrap {
+  overflow-x: auto;
+}
+
+.tdr-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tdr-table-wrap th,
+.tdr-table-wrap td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+@media (max-width: 900px) {
+  .tdr-kpis,
+  .tdr-grid {
+    grid-template-columns: 1fr;
+  }
+}

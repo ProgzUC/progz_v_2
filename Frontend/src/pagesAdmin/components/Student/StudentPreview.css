@@ -250,6 +250,33 @@
   border-color: #a7f3d0;
 }
 
+.ep-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.ep-check-row input {
+  margin-top: 3px;
+}
+
+.ep-perm-status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ep-perm-status.is-on {
+  color: #047857;
+}
+
+.ep-perm-status.is-off {
+  color: #64748b;
+}
+
 .ep-sticky-actions {
   display: flex;
   justify-content: flex-end;

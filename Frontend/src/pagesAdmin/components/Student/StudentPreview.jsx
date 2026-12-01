@@ -375,6 +375,34 @@ const StudentPreview = ({ student, onCancel }) => {
         </section>
 
         <section className="ep-card">
+          <h2>Permissions</h2>
+          <div className="ep-grid">
+            <Field label="Class recordings" full>
+              {isEditing ? (
+                <label className="ep-check-row">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(formData.canAccessRecordings)}
+                    onChange={(e) =>
+                      setFormData({ ...formData, canAccessRecordings: e.target.checked })
+                    }
+                  />
+                  <span>
+                    Allow view &amp; download of class recordings
+                  </span>
+                </label>
+              ) : (
+                <p className={`ep-perm-status ${formData.canAccessRecordings ? "is-on" : "is-off"}`}>
+                  {formData.canAccessRecordings
+                    ? "Allowed — student can watch and download recordings"
+                    : "Blocked — student cannot access recordings"}
+                </p>
+              )}
+            </Field>
+          </div>
+        </section>
+
+        <section className="ep-card">
           <h2>Additional info</h2>
           <div className="ep-grid">
             <Field label="Zen course name">

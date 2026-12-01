@@ -6,6 +6,8 @@ import {
     endClass,
     getClassSessions,
     getBatchAttendanceReport,
+    getTrainerDailyReport,
+    getStudentDailyReport,
 } from "../api/classSessionApi";
 
 /**
@@ -85,5 +87,21 @@ export const useBatchAttendanceReport = (batchId) => {
         queryKey: ["batchAttendanceReport", batchId],
         queryFn: () => getBatchAttendanceReport(batchId),
         enabled: !!batchId,
+    });
+};
+
+export const useTrainerDailyReport = (date) => {
+    return useQuery({
+        queryKey: ["trainerDailyReport", date || "today"],
+        queryFn: () => getTrainerDailyReport(date),
+        refetchOnWindowFocus: false,
+    });
+};
+
+export const useStudentDailyReport = (date) => {
+    return useQuery({
+        queryKey: ["studentDailyReport", date || "today"],
+        queryFn: () => getStudentDailyReport(date),
+        refetchOnWindowFocus: false,
     });
 };

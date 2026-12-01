@@ -908,8 +908,8 @@ function NotificationsPanel() {
           <Toggle
             checked={draft.emailDigest}
             onChange={(v) => patchDraft({ emailDigest: v })}
-            label="Weekly digest"
-            description="Monday email summary only — does not appear in the notification bell"
+            label="Daily & weekly digest"
+            description="Daily 19:00 IST report plus Monday weekly email — does not appear in the bell"
           />
         </div>
       </section>

@@ -121,12 +121,46 @@ const Introduction = ({ sectionData, courseName, moduleName }) => {
   const materials = learningMaterialFiles.length > 0 ? learningMaterialFiles : learningMaterialFile;
   const challengeFiles = codeChallengeFiles.length > 0 ? codeChallengeFiles : codeChallengeFile;
   const classVideos = videos.length > 0 ? videos : videoReferences;
+  const recordingsLocked = Boolean(sectionData.recordingsLocked);
 
   const mainVideo = classVideos.length > 0 ? (typeof classVideos[0] === 'string' ? { url: classVideos[0] } : classVideos[0]) : null;
 
   const handlePlayVideo = () => {
     if (mainVideo?.url) {
       window.open(mainVideo.url, "_blank");
+    }
+  };
+
+  const handleDownloadVideo = async () => {
+    const url = mainVideo?.url;
+    if (!url) return;
+
+    const name = mainVideo?.name || mainVideo?.fileName || "class-recording";
+
+    if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {
+      const downloadUrl = url.replace("/upload/", "/upload/fl_attachment/");
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.setAttribute("download", name);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(url, "_blank");
     }
   };
 
@@ -225,7 +259,12 @@ const Introduction = ({ sectionData, courseName, moduleName }) => {
           <h2>Class Recordings</h2>
         </div>
 
-        {mainVideo ? (
+        {recordingsLocked ? (
+          <p className="text-muted p-3 recordings-locked">
+            Recordings are available for this lesson, but your account does not have access yet.
+            Ask your admin to enable <strong>Class recordings</strong> permission.
+          </p>
+        ) : mainVideo ? (
           <>
             <p className="section-description">
               <strong>Link:</strong>{" "}
@@ -236,7 +275,6 @@ const Introduction = ({ sectionData, courseName, moduleName }) => {
 
             <div className="video-card">
               <div className="video-thumbnail-container" onClick={handlePlayVideo} style={{ cursor: 'pointer' }}>
-                {/* Placeholder or real thumbnail logic */}
                 <div style={{ width: '100%', height: '100%', background: '#000', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <span style={{ color: '#fff' }}>Video Preview</span>
                 </div>
@@ -245,12 +283,22 @@ const Introduction = ({ sectionData, courseName, moduleName }) => {
 
               <div className="video-info">
                 <h3 className="video-title">Class Recording</h3>
-                <button className="play-button" onClick={handlePlayVideo}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ marginRight: '6px' }}>
-                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                  </svg>
-                  Play
-                </button>
+                <div className="video-actions">
+                  <button type="button" className="play-button" onClick={handlePlayVideo}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ marginRight: '6px' }}>
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Play
+                  </button>
+                  <button type="button" className="download-button" onClick={handleDownloadVideo}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                      <path d="M12 3v14" />
+                      <polyline points="6 12 12 18 18 12" />
+                      <path d="M5 21h14a2 2 0 0 0 2-2v-1" />
+                    </svg>
+                    Download
+                  </button>
+                </div>
               </div>
             </div>
           </>

@@ -4,7 +4,8 @@ import {
     fetchAttendanceAnalytics,
     fetchEnrollmentAnalytics,
     fetchTrainerUtilization,
-    fetchBatchHealth
+    fetchBatchHealth,
+    fetchDailyReport,
 } from '../api/reportApi';
 
 export const useOperationalSummary = () => {
@@ -43,6 +44,14 @@ export const useBatchHealth = () => {
     return useQuery({
         queryKey: ['batchHealth'],
         queryFn: fetchBatchHealth,
+        refetchOnWindowFocus: false,
+    });
+};
+
+export const useDailyReport = (date) => {
+    return useQuery({
+        queryKey: ['dailyReport', date || 'today'],
+        queryFn: () => fetchDailyReport(date),
         refetchOnWindowFocus: false,
     });
 };

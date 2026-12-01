@@ -428,6 +428,26 @@
   }
 }
 
+.admin-students-page .status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-students-page .status-pill.is-success {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.admin-students-page .status-pill.is-muted {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
 @media screen and (max-width: 480px) {
   .admin-students-page .page-title {
     font-size: 22px;

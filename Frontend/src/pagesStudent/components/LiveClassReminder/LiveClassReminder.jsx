@@ -145,21 +145,38 @@ export default function LiveClassReminder() {
     }
   };
 
-  const handleJoinClass = (e) => {
+  const handleJoinClass = async (e) => {
     e.stopPropagation();
 
-    // Trigger join mutation to record attendance timestamp
-    if (classInfo.batchId) {
-      joinClassMutation.mutate(classInfo.batchId);
-    }
-
-    if (classInfo.meetLink) {
-      window.open(classInfo.meetLink, "_blank", "noopener,noreferrer");
-    } else {
+    if (!classInfo.batchId) {
+      if (classInfo.meetLink) {
+        toast.info("Open class from My Courses so attendance can be recorded.");
+        return;
+      }
       toast.info("Class is starting! The meeting link will be posted by the instructor shortly.");
       if (classInfo.courseId) {
         navigate(`/student-dashboard/course-details/${classInfo.courseId}`);
       }
+      return;
+    }
+
+    if (joinClassMutation.isPending) return;
+
+    try {
+      const result = await joinClassMutation.mutateAsync(classInfo.batchId);
+      const link = result?.meetLink || classInfo.meetLink;
+      if (link) {
+        window.open(link, "_blank", "noopener,noreferrer");
+      } else {
+        toast.info("Meeting link is not available yet.");
+      }
+      if (result?.status) {
+        toast.success(`Marked ${result.status}`);
+      }
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || err.message || "Could not join class"
+      );
     }
   };
 
@@ -304,10 +321,19 @@ export default function LiveClassReminder() {
           type="button"
           className={`popup-btn-join ${isLiveNow ? "btn-glow-pulse" : ""}`}
           onClick={handleJoinClass}
+          disabled={joinClassMutation.isPending}
           aria-label={isLiveNow ? "Join live class now" : "Open class meeting"}
         >
           <BiVideo className="join-btn-icon" />
-          <span>{isLiveNow ? "Join Class Now" : isStartingSoon ? "Ready to Join" : "View Class Link"}</span>
+          <span>
+            {joinClassMutation.isPending
+              ? "Joining..."
+              : isLiveNow
+                ? "Join Class Now"
+                : isStartingSoon
+                  ? "Ready to Join"
+                  : "Join Class"}
+          </span>
           <BiLinkExternal className="join-btn-ext" />
         </button>
 

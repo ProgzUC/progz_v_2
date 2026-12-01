@@ -9,6 +9,7 @@ import { useTrainerBootstrap } from '../../../hooks/useTrainerBootstrap';
 const links = [
     { name: 'Dashboard', to: '/trainer-dashboard', end: true, icon: 'bi-grid-fill' },
     { name: 'My Batches', to: '/trainer-dashboard/batches', icon: 'bi-people-fill' },
+    { name: 'Daily Report', to: '/trainer-dashboard/daily-report', icon: 'bi-calendar-day' },
     { name: 'My Courses', to: '/trainer-dashboard/courses', icon: 'bi-book-half' },
 ];
 

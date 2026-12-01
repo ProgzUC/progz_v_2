@@ -20,6 +20,15 @@ export const fetchTrainerUtilization = () =>
 export const fetchBatchHealth = () => 
     axiosInstance.get('/admin/reports/batch-health').then(res => res.data);
 
+export const fetchDailyReport = (date) => {
+    const params = new URLSearchParams();
+    if (date) params.append('date', date);
+    const q = params.toString();
+    return axiosInstance
+        .get(`/admin/reports/daily${q ? `?${q}` : ''}`)
+        .then((res) => res.data);
+};
+
 // Download CSV direct endpoint approach, can also use frontend CSV gen
 export const downloadAttendanceCSV = async (batchId) => {
     const url = batchId 

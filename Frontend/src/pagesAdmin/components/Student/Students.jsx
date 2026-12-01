@@ -147,6 +147,7 @@ const Students = () => {
                     <th scope="col">E-mail</th>
                     <th scope="col">Mobile No</th>
                     <th scope="col">Qualification</th>
+                    <th scope="col">Recordings</th>
                     <th scope="col">Actions</th>
                   </tr>
                 </thead>
@@ -184,6 +185,18 @@ const Students = () => {
                                   <div key={i}>{line}</div>
                                 ))}
                             </div>
+                          </td>
+                          <td>
+                            <span
+                              className={`status-pill ${s.canAccessRecordings ? "is-success" : "is-muted"}`}
+                              title={
+                                s.canAccessRecordings
+                                  ? "Can view and download class recordings"
+                                  : "No recording access"
+                              }
+                            >
+                              {s.canAccessRecordings ? "Allowed" : "Blocked"}
+                            </span>
                           </td>
                           <td className="actions-cell">
                             <div className="admin-action-group">
@@ -226,7 +239,7 @@ const Students = () => {
                     })
                   ) : (
                     <tr>
-                      <td colSpan="6" className="empty-row">
+                      <td colSpan="7" className="empty-row">
                         No students found.
                       </td>
                     </tr>

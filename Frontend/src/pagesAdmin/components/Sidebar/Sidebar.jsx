@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { to: "/admin/approve-users", icon: "bi-check-circle", label: "Approve Users" },
   { to: "/admin/recycle-bin", icon: "bi-trash", label: "Recycle Bin" },
   { to: "/admin/reports", icon: "bi-pie-chart", label: "Reports & Analytics", end: true },
+  { to: "/admin/reports/daily", icon: "bi-calendar-day", label: "Daily Report" },
   { to: "/admin/reports/attendance", icon: "bi-calendar-check", label: "Attendance Reports" },
 ];
 

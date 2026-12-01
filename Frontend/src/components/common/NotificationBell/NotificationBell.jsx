@@ -34,7 +34,7 @@ const PREF_FIELDS = [
 
 const ADMIN_PREF_FIELDS = [
   ...PREF_FIELDS,
-  { key: "emailDigest", label: "Weekly digest", desc: "Monday summary of pending work and attendance" },
+  { key: "emailDigest", label: "Daily & weekly digest", desc: "Daily 19:00 IST report plus Monday weekly summary" },
 ];
 
 function relativeTime(value) {

@@ -29,3 +29,21 @@ export const getStudentAttendance = () =>
 // Get batch attendance report (admin/trainer)
 export const getBatchAttendanceReport = (batchId) =>
     axiosInstance.get(`/class-session/batch/${batchId}/report`).then(res => res.data);
+
+export const getTrainerDailyReport = (date) => {
+    const params = new URLSearchParams();
+    if (date) params.append("date", date);
+    const q = params.toString();
+    return axiosInstance
+        .get(`/class-session/daily-report${q ? `?${q}` : ""}`)
+        .then((res) => res.data);
+};
+
+export const getStudentDailyReport = (date) => {
+    const params = new URLSearchParams();
+    if (date) params.append("date", date);
+    const q = params.toString();
+    return axiosInstance
+        .get(`/class-session/student/me/daily${q ? `?${q}` : ""}`)
+        .then((res) => res.data);
+};

@@ -104,7 +104,7 @@ function LargeCourseCard({ course, onContinue }) {
                         <p className="large-title">{course.courseName}</p>
                         <span className="large-batch-pill">{course.batchName || "Enrolled"}</span>
                     </div>
-                    {meetLink && batchId ? (
+                    {batchId && meetLink ? (
                         <button
                             type="button"
                             className="student-join-class-btn"
@@ -114,16 +114,6 @@ function LargeCourseCard({ course, onContinue }) {
                             <i className="bi bi-camera-video-fill" aria-hidden="true"></i>
                             {joinClassMutation.isPending ? "Joining..." : "Join Class"}
                         </button>
-                    ) : meetLink ? (
-                        <a
-                            href={meetLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="student-join-class-btn"
-                        >
-                            <i className="bi bi-camera-video-fill" aria-hidden="true"></i>
-                            Join Class
-                        </a>
                     ) : null}
                 </div>
 
@@ -149,16 +139,16 @@ function LargeCourseCard({ course, onContinue }) {
                         <i className="bi bi-play-fill" aria-hidden="true"></i>
                         Continue
                     </button>
-                    {course.meetLink ? (
-                        <a
-                            href={course.meetLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                    {batchId && (course.meetLink || meetLink) ? (
+                        <button
+                            type="button"
                             className="student-live-meet-btn"
+                            onClick={handleJoinClass}
+                            disabled={joinClassMutation.isPending}
                         >
                             <i className="bi bi-camera-video" aria-hidden="true"></i>
-                            Join Live Class
-                        </a>
+                            {joinClassMutation.isPending ? "Joining..." : "Join Live Class"}
+                        </button>
                     ) : null}
                     {batchId ? (
                         <Link

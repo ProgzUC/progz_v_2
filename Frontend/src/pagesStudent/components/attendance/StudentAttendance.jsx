@@ -2,9 +2,19 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import "./StudentAttendance.css";
 import { useStudentAttendance } from "../../../hooks/useStudentAttendance";
+import { useStudentDailyReport } from "../../../hooks/useClassSession";
 import { useStudentBatches } from "../../../hooks/useStudentCourses";
 import Loader from "../../../components/common/Loader/Loader";
 import { ErrorState } from "../../../components/common/PageState";
+
+function todayIST() {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(new Date());
+}
 
 function useCountUp(target) {
     const [value, setValue] = useState(0);
@@ -47,6 +57,8 @@ function summarize(rows) {
 
 export default function StudentAttendance() {
     const { data, isLoading, isError, refetch } = useStudentAttendance();
+    const [dailyDate, setDailyDate] = useState(todayIST);
+    const { data: daily, isLoading: dailyLoading } = useStudentDailyReport(dailyDate);
     const { data: batchesData } = useStudentBatches();
     const [searchParams, setSearchParams] = useSearchParams();
     const selectedBatchId = searchParams.get("batchId") || "";
@@ -122,6 +134,51 @@ export default function StudentAttendance() {
                 <h2>My Attendance</h2>
                 <p>Presence, late joins, and absences across your batches.</p>
             </header>
+
+            <section className="attendance-daily-card" aria-label="Daily attendance">
+                <div className="attendance-daily-head">
+                    <div>
+                        <h3>Daily report</h3>
+                        <p>
+                            {daily?.weekday || "Today"} · {daily?.dateKey || dailyDate}
+                        </p>
+                    </div>
+                    <label className="attendance-daily-date">
+                        <span>Date</span>
+                        <input
+                            type="date"
+                            value={dailyDate}
+                            onChange={(e) => setDailyDate(e.target.value || todayIST())}
+                        />
+                    </label>
+                </div>
+                {dailyLoading ? (
+                    <p className="attendance-daily-muted">Loading day summary…</p>
+                ) : (
+                    <>
+                        <div className="attendance-daily-stats">
+                            <span>Scheduled: {daily?.scheduledBatches?.length ?? 0}</span>
+                            <span>Present: {daily?.studentDay?.summary?.present ?? 0}</span>
+                            <span>Late: {daily?.studentDay?.summary?.late ?? 0}</span>
+                            <span>Absent: {daily?.studentDay?.summary?.absent ?? 0}</span>
+                        </div>
+                        {!daily?.studentDay?.entries?.length ? (
+                            <p className="attendance-daily-muted">
+                                No class attendance recorded for this day yet.
+                            </p>
+                        ) : (
+                            <ul className="attendance-daily-list">
+                                {daily.studentDay.entries.map((entry) => (
+                                    <li key={entry.sessionId}>
+                                        <strong>{entry.batchName}</strong>
+                                        <span>{entry.status}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </>
+                )}
+            </section>
 
             <section className="attendance-summary" aria-label="Attendance summary">
                 <div className="attendance-ring-card">

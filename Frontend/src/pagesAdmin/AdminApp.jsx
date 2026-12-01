@@ -20,6 +20,7 @@ import ViewBatch from "./components/Batches/ViewBatch.jsx";
 import RecycleBin from "./components/RecycleBin/RecycleBin.jsx";
 import AttendanceReport from "./components/reports/AttendanceReport.jsx";
 import OperationalReports from "./components/reports/OperationalReports.jsx";
+import DailyReport from "./components/reports/DailyReport.jsx";
 import Settings from "./components/Settings/Settings.jsx";
 
 // AUTH COMPONENTS (legacy — routes commented; real auth is pagesAuth/login)
@@ -95,6 +96,7 @@ export default function AdminApp() {
                   <Route path="reports" element={<OperationalReports />} />
                   <Route path="reports/operational" element={<OperationalReports />} />
                   <Route path="reports/attendance" element={<AttendanceReport />} />
+                  <Route path="reports/daily" element={<DailyReport />} />
                 </Routes>
             </AdminLayout>
           }

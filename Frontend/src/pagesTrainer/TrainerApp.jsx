@@ -18,6 +18,8 @@ import { useCourse } from '../hooks/useCourses'
 import Loader from '../components/common/Loader/Loader'
 import TrainerStatus from './components/TrainerStatus'
 import AnnouncementBanner from '../components/common/AnnouncementBanner/AnnouncementBanner'
+import useJoinClassDeepLink from '../hooks/useJoinClassDeepLink'
+import TrainerDailyReport from './components/reports/TrainerDailyReport'
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -90,6 +92,8 @@ function CreateCoursePage() {
 }
 
 function TrainerApp() {
+  useJoinClassDeepLink();
+
   return (
     <div className="trainer-app">
       <Navbar />
@@ -99,6 +103,7 @@ function TrainerApp() {
           <Route index element={<Dashboard />} />
           <Route path="batches" element={<MyBatchs />} />
           <Route path="batches/:batchId" element={<BatchDetails />} />
+          <Route path="daily-report" element={<TrainerDailyReport />} />
           <Route path="courses" element={<MyCourses />} />
           <Route path="courses/new" element={<CreateCoursePage />} />
           <Route path="courses/:courseId/edit" element={<EditCoursePage />} />

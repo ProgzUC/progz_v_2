@@ -17,10 +17,12 @@ import Header from "./components/Header/Header";
 import CourseDetails from "./components/CourseDetails/CourseDetails";
 import AnnouncementBanner from "../components/common/AnnouncementBanner/AnnouncementBanner";
 import LiveClassReminder from "./components/LiveClassReminder/LiveClassReminder";
+import useJoinClassDeepLink from "../hooks/useJoinClassDeepLink";
 import "./StudentGlobal.css";
 
 export default function StudentApp() {
   const navigate = useNavigate();
+  useJoinClassDeepLink();
 
   const handleLogout = async () => {
     await logout();

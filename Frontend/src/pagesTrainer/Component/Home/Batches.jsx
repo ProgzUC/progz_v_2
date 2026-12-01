@@ -4,7 +4,8 @@ import { BsPeople, BsArrowRight, BsCheck2Square } from 'react-icons/bs';
 import { BiVideo, BiCopy, BiPlus, BiBookOpen } from 'react-icons/bi';
 import { HiOutlineClock, HiOutlineCalendar } from 'react-icons/hi';
 import { useTrainerCourses } from '../../../hooks/useTrainerCourses';
-import { showSuccess, showInfo } from '../../../utils/toast';
+import { useJoinClass } from '../../../hooks/useClassSession';
+import { showSuccess, showInfo, showError } from '../../../utils/toast';
 import './Batches.css';
 
 function getBatchInitials(name = '') {
@@ -18,6 +19,7 @@ const Active = ({ data }) => {
     const navigate = useNavigate();
     const batches = data?.activeBatches || [];
     const { data: courses } = useTrainerCourses();
+    const joinClassMutation = useJoinClass();
 
     const recentCourse = (courses && courses.length > 0) ? courses[0] : null;
 
@@ -47,6 +49,22 @@ const Active = ({ data }) => {
             }
         } else {
             showInfo('No meet link available for active batch.');
+        }
+    };
+
+    const handleJoinLiveClass = async () => {
+        const batchId = nextClass?.batchId || firstBatchId;
+        if (!batchId || joinClassMutation.isPending) return;
+
+        try {
+            const result = await joinClassMutation.mutateAsync(batchId);
+            const link = result?.meetLink || nextClass?.meetLink;
+            if (link) {
+                window.open(link, '_blank', 'noopener,noreferrer');
+            }
+            showSuccess('Opening class meeting…');
+        } catch (err) {
+            showError(err.response?.data?.message || err.message || 'Could not join class');
         }
     };
 
@@ -91,16 +109,16 @@ const Active = ({ data }) => {
                         </div>
 
                         <div className="td-live-actions">
-                            {nextClass.meetLink ? (
-                                <a
-                                    href={nextClass.meetLink}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                            {nextClass.meetLink || nextClass.batchId ? (
+                                <button
+                                    type="button"
                                     className="td-btn td-btn-primary"
+                                    onClick={handleJoinLiveClass}
+                                    disabled={joinClassMutation.isPending || !(nextClass.batchId || firstBatchId)}
                                 >
                                     <BiVideo aria-hidden="true" />
-                                    Join live class
-                                </a>
+                                    {joinClassMutation.isPending ? 'Joining...' : 'Join live class'}
+                                </button>
                             ) : (
                                 <button type="button" className="td-btn td-btn-muted" disabled>
                                     <BiVideo aria-hidden="true" />
