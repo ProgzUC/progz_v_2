@@ -52,14 +52,14 @@ export async function confirmAction({
         </div>
       ),
       {
-        position: "top-right",
+        position: "top-center",
         autoClose: false,
         closeOnClick: false,
         draggable: false,
         closeButton: true,
         theme: "colored",
         className: "toast-confirm-toast",
-        style: { zIndex: 200000 },
+        style: { zIndex: 2147483000 },
         onClose: () => finish(false),
       }
     );

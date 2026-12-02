@@ -115,14 +115,14 @@ export async function promptInput({
         />
       ),
       {
-        position: "top-right",
+        position: "top-center",
         autoClose: false,
         closeOnClick: false,
         draggable: false,
         closeButton: true,
         theme: "colored",
         className: "toast-confirm-toast toast-confirm-toast--prompt",
-        style: { zIndex: 200000 },
+        style: { zIndex: 2147483000 },
         onClose: () => finish(null),
       }
     );

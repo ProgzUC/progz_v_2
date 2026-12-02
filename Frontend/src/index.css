@@ -130,9 +130,24 @@ body:has(.loader-container) .loader-container {
   align-items: center;
 }
 
-/* Toasts must sit above modals/overlays (course title modal uses z-index 10000) */
+/* Toasts portaled to body — always above modals / admin chrome */
 .Toastify__toast-container {
-  z-index: 200000 !important;
+  z-index: 2147483000 !important;
+  position: fixed !important;
+  pointer-events: none;
+}
+
+.Toastify__toast-container--top-center {
+  top: 16px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(420px, calc(100vw - 24px)) !important;
+}
+
+.Toastify__toast-container .Toastify__toast {
+  pointer-events: auto;
+  margin-bottom: 8px !important;
 }
 
 /* Removed forced option styles to allow browser defaults for better visibility */

@@ -1,19 +1,18 @@
 import { toast } from "react-toastify";
 
 const baseToastOptions = {
-  position: "top-right",
-  // Stay above modals/overlays (e.g. course title modal at z-index 10000)
-  style: { zIndex: 200000 },
+  position: "top-center",
+  style: { zIndex: 2147483000 },
 };
 
 export const showSuccess = (message) =>
-  toast.success(message, { ...baseToastOptions, autoClose: 2500 });
+  toast.success(message, { ...baseToastOptions, autoClose: 3000 });
 
 export const showError = (message) =>
-  toast.error(message, { ...baseToastOptions, autoClose: 3500 });
+  toast.error(message, { ...baseToastOptions, autoClose: 4500 });
 
 export const showWarning = (message) =>
-  toast.warn(message, { ...baseToastOptions, autoClose: 3000 });
+  toast.warn(message, { ...baseToastOptions, autoClose: 4000 });
 
 export const showInfo = (message) =>
-  toast.info(message, { ...baseToastOptions, autoClose: 2500 });
+  toast.info(message, { ...baseToastOptions, autoClose: 3000 });
