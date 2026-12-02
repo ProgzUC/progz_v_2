@@ -36,6 +36,7 @@ const SignIn = () => {
 
   const [forgotEmail, setForgotEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -61,6 +62,7 @@ const SignIn = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setFormError("");
     if (!validateLogin()) return;
 
     setLoading(true);
@@ -70,7 +72,9 @@ const SignIn = () => {
       const role = data.role ?? data.user?.role ?? data?.data?.user?.role ?? data?.data?.role;
       const home = homeForRole(role);
       if (!home) {
-        showError("Invalid role");
+        const msg = "Invalid role";
+        setFormError(msg);
+        showError(msg);
         return;
       }
 
@@ -79,10 +83,13 @@ const SignIn = () => {
         ? requested
         : home;
 
+      setFormError("");
       showSuccess("Logged in successfully");
       navigate(destination);
     } catch (err) {
-      showError(err.message || "Login failed");
+      const msg = err.message || "Invalid email or password";
+      setFormError(msg);
+      showError(msg);
     } finally {
       setLoading(false);
     }
@@ -134,6 +141,7 @@ const SignIn = () => {
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
+                        if (formError) setFormError("");
                         if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: "" }));
                       }}
                       autoComplete="username"
@@ -159,6 +167,7 @@ const SignIn = () => {
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
+                        if (formError) setFormError("");
                         if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: "" }));
                       }}
                       autoComplete="current-password"
@@ -195,6 +204,12 @@ const SignIn = () => {
                     Forgot Password?
                   </button>
                 </div>
+
+                {formError ? (
+                  <div className="auth-form-error" role="alert">
+                    {formError}
+                  </div>
+                ) : null}
 
                 <button className="login-btn" type="submit" disabled={loading}>
                   {loading ? "Logging in..." : "Login"}

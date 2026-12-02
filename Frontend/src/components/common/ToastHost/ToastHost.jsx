@@ -12,12 +12,13 @@ export default function ToastHost() {
     <ToastContainer
       position="top-center"
       newestOnTop
-      closeOnClick
+      closeOnClick={false}
       pauseOnHover
+      pauseOnFocusLoss
       draggable={false}
       theme="colored"
       limit={4}
-      autoClose={3500}
+      autoClose={5000}
       style={{ zIndex: 2147483000 }}
       toastStyle={{ zIndex: 2147483000 }}
     />,
