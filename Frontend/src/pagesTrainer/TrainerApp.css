@@ -29,6 +29,12 @@
 
 .trainer-app .main-content {
   width: 100%;
+  overflow-x: hidden;
+}
+
+.trainer-app .trainer-tasks-page,
+.trainer-app .trainer-daily-page {
+  padding-top: calc(var(--navbar-height, 70px) + 28px);
 }
 
 /* Higher specificity than `.trainer-app .container` so top spacing is not wiped */

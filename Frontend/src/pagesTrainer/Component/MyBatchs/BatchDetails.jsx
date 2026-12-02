@@ -9,6 +9,7 @@ import TrainerStatus from '../../components/TrainerStatus';
 import TrainerAttendancePanel from '../../components/attendance/TrainerAttendancePanel';
 import AttendanceHistory from '../../components/attendance/AttendanceHistory';
 import TrainerAnnouncePanel from './TrainerAnnouncePanel';
+import AssignTaskModal from '../Tasks/AssignTaskModal';
 import { showError, showInfo } from "../../../utils/toast";
 
 const BATCH_TABS = ['students', 'sections', 'attendance', 'announce'];
@@ -83,6 +84,7 @@ const BatchDetailsContent = ({
     const primaryCourseId = String(batch.primaryCourseId || "");
     const [selectedCourseId, setSelectedCourseId] = useState("");
     const [expandedModuleKeys, setExpandedModuleKeys] = useState(() => new Set());
+    const [assignOpen, setAssignOpen] = useState(false);
 
     const curricula = useMemo(() => {
         if (Array.isArray(batch.curricula) && batch.curricula.length) {
@@ -321,10 +323,21 @@ const BatchDetailsContent = ({
 
             {activeTab === 'students' && (
                 <section className="students-section">
-                    <div className="section-header">
-                        <div>
+                    <div className="section-header students-section-header">
+                        <div className="students-section-copy">
                             <h2 className="section-title">Batch Students</h2>
                             <p className="section-subtitle">Everyone enrolled in this batch</p>
+                        </div>
+                        <div className="students-section-actions">
+                            <button
+                                type="button"
+                                className="batch-assign-task-btn"
+                                onClick={() => setAssignOpen(true)}
+                                disabled={students.length === 0}
+                            >
+                                <i className="bi bi-journal-plus" aria-hidden="true" />
+                                Assign Task
+                            </button>
                         </div>
                     </div>
                     <div className="table-container">
@@ -525,6 +538,13 @@ const BatchDetailsContent = ({
             {activeTab === 'announce' && (
                 <TrainerAnnouncePanel batchId={batchId} students={students} />
             )}
+
+            <AssignTaskModal
+                open={assignOpen}
+                onClose={() => setAssignOpen(false)}
+                batchId={batchId}
+                students={students}
+            />
         </div>
     );
 };

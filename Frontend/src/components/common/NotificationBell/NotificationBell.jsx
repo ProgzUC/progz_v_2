@@ -17,6 +17,7 @@ const TYPE_META = {
   rejection: { icon: "bi-x-circle", label: "Rejection" },
   pending_approval: { icon: "bi-person-check", label: "Needs review" },
   batch_assignment: { icon: "bi-people", label: "Batch" },
+  assignment_assigned: { icon: "bi-journal-check", label: "Task" },
   class_reminder: { icon: "bi-clock", label: "Class" },
   attendance_warning: { icon: "bi-exclamation-triangle", label: "Attendance" },
   admin_event: { icon: "bi-megaphone", label: "Notice" },

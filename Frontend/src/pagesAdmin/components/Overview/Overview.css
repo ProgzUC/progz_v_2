@@ -287,8 +287,118 @@
 /* ── Stats ── */
 .admin-overview-page .quick-actions {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--spacing-md);
+}
+
+.admin-overview-page .today-classes-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px 20px;
+  box-shadow: var(--shadow-xs);
+}
+
+.admin-overview-page .today-classes-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.admin-overview-page .today-classes-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-bright);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-overview-page .today-classes-link:hover {
+  text-decoration: underline;
+}
+
+.admin-overview-page .today-classes-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+}
+
+.admin-overview-page .today-classes-label {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.admin-overview-page .today-classes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-overview-page .today-classes-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.admin-overview-page .today-classes-list li strong {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-overview-page .today-classes-list li span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.admin-overview-page .today-sessions-list li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.admin-overview-page .today-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-overview-page .today-kpi {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.admin-overview-page .today-kpi span {
+  display: block;
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  margin-bottom: 4px;
+}
+
+.admin-overview-page .today-kpi strong {
+  font-size: 1.15rem;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
 }
 
 .admin-overview-page .quick-action {
@@ -731,6 +841,15 @@
 
   .admin-overview-page .quick-actions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-overview-page .today-classes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-overview-page .today-classes-list li {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 
   .admin-overview-page .stats-row,

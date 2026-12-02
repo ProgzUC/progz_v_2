@@ -1,0 +1,200 @@
+.trainer-tasks-page {
+  padding: calc(var(--navbar-height, 70px) + 28px) 24px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.trainer-tasks-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.trainer-tasks-hero > div {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.trainer-tasks-hero h1 {
+  margin: 0 0 6px;
+  font-size: 1.65rem;
+  letter-spacing: -0.03em;
+}
+
+.trainer-tasks-hero p {
+  margin: 0;
+  color: #64748b;
+}
+
+.trainer-tasks-back {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #059669;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.trainer-tasks-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #10a879;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.trainer-tasks-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.trainer-tasks-section-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.trainer-tasks-desc {
+  margin: 0;
+  white-space: pre-wrap;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.trainer-tasks-links {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.trainer-tasks-table-wrap {
+  overflow-x: auto;
+}
+
+.trainer-tasks-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.trainer-tasks-table-wrap th,
+.trainer-tasks-table-wrap td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: top;
+  font-size: 14px;
+}
+
+.trainer-tasks-table-wrap th {
+  color: #64748b;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.status-chip {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.status-chip.status-submitted,
+.status-chip.status-late,
+.status-chip.status-reviewed {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.status-chip.status-overdue {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.status-chip.status-needs_changes {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.submission-bits {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.submission-bits a {
+  color: #059669;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.feedback-box textarea {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.feedback-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.feedback-actions button {
+  border: none;
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: #10a879;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feedback-actions button.ghost {
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+}
+
+@media (max-width: 768px) {
+  .trainer-tasks-page {
+    padding: calc(var(--navbar-height, 70px) + 16px) 16px 40px;
+  }
+
+  .trainer-tasks-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .trainer-tasks-cta {
+    width: 100%;
+  }
+}

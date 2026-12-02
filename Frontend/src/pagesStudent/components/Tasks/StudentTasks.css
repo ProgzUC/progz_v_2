@@ -1,0 +1,329 @@
+.today-tasks-strip {
+  padding: 0 40px 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.today-tasks-strip-inner {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.today-tasks-strip-head,
+.today-tasks-strip.is-empty .today-tasks-strip-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.today-tasks-strip h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.today-tasks-strip p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.today-tasks-strip a {
+  color: #059669;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.today-tasks-strip ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.today-tasks-strip li a {
+  display: block;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: inherit;
+  font-weight: 500;
+}
+
+.today-tasks-strip li strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.today-tasks-strip li span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.student-tasks-page {
+  padding: 24px 40px 48px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.student-tasks-hero {
+  margin-bottom: 16px;
+}
+
+.student-tasks-hero h1 {
+  margin: 0 0 6px;
+  font-size: 1.65rem;
+  letter-spacing: -0.03em;
+}
+
+.student-tasks-hero p {
+  margin: 0;
+  color: #64748b;
+}
+
+.student-tasks-back {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #059669;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.student-tasks-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.student-tasks-tabs button {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.student-tasks-tabs button span {
+  background: #f1f5f9;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 12px;
+}
+
+.student-tasks-tabs button.active {
+  background: #ecfdf5;
+  border-color: #10a879;
+  color: #047857;
+}
+
+.student-tasks-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.student-tasks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.student-tasks-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.student-tasks-list strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.student-tasks-list span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.student-tasks-meta {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.student-tasks-meta em {
+  font-style: normal;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pill {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.pill-today,
+.pill-submitted,
+.pill-late,
+.pill-reviewed {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.pill-overdue {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.pill-needs_changes {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 22px;
+}
+
+.prewrap {
+  white-space: pre-wrap;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.task-meta-dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.task-meta-dl dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.task-meta-dl dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.submit-panel {
+  border: 1px solid #eef2f7;
+  border-radius: 14px;
+  padding: 14px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.submit-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.submit-panel input,
+.submit-panel textarea {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  background: #fff;
+}
+
+.submit-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 11px 14px;
+  background: #10a879;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.needs-changes-banner {
+  background: #fff7ed;
+  color: #c2410c;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 600;
+}
+
+.feedback-note {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.file-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .detail-grid,
+  .task-meta-dl,
+  .today-tasks-strip ul {
+    grid-template-columns: 1fr;
+  }
+
+  .today-tasks-strip,
+  .student-tasks-page {
+    padding: 20px 16px 40px;
+  }
+
+  .student-tasks-list a {
+    flex-direction: column;
+  }
+
+  .student-tasks-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+}

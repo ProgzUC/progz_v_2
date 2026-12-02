@@ -9,108 +9,63 @@
 }
 
 .admin-students-page .page-hero {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  padding-right: 280px;
 }
 
 .admin-students-page .page-title {
-  font-size: 1.65rem;
-  font-weight: 800;
+  font-size: 28px;
+  font-weight: 700;
   color: var(--color-text);
   margin: 0 0 6px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 
 .admin-students-page .page-subtitle {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 14px;
   font-weight: 400;
   color: var(--color-text-secondary);
   line-height: 1.45;
   max-width: 560px;
 }
 
-.admin-students-page .content-card {
-  background: #fff;
-  padding: 22px 24px 26px;
-  border-radius: 18px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-  min-height: 420px;
-  overflow: hidden;
-}
-
-.admin-students-page .card-toolbar {
+.admin-students-page .top-row {
   display: flex;
-  align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #e2e8f0;
+  gap: 14px;
 }
 
-.admin-students-page .toolbar-copy {
-  min-width: 0;
-}
-
-.admin-students-page .card-kicker {
-  margin: 0 0 4px;
-  font-size: 0.72rem;
-  font-weight: 750;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #059669;
-}
-
-.admin-students-page .card-title-row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0;
-}
-
-.admin-students-page .card-title {
-  font-size: 1.1rem;
-  font-weight: 750;
-  color: var(--color-text);
-  margin: 0;
-  letter-spacing: -0.02em;
-}
-
-.admin-students-page .card-count {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-muted);
-}
-
-.admin-students-page .toolbar-actions {
+.admin-students-page .search-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-left: auto;
+  width: 100%;
 }
 
 .admin-students-page .search-box {
   position: relative;
-  width: 240px;
-  max-width: 100%;
+  flex: 1 1 280px;
+  max-width: 420px;
 }
 
 .admin-students-page .search-box input {
   width: 100%;
-  padding: 10px 14px 10px 38px;
+  padding: 11px 16px 11px 42px;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   font-size: 14px;
   outline: none;
   color: var(--color-text);
-  background: #f8fafc !important;
-  min-height: 42px;
+  background: var(--color-surface) !important;
+  min-height: 44px;
   box-sizing: border-box;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .admin-students-page .search-box input::placeholder {
@@ -119,56 +74,55 @@
 
 .admin-students-page .search-box input:focus {
   border-color: var(--color-primary-muted) !important;
-  background: #fff !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-bright) 14%, transparent);
 }
 
 .admin-students-page .search-box i {
   position: absolute;
-  left: 12px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .admin-students-page .btn-secondary {
   background: #fff;
   color: var(--color-text);
-  border: 1px solid #e2e8f0;
-  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  padding: 11px 16px;
   border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  min-height: 42px;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  min-height: 44px;
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .admin-students-page .btn-secondary:hover {
-  background: #f8fafc;
+  background: var(--color-bg-muted);
   border-color: #cbd5e1;
-  color: var(--color-text);
 }
 
 .admin-students-page .create-btn {
   background: var(--color-primary-bright);
   color: #fff;
   border: none;
-  padding: 10px 16px;
+  padding: 11px 18px;
   border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  min-height: 42px;
+  min-height: 44px;
+  margin-left: auto;
   transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
   box-shadow: 0 1px 2px rgba(5, 150, 105, 0.2);
 }
@@ -177,6 +131,36 @@
   background: var(--color-primary-hover);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+}
+
+.admin-students-page .content-card {
+  background: var(--color-surface);
+  padding: 24px 28px 28px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+  min-height: 420px;
+  overflow: hidden;
+}
+
+.admin-students-page .card-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.admin-students-page .card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.admin-students-page .card-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 .admin-students-page .page-error {
@@ -251,13 +235,13 @@
 .admin-students-page .data-table th:nth-child(6),
 .admin-students-page .data-table td:nth-child(6) {
   width: 110px;
-  text-align: center;
+  text-align: left;
   vertical-align: middle;
 }
 .admin-students-page .data-table th:nth-child(7),
 .admin-students-page .data-table td:nth-child(7) {
   width: 130px;
-  text-align: center;
+  text-align: left;
   vertical-align: middle;
 }
 
@@ -313,7 +297,7 @@
 }
 
 .admin-students-page .actions-cell {
-  text-align: center;
+  text-align: left;
   width: 130px;
 }
 
@@ -412,23 +396,24 @@
     font-size: 24px;
   }
 
-  .admin-students-page .card-toolbar {
+  .admin-students-page .page-hero {
+    padding-right: 0;
+  }
+
+  .admin-students-page .search-actions {
+    flex-direction: column;
     align-items: stretch;
   }
 
-  .admin-students-page .toolbar-actions {
-    width: 100%;
-    margin-left: 0;
-  }
-
   .admin-students-page .search-box {
-    flex: 1 1 100%;
+    max-width: none;
     width: 100%;
   }
 
   .admin-students-page .btn-secondary,
   .admin-students-page .create-btn {
-    flex: 1 1 auto;
+    margin-left: 0;
+    width: 100%;
     justify-content: center;
   }
 

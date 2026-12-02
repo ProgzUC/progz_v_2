@@ -12,6 +12,9 @@ import Introduction from "./components/Introduction/Introduction";
 import StudentAttendance from "./components/attendance/StudentAttendance";
 import CompilerPage from "./components/Compiler/CompilerPage";
 import MyBatches from "./components/MyBatches/MyBatches";
+import StudentTasks from "./components/Tasks/StudentTasks";
+import StudentTaskDetail from "./components/Tasks/StudentTaskDetail";
+import TodayTasksStrip from "./components/Tasks/TodayTasksStrip";
 
 import Header from "./components/Header/Header";
 import CourseDetails from "./components/CourseDetails/CourseDetails";
@@ -40,6 +43,7 @@ export default function StudentApp() {
           <Route path="/" element={
             <>
               <Hero />
+              <TodayTasksStrip />
               <Courses />
             </>
           } />
@@ -50,6 +54,8 @@ export default function StudentApp() {
           <Route path="/certificate" element={<CertificateView />} />
           <Route path="/my-courses" element={<Dashboard />} />
           <Route path="/my-batches" element={<MyBatches />} />
+          <Route path="/tasks" element={<StudentTasks />} />
+          <Route path="/tasks/:taskId" element={<StudentTaskDetail />} />
           <Route path="/compiler" element={<CompilerPage />} />
           <Route path="/my-attendance" element={<StudentAttendance />} />
         </Routes>

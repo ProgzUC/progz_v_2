@@ -20,6 +20,8 @@ import TrainerStatus from './components/TrainerStatus'
 import AnnouncementBanner from '../components/common/AnnouncementBanner/AnnouncementBanner'
 import useJoinClassDeepLink from '../hooks/useJoinClassDeepLink'
 import TrainerDailyReport from './components/reports/TrainerDailyReport'
+import TrainerTasks from './Component/Tasks/TrainerTasks'
+import TrainerTaskDetail from './Component/Tasks/TrainerTaskDetail'
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -103,6 +105,8 @@ function TrainerApp() {
           <Route index element={<Dashboard />} />
           <Route path="batches" element={<MyBatchs />} />
           <Route path="batches/:batchId" element={<BatchDetails />} />
+          <Route path="tasks" element={<TrainerTasks />} />
+          <Route path="tasks/:taskId" element={<TrainerTaskDetail />} />
           <Route path="daily-report" element={<TrainerDailyReport />} />
           <Route path="courses" element={<MyCourses />} />
           <Route path="courses/new" element={<CreateCoursePage />} />

@@ -8,6 +8,7 @@ import { ErrorState } from "../../../components/common/PageState";
 import NotificationBell from "../../../components/common/NotificationBell/NotificationBell";
 import AdminAccountMenu from "../AdminAccountMenu/AdminAccountMenu";
 import { useAdminDashboard } from "../../../hooks/useAdminStats";
+import { useDailyReport } from "../../../hooks/useReports";
 import { getStoredUser } from "../../../utils/authStorage";
 import { useAdminTheme } from "../../context/AdminThemeContext";
 
@@ -29,10 +30,20 @@ const MotionLink = motion.create(Link);
 
 const QUICK_ACTIONS = [
   { to: "/admin/enroll", icon: "bi-person-plus", label: "Enroll Students", hint: "Add students to a batch" },
+  { to: "/admin/reports/daily", icon: "bi-calendar-day", label: "Daily Report", hint: "Today's classes" },
   { to: "/admin/reports/attendance", icon: "bi-calendar-check", label: "Attendance Reports", hint: "Batch attendance" },
   { to: "/admin/reports", icon: "bi-pie-chart", label: "Reports", hint: "Academy analytics" },
   { to: "/admin/sync", icon: "bi-arrow-repeat", label: "Sync", hint: "Sync from Zen" },
 ];
+
+function todayIST() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
 
 const avatarFallback = (name = "User") =>
   `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0B3D2E&color=fff&size=64`;
@@ -204,6 +215,11 @@ const Overview = () => {
     isError,
     refetch,
   } = useAdminDashboard({ startDate: range.startDate, endDate: range.endDate });
+
+  const todayKey = useMemo(() => todayIST(), []);
+  const { data: dailyReport, isLoading: dailyLoading } = useDailyReport(todayKey);
+  const todayClasses = dailyReport?.scheduledBatches || [];
+  const todaySessions = dailyReport?.sessions || [];
 
   const user = getStoredUser();
   const rawName = String(user?.name || "Admin").trim();
@@ -541,6 +557,76 @@ const Overview = () => {
       </section>
 
       <div className="stats-row">{topCards.map(renderStatCard)}</div>
+
+      <section className="today-classes-card" aria-label="Today's classes">
+        <div className="card-head today-classes-head">
+          <div>
+            <h2 className="chart-title">Today&apos;s classes</h2>
+            <span className="card-sub">
+              {dailyReport?.weekday || "Today"} · {dailyReport?.dateKey || todayKey} (IST)
+            </span>
+          </div>
+          <Link to="/admin/reports/daily" className="today-classes-link">
+            Open daily report
+            <i className="bi bi-arrow-right" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {dailyLoading ? (
+          <p className="empty-note">Loading today&apos;s schedule…</p>
+        ) : (
+          <div className="today-classes-grid">
+            <div className="today-classes-col">
+              <h3 className="today-classes-label">Scheduled</h3>
+              {todayClasses.length === 0 ? (
+                <p className="empty-note">No classes scheduled for today.</p>
+              ) : (
+                <ul className="today-classes-list">
+                  {todayClasses.slice(0, 5).map((batch) => (
+                    <li key={String(batch.batchId)}>
+                      <strong>{batch.batchName}</strong>
+                      <span>{batch.timing || "Timing not set"}</span>
+                      <span>{batch.studentCount ?? 0} students</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="today-classes-col">
+              <h3 className="today-classes-label">Sessions / attendance</h3>
+              <div className="today-kpi-row">
+                <div className="today-kpi">
+                  <span>Sessions</span>
+                  <strong>{dailyReport?.totals?.sessions ?? todaySessions.length}</strong>
+                </div>
+                <div className="today-kpi">
+                  <span>Attendance</span>
+                  <strong>{dailyReport?.totals?.rate ?? 0}%</strong>
+                </div>
+                <div className="today-kpi">
+                  <span>Pending</span>
+                  <strong>{dailyReport?.pendingApprovals ?? numbers.pending}</strong>
+                </div>
+              </div>
+              {todaySessions.length > 0 ? (
+                <ul className="today-classes-list today-sessions-list">
+                  {todaySessions.slice(0, 4).map((session) => (
+                    <li key={String(session.sessionId || session._id || session.batchName)}>
+                      <strong>{session.batchName || "Session"}</strong>
+                      <span>
+                        {session.isLive ? "Live" : "Ended"}
+                        {session.attendance?.rate != null ? ` · ${session.attendance.rate}%` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="empty-note">No sessions started yet today.</p>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
 
       <div className="charts-row">
         <MotionDiv className="chart-card enrollment-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

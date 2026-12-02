@@ -1,14 +1,26 @@
 .trainer-daily-page {
-  padding: 28px 0 48px;
+  padding: calc(var(--navbar-height, 70px) + 28px) 24px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .tdr-hero {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  align-items: flex-end;
+  align-items: flex-start;
   margin-bottom: 22px;
   flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.tdr-hero > div {
+  min-width: 0;
+  flex: 1 1 260px;
 }
 
 .tdr-kicker {
@@ -205,6 +217,15 @@
 }
 
 @media (max-width: 900px) {
+  .trainer-daily-page {
+    padding: calc(var(--navbar-height, 70px) + 16px) 16px 40px;
+  }
+
+  .tdr-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .tdr-kpis,
   .tdr-grid {
     grid-template-columns: 1fr;

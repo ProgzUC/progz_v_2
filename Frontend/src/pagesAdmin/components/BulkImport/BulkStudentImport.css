@@ -341,11 +341,11 @@
 }
 
 .bulk-import-panel.embedded-panel {
-  border: none;
-  background: #f8fafc;
+  border: 1px solid #eef2f7;
+  background: transparent;
   box-shadow: none;
-  border-radius: 14px;
-  padding: 18px 18px 20px;
+  border-radius: 12px;
+  padding: 16px 16px 18px;
 }
 
 .bulk-import-embedded {

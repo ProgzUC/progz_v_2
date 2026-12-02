@@ -44,7 +44,7 @@ export default function TrainerDailyReport() {
   }, [data]);
 
   return (
-    <section className="trainer-daily-page container">
+    <section className="trainer-daily-page">
       <header className="tdr-hero">
         <div>
           <p className="tdr-kicker">Reports</p>
