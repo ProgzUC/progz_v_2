@@ -94,10 +94,25 @@ const CourseCurriculumEditor = ({ course, setCourse, errors, setErrors, openLigh
   };
 
   const addSection = (mIndex) => {
-    const updated = [...course.modules];
-    updated[mIndex].sections.push(createEmptySection());
-    setCourse({ ...course, modules: updated });
-    setActiveSectionIndex(updated[mIndex].sections.length - 1);
+    const newSection = createEmptySection();
+    const nextIndex = course.modules[mIndex]?.sections?.length || 0;
+    setCourse((prev) => {
+      const modules = prev.modules.map((mod, i) => {
+        if (i !== mIndex) return mod;
+        return { ...mod, sections: [...(mod.sections || []), newSection] };
+      });
+      return { ...prev, modules };
+    });
+    // Append below existing sections; Add button stays last in the list
+    setActiveSectionIndex(nextIndex);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        sectionRefs.current[newSection.id]?.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      });
+    });
   };
 
   const removeSection = async (mIndex, sIndex) => {

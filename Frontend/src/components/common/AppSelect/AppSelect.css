@@ -94,6 +94,11 @@
   font-size: 12px;
   color: var(--color-text-muted, #8B9AAB);
   pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.app-select.is-open .app-select-chevron {
+  transform: translateY(-50%) rotate(180deg);
 }
 
 .app-select-panel {
@@ -167,6 +172,15 @@
   padding: 0;
   font-size: 14px;
   line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.app-select-search-clear.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
 }
 
 .app-select-search-clear:hover {

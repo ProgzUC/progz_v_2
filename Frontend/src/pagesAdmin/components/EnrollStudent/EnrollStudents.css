@@ -379,9 +379,18 @@
   position: absolute;
   left: 14px;
   top: 50%;
-  transform: translateY(-50%);
+  translate: 0 -50%;
+  transform: none;
   color: var(--color-text-muted);
   font-size: 15px;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.admin-enroll-students-page .search-box input:hover,
+.admin-enroll-students-page .search-box input:focus,
+.admin-enroll-students-page .search-box input:active {
+  transform: none !important;
 }
 
 .admin-enroll-students-page .status-filter {

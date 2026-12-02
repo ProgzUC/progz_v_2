@@ -188,19 +188,19 @@ const StudentCombobox = ({
               onKeyDown={onKeyDown}
               autoComplete="off"
             />
-            {query ? (
-              <button
-                type="button"
-                className="student-combo-clear"
-                aria-label="Clear search"
-                onClick={() => {
-                  setQuery("");
-                  inputRef.current?.focus();
-                }}
-              >
-                <i className="bi bi-x" aria-hidden="true" />
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className={`student-combo-clear ${query ? "is-visible" : ""}`}
+              aria-label="Clear search"
+              tabIndex={query ? 0 : -1}
+              aria-hidden={!query}
+              onClick={() => {
+                setQuery("");
+                inputRef.current?.focus();
+              }}
+            >
+              <i className="bi bi-x" aria-hidden="true" />
+            </button>
           </div>
 
           {open ? (

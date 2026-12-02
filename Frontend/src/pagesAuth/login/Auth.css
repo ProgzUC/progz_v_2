@@ -96,6 +96,8 @@
   color: var(--color-text-muted);
   margin-right: 12px;
   flex-shrink: 0;
+  pointer-events: none;
+  transform: none !important;
 }
 
 .input-wrapper:focus-within .input-icon {
@@ -149,19 +151,42 @@
   cursor: pointer;
   color: var(--color-text-muted);
   font-size: 18px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   margin-left: 10px;
   flex-shrink: 0;
   border: none;
   background: transparent;
-  padding: 4px;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  line-height: 1;
+  transform: none;
+}
+
+.eye-icon:hover,
+.eye-icon:active {
+  transform: none !important;
+}
+
+.eye-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  pointer-events: none;
+  flex-shrink: 0;
 }
 
 .eye-icon:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
+}
+
+.input-wrapper:hover,
+.input-wrapper:focus-within {
+  transform: none !important;
 }
 
 /* OPTIONS */

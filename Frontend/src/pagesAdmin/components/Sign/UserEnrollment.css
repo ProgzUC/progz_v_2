@@ -194,7 +194,15 @@
   outline: none !important;
   width: 100%;
   box-sizing: border-box;
-  transition: all 0.2s;
+  /* Avoid transition:all — animating size/shadow looks like a shake */
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.form-control:hover,
+.form-control:focus,
+.form-control:focus-visible,
+.form-control:active {
+  transform: none !important;
 }
 
 .form-control:focus {
@@ -202,6 +210,12 @@
   border-color: var(--color-primary) !important;
   box-shadow: none !important;
   outline: none !important;
+}
+
+.form-control::placeholder {
+  color: var(--color-text-muted, #8B9AAB);
+  opacity: 1;
+  transform: none;
 }
 
 textarea.form-control {
@@ -216,30 +230,54 @@ textarea.form-control {
   display: flex !important;
   position: relative;
   justify-content: flex-start !important;
+  align-items: center;
+}
+
+.personal-details-container .input-wrapper .form-control {
+  padding-right: 44px;
 }
 
 .password-toggle {
   position: absolute;
-  right: 12px;
+  right: 8px;
   top: 50%;
-  transform: translateY(-50%);
+  translate: 0 -50%;
+  transform: none;
+  width: 32px;
+  height: 32px;
   background: none;
   border: none;
   cursor: pointer;
   color: #666;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 0;
-  transition: color 0.2s;
+  margin: 0;
+  transition: color 0.15s ease;
   z-index: 10;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
-.password-toggle:hover {
+.password-toggle:hover,
+.password-toggle:focus,
+.password-toggle:focus-visible,
+.password-toggle:active {
   color: var(--color-primary);
+  transform: none !important;
+  translate: 0 -50%;
+  outline: none;
+  box-shadow: none;
 }
 
 .password-toggle svg {
+  width: 16px;
+  height: 16px;
   font-size: 16px;
+  flex-shrink: 0;
+  display: block;
+  pointer-events: none;
 }
 
 .personal-details-container .input-wrapper input[type="date"] {

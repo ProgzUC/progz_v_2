@@ -117,7 +117,19 @@
   font-size: 15px;
   padding: 0;
   line-height: 1;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+}
+
+.student-combo-search .student-combo-clear {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.student-combo-search .student-combo-clear.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
 }
 
 .student-combo-clear:hover,

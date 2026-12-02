@@ -74,20 +74,37 @@
 
 .eye-icon {
     position: absolute;
-    right: 15px;
+    right: 10px;
     top: 50%;
-    transform: translateY(-50%);
+    translate: 0 -50%;
+    transform: none;
+    width: 32px;
+    height: 32px;
     color: var(--color-text-muted);
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    font-size: 20px;
+    justify-content: center;
+    font-size: 18px;
     z-index: 5;
-    transition: color 0.2s;
+    transition: color 0.15s ease;
+    line-height: 1;
 }
 
-.eye-icon:hover {
+.eye-icon:hover,
+.eye-icon:focus,
+.eye-icon:active {
     color: var(--color-primary);
+    transform: none !important;
+    translate: 0 -50%;
+}
+
+.eye-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    pointer-events: none;
+    flex-shrink: 0;
 }
 
 /* Address Box */
