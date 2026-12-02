@@ -16,9 +16,10 @@ export default function ToastHost() {
       pauseOnHover
       pauseOnFocusLoss
       draggable={false}
+      hideProgressBar
       theme="colored"
       limit={4}
-      autoClose={5000}
+      autoClose={false}
       style={{ zIndex: 2147483000 }}
       toastStyle={{ zIndex: 2147483000 }}
     />,

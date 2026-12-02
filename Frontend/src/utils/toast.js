@@ -5,21 +5,28 @@ const baseToastOptions = {
   style: { zIndex: 2147483000 },
   pauseOnHover: true,
   pauseOnFocusLoss: true,
+  closeOnClick: false,
+  // Progress bar timing is CSS animation-based; OS "reduce motion"
+  // forces animation-duration to ~0.01ms and closes toasts instantly.
+  hideProgressBar: true,
+  draggable: false,
 };
 
-export const showSuccess = (message) =>
-  toast.success(message, { ...baseToastOptions, autoClose: 3500, closeOnClick: true });
-
-export const showError = (message) =>
-  toast.error(message, {
+const showWithTimer = (type, message, ms) => {
+  const id = toast[type](message, {
     ...baseToastOptions,
-    // Keep auth/API errors on screen long enough to read
-    autoClose: 8000,
-    closeOnClick: false,
+    autoClose: false,
   });
+  window.setTimeout(() => {
+    toast.dismiss(id);
+  }, ms);
+  return id;
+};
 
-export const showWarning = (message) =>
-  toast.warn(message, { ...baseToastOptions, autoClose: 5000, closeOnClick: true });
+export const showSuccess = (message) => showWithTimer("success", message, 3500);
 
-export const showInfo = (message) =>
-  toast.info(message, { ...baseToastOptions, autoClose: 4000, closeOnClick: true });
+export const showError = (message) => showWithTimer("error", message, 8000);
+
+export const showWarning = (message) => showWithTimer("warn", message, 5000);
+
+export const showInfo = (message) => showWithTimer("info", message, 4000);
