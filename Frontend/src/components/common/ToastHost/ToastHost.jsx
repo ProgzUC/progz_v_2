@@ -10,7 +10,7 @@ export default function ToastHost() {
 
   return createPortal(
     <ToastContainer
-      position="top-center"
+      position="top-right"
       newestOnTop
       closeOnClick={false}
       pauseOnHover

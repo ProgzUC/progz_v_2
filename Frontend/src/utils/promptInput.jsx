@@ -115,7 +115,7 @@ export async function promptInput({
         />
       ),
       {
-        position: "top-center",
+        position: "top-right",
         autoClose: false,
         closeOnClick: false,
         draggable: false,

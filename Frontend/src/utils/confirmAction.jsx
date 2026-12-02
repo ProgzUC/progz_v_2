@@ -52,7 +52,7 @@ export async function confirmAction({
         </div>
       ),
       {
-        position: "top-center",
+        position: "top-right",
         autoClose: false,
         closeOnClick: false,
         draggable: false,

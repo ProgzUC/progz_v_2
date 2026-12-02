@@ -1,7 +1,7 @@
 import { toast } from "react-toastify";
 
 const baseToastOptions = {
-  position: "top-center",
+  position: "top-right",
   style: { zIndex: 2147483000 },
   pauseOnHover: true,
   pauseOnFocusLoss: true,
