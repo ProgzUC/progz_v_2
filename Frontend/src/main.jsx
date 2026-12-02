@@ -14,7 +14,15 @@ createRoot(document.getElementById('root')).render(
     <QueryProvider>
       <ThemeProvider>
         <App />
-        <ToastContainer newestOnTop closeOnClick pauseOnHover theme="colored" />
+        <ToastContainer
+          position="top-right"
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          theme="colored"
+          style={{ zIndex: 200000 }}
+          toastStyle={{ zIndex: 200000 }}
+        />
       </ThemeProvider>
     </QueryProvider>
   </StrictMode>,

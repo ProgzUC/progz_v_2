@@ -59,6 +59,7 @@ export async function confirmAction({
         closeButton: true,
         theme: "colored",
         className: "toast-confirm-toast",
+        style: { zIndex: 200000 },
         onClose: () => finish(false),
       }
     );

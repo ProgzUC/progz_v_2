@@ -130,4 +130,9 @@ body:has(.loader-container) .loader-container {
   align-items: center;
 }
 
+/* Toasts must sit above modals/overlays (course title modal uses z-index 10000) */
+.Toastify__toast-container {
+  z-index: 200000 !important;
+}
+
 /* Removed forced option styles to allow browser defaults for better visibility */
