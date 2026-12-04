@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaArrowLeft, FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { BiVideo, BiCopy, BiCheckCircle, BiXCircle, BiPlay, BiLinkExternal } from "react-icons/bi";
+import { BiVideo, BiCopy, BiCheckCircle, BiXCircle, BiPlay, BiLinkExternal, BiBookOpen } from "react-icons/bi";
 import { useTrainerBatchDetails, useUpdateTopicProgress } from "../../../hooks/useBatches";
 import { useJoinClass, useEndClass, useClassSessions } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
@@ -39,6 +39,9 @@ export default function TrainerClassroom() {
   const topicMutation = useUpdateTopicProgress();
 
   const [topicsOpen, setTopicsOpen] = useState(true);
+  const [syllabusOpen, setSyllabusOpen] = useState(true);
+  const [meetOpen, setMeetOpen] = useState(false);
+  const [openModules, setOpenModules] = useState(null);
   const [session, setSession] = useState(null);
   const [meetLink, setMeetLink] = useState("");
   const [joining, setJoining] = useState(false);
@@ -160,6 +163,21 @@ export default function TrainerClassroom() {
     if (!activeTopicId && continueTopic) setActiveTopicId(continueTopic.uniqueId);
   }, [activeTopicId, continueTopic]);
 
+  useEffect(() => {
+    if (openModules !== null || !topicsByModule.length) return;
+    const key = continueTopic
+      ? `${continueTopic.courseId}-${continueTopic.moduleIndex}`
+      : topicsByModule[0].key;
+    setOpenModules({ [key]: true });
+  }, [topicsByModule, continueTopic, openModules]);
+
+  const toggleModule = (key) => {
+    setOpenModules((prev) => ({
+      ...(prev || {}),
+      [key]: !prev?.[key],
+    }));
+  };
+
   const counts = useMemo(() => {
     const completed = topics.filter((t) => t.status === "completed").length;
     const incomplete = topics.filter((t) => t.status === "incomplete").length;
@@ -275,57 +293,30 @@ export default function TrainerClassroom() {
         </header>
 
         <div className="tc-stage-body">
-          <div className="tc-meet-panel">
-            <div className="tc-meet-visual" aria-hidden="true">
-              <BiVideo />
-            </div>
-            <h2>{session?.endTime ? "Class ended" : "Google Meet class"}</h2>
-            <p>
-              Open Google Meet for the live call. Keep this classroom open so you can mark topics
-              complete / incomplete with comments on the right without leaving the session tools.
-            </p>
-
-            <div className="tc-meet-actions">
-              <button
-                type="button"
-                className="tc-btn tc-btn-primary"
-                onClick={openMeet}
-                disabled={!link || joining}
-              >
-                <BiPlay />
-                {isLive ? "Open Google Meet" : "Start Google Meet"}
-                <BiLinkExternal />
-              </button>
-              <button type="button" className="tc-btn tc-btn-ghost" onClick={copyMeet} disabled={!link}>
-                <BiCopy />
-                Copy Meet link
-              </button>
-              {isLive ? (
-                <button
-                  type="button"
-                  className="tc-btn tc-btn-danger"
-                  onClick={handleEndClass}
-                  disabled={endClassMutation.isPending}
-                >
-                  End class
-                </button>
-              ) : null}
-            </div>
-
-            {link ? (
-              <p className="tc-meet-link" title={link}>
-                {link}
-              </p>
-            ) : (
-              <p className="tc-empty">No Google Meet link set for this batch. Ask admin to add one.</p>
-            )}
+          <div className="tc-session-meta">
+            <article>
+              <span>Session</span>
+              <strong>{joining ? "Starting…" : isLive ? "Live" : session?.endTime ? "Ended" : "Ready"}</strong>
+            </article>
+            <article>
+              <span>Attendance</span>
+              <strong>
+                {attendance.present + attendance.late}/{attendance.total || "—"}
+              </strong>
+            </article>
+            <article>
+              <span>Topics done</span>
+              <strong>
+                {counts.completed}/{counts.total}
+              </strong>
+            </article>
           </div>
 
           <div className="tc-attendance-bar" aria-live="polite">
             Attendance: {attendance.present + attendance.late} Present
             {attendance.late ? ` (${attendance.late} late)` : ""} | {attendance.absent} Absent
             <span className="tc-attendance-meta">
-              · Topics {counts.completed}/{counts.total}
+              · Topics & Meet tools are in the right panel
             </span>
           </div>
         </div>
@@ -347,117 +338,221 @@ export default function TrainerClassroom() {
       <aside className="tc-topics" aria-label="Class topics">
         <div className="tc-topics-head">
           <div>
-            <p className="tc-kicker">Today&apos;s topics</p>
-            <h2>Syllabus</h2>
-            <p className="tc-topics-sub">
-              {counts.completed} done · {counts.incomplete} continue · {counts.pending} pending
-            </p>
+            <p className="tc-kicker">Live tools</p>
+            <h2>Class panel</h2>
           </div>
           <button
             type="button"
             className="tc-icon-btn"
             onClick={() => setTopicsOpen(false)}
-            aria-label="Minimize topics"
-            title="Minimize topics"
+            aria-label="Minimize panel"
+            title="Minimize panel"
           >
             <FaChevronRight />
           </button>
         </div>
 
-        {continueTopic ? (
-          <div className="tc-continue">
-            <span>Continue from</span>
-            <strong>{continueTopic.title}</strong>
-            {continueTopic.comment ? <p>{continueTopic.comment}</p> : null}
-          </div>
-        ) : null}
+        <div className="tc-panel-stack">
+          <div className={`tc-drop ${syllabusOpen ? "is-open" : ""}`}>
+            <button
+              type="button"
+              className="tc-drop-toggle"
+              onClick={() => setSyllabusOpen((v) => !v)}
+              aria-expanded={syllabusOpen}
+            >
+              <span className="tc-drop-label">
+                <BiBookOpen />
+                <span>
+                  <strong>Topics</strong>
+                  <em>
+                    {counts.completed} done · {counts.incomplete} continue · {counts.pending} pending
+                  </em>
+                </span>
+              </span>
+              <FaChevronRight className={`tc-drop-chevron ${syllabusOpen ? "is-open" : ""}`} />
+            </button>
 
-        <div className="tc-topics-scroll">
-          {topicsByModule.length === 0 ? (
-            <p className="tc-empty">No assigned topics for this batch yet.</p>
-          ) : (
-            topicsByModule.map((group) => (
-              <section key={group.key} className="tc-module">
-                <h3>{group.moduleTitle}</h3>
-                <ul>
-                  {group.topics.map((topic) => {
-                    const isActive = activeTopicId === topic.uniqueId;
-                    const draft = commentDraft[topic.uniqueId] ?? topic.comment ?? "";
-                    return (
-                      <li
-                        key={topic.uniqueId}
-                        className={`tc-topic tc-topic--${topic.status} ${isActive ? "is-active" : ""}`}
-                      >
-                        <button
-                          type="button"
-                          className="tc-topic-main"
-                          onClick={() => setActiveTopicId(topic.uniqueId)}
+            {syllabusOpen ? (
+              <div className="tc-drop-body tc-drop-body--topics">
+                {continueTopic ? (
+                  <div className="tc-continue">
+                    <span>Continue from</span>
+                    <strong>{continueTopic.title}</strong>
+                    {continueTopic.comment ? <p>{continueTopic.comment}</p> : null}
+                  </div>
+                ) : null}
+
+                <div className="tc-topics-scroll">
+                  {topicsByModule.length === 0 ? (
+                    <p className="tc-empty">No assigned topics for this batch yet.</p>
+                  ) : (
+                    topicsByModule.map((group) => {
+                      const moduleIsOpen = Boolean(openModules?.[group.key]);
+                      const doneCount = group.topics.filter((t) => t.status === "completed").length;
+                      return (
+                        <section
+                          key={group.key}
+                          className={`tc-module ${moduleIsOpen ? "is-open" : ""}`}
                         >
-                          <span className={`tc-dot tc-dot--${topic.status}`} aria-hidden="true" />
-                          <span className="tc-topic-text">
-                            <strong>{topic.title}</strong>
-                            <em>
-                              {topic.status === "completed"
-                                ? "Completed"
-                                : topic.status === "incomplete"
-                                  ? "Incomplete — continue next class"
-                                  : "Pending"}
-                            </em>
-                          </span>
-                        </button>
+                          <button
+                            type="button"
+                            className="tc-module-toggle"
+                            onClick={() => toggleModule(group.key)}
+                            aria-expanded={moduleIsOpen}
+                          >
+                            <span className="tc-module-toggle-text">
+                              <strong>{group.moduleTitle}</strong>
+                              <em>
+                                {doneCount}/{group.topics.length} done
+                              </em>
+                            </span>
+                            <FaChevronRight
+                              className={`tc-drop-chevron ${moduleIsOpen ? "is-open" : ""}`}
+                            />
+                          </button>
 
-                        {isActive ? (
-                          <div className="tc-topic-actions">
-                            {topic.status !== "completed" || topic.comment ? (
-                              <label className="tc-comment">
-                                <span>
-                                  Comment{" "}
-                                  {topic.status === "incomplete" || draft
-                                    ? "(required for incomplete)"
-                                    : "(if incomplete)"}
-                                </span>
-                                <textarea
-                                  rows={2}
-                                  value={draft}
-                                  placeholder="What is left for next class?"
-                                  onChange={(e) =>
-                                    setCommentDraft((prev) => ({
-                                      ...prev,
-                                      [topic.uniqueId]: e.target.value,
-                                    }))
-                                  }
-                                />
-                              </label>
-                            ) : null}
-                            <div className="tc-topic-btns">
-                              <button
-                                type="button"
-                                className="tc-btn tc-btn-complete"
-                                disabled={topicMutation.isPending}
-                                onClick={() => markTopic(topic, "completed")}
-                              >
-                                <BiCheckCircle /> Complete
-                              </button>
-                              <button
-                                type="button"
-                                className="tc-btn tc-btn-incomplete"
-                                disabled={topicMutation.isPending}
-                                onClick={() => markTopic(topic, "incomplete")}
-                              >
-                                <BiXCircle /> Incomplete
-                              </button>
-                            </div>
-                          </div>
-                        ) : topic.comment && topic.status === "incomplete" ? (
-                          <p className="tc-saved-comment">{topic.comment}</p>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))
-          )}
+                          {moduleIsOpen ? (
+                            <ul>
+                              {group.topics.map((topic) => {
+                                const isActive = activeTopicId === topic.uniqueId;
+                                const draft = commentDraft[topic.uniqueId] ?? topic.comment ?? "";
+                                return (
+                                  <li
+                                    key={topic.uniqueId}
+                                    className={`tc-topic tc-topic--${topic.status} ${isActive ? "is-active" : ""}`}
+                                  >
+                                    <button
+                                      type="button"
+                                      className="tc-topic-main"
+                                      onClick={() => setActiveTopicId(topic.uniqueId)}
+                                    >
+                                      <span className={`tc-dot tc-dot--${topic.status}`} aria-hidden="true" />
+                                      <span className="tc-topic-text">
+                                        <strong>{topic.title}</strong>
+                                        <em>
+                                          {topic.status === "completed"
+                                            ? "Completed"
+                                            : topic.status === "incomplete"
+                                              ? "Incomplete — continue next class"
+                                              : "Pending"}
+                                        </em>
+                                      </span>
+                                    </button>
+
+                                    {isActive ? (
+                                      <div className="tc-topic-actions">
+                                        {topic.status !== "completed" || topic.comment ? (
+                                          <label className="tc-comment">
+                                            <span>
+                                              Comment{" "}
+                                              {topic.status === "incomplete" || draft
+                                                ? "(required for incomplete)"
+                                                : "(if incomplete)"}
+                                            </span>
+                                            <textarea
+                                              rows={2}
+                                              value={draft}
+                                              placeholder="What is left for next class?"
+                                              onChange={(e) =>
+                                                setCommentDraft((prev) => ({
+                                                  ...prev,
+                                                  [topic.uniqueId]: e.target.value,
+                                                }))
+                                              }
+                                            />
+                                          </label>
+                                        ) : null}
+                                        <div className="tc-topic-btns">
+                                          <button
+                                            type="button"
+                                            className="tc-btn tc-btn-complete"
+                                            disabled={topicMutation.isPending}
+                                            onClick={() => markTopic(topic, "completed")}
+                                          >
+                                            <BiCheckCircle /> Complete
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="tc-btn tc-btn-incomplete"
+                                            disabled={topicMutation.isPending}
+                                            onClick={() => markTopic(topic, "incomplete")}
+                                          >
+                                            <BiXCircle /> Incomplete
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ) : topic.comment && topic.status === "incomplete" ? (
+                                      <p className="tc-saved-comment">{topic.comment}</p>
+                                    ) : null}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          ) : null}
+                        </section>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div className={`tc-drop ${meetOpen ? "is-open" : ""}`}>
+            <button
+              type="button"
+              className="tc-drop-toggle"
+              onClick={() => setMeetOpen((v) => !v)}
+              aria-expanded={meetOpen}
+            >
+              <span className="tc-drop-label">
+                <BiVideo />
+                <span>
+                  <strong>{session?.endTime ? "Class ended" : "Google Meet"}</strong>
+                  <em>{link ? "Meet link ready" : "No link set"}</em>
+                </span>
+              </span>
+              <FaChevronRight className={`tc-drop-chevron ${meetOpen ? "is-open" : ""}`} />
+            </button>
+
+            {meetOpen ? (
+              <div className="tc-drop-body">
+                <div className="tc-meet-actions">
+                  <button
+                    type="button"
+                    className="tc-btn tc-btn-primary"
+                    onClick={openMeet}
+                    disabled={!link || joining}
+                  >
+                    <BiPlay />
+                    {isLive ? "Open Meet" : "Start Meet"}
+                    <BiLinkExternal />
+                  </button>
+                  <button type="button" className="tc-btn tc-btn-ghost" onClick={copyMeet} disabled={!link}>
+                    <BiCopy />
+                    Copy link
+                  </button>
+                  {isLive ? (
+                    <button
+                      type="button"
+                      className="tc-btn tc-btn-danger"
+                      onClick={handleEndClass}
+                      disabled={endClassMutation.isPending}
+                    >
+                      End class
+                    </button>
+                  ) : null}
+                </div>
+                {link ? (
+                  <p className="tc-meet-link" title={link}>
+                    {link}
+                  </p>
+                ) : (
+                  <p className="tc-empty">Ask admin to add a Google Meet link on this batch.</p>
+                )}
+              </div>
+            ) : null}
+          </div>
         </div>
       </aside>
     </div>
