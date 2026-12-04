@@ -18,6 +18,7 @@ import {
 } from "react-icons/bi";
 import {
   CLASS_TZ,
+  ensureClassTiming,
   formatClassScheduleLabel,
   getClassWindowEndMs,
   resolveClassInstant,
@@ -66,32 +67,51 @@ export default function TrainerLiveClassReminder() {
   const onClassroomPage = /\/classroom\/?$|\/classroom\//.test(location.pathname);
 
   const classInfo = useMemo(() => {
-    const isTrulyLiveToday = (c) =>
-      Boolean(c?.isLiveSession) &&
-      (isToday(c.liveSessionStartedAt) || isToday(c.nextClassAt));
+    const withTiming = (c) => {
+      if (!c) return null;
+      const classTiming = ensureClassTiming(c.classTiming, c.timing);
+      return { ...c, classTiming };
+    };
+
+    const startMs = (c) => {
+      const instant = resolveClassInstant(
+        c?.nextClassAt,
+        c?.classTiming,
+        c?.daysOfWeek,
+        c?.timing
+      );
+      return instant ? instant.getTime() : Number.POSITIVE_INFINITY;
+    };
+
+    const isTrulyLiveToday = (c) => {
+      if (!c?.isLiveSession) return false;
+      const start = resolveClassInstant(
+        c.nextClassAt,
+        c.classTiming,
+        c.daysOfWeek,
+        c.timing
+      );
+      return isToday(c.liveSessionStartedAt) || isToday(start) || isToday(c.nextClassAt);
+    };
 
     if (data?.nextClass && isTrulyLiveToday(data.nextClass)) {
-      return data.nextClass;
+      return withTiming(data.nextClass);
     }
-    const list = data?.upcomingClasses || [];
+    const list = (data?.upcomingClasses || []).map(withTiming);
     const liveFirst = list
       .filter(isTrulyLiveToday)
       .slice()
-      .sort(
-        (a, b) =>
-          new Date(b.liveSessionStartedAt || b.nextClassAt || 0) -
-          new Date(a.liveSessionStartedAt || a.nextClassAt || 0)
-      );
+      .sort((a, b) => startMs(a) - startMs(b));
     if (liveFirst[0]) return liveFirst[0];
 
     if (data?.nextClass?.nextClassAt && !isTrulyLiveToday(data.nextClass)) {
-      return data.nextClass;
+      return withTiming(data.nextClass);
     }
 
     const upcoming = list
       .filter((c) => c.nextClassAt && !isTrulyLiveToday(c))
       .slice()
-      .sort((a, b) => new Date(a.nextClassAt || 0) - new Date(b.nextClassAt || 0));
+      .sort((a, b) => startMs(a) - startMs(b));
     return upcoming[0] || null;
   }, [data]);
 
@@ -100,9 +120,15 @@ export default function TrainerLiveClassReminder() {
       resolveClassInstant(
         classInfo?.nextClassAt,
         classInfo?.classTiming,
-        classInfo?.daysOfWeek
+        classInfo?.daysOfWeek,
+        classInfo?.timing
       ),
-    [classInfo?.nextClassAt, classInfo?.classTiming, classInfo?.daysOfWeek]
+    [
+      classInfo?.nextClassAt,
+      classInfo?.classTiming,
+      classInfo?.daysOfWeek,
+      classInfo?.timing,
+    ]
   );
 
   const [isMinimized, setIsMinimized] = useState(
@@ -152,7 +178,7 @@ export default function TrainerLiveClassReminder() {
     classInfo.nextClassAt,
     classInfo.classTiming?.endTime,
     CLASS_TZ,
-    classInfo.classTiming,
+    ensureClassTiming(classInfo.classTiming, classInfo.timing),
     classInfo.daysOfWeek
   );
   const endMs = windowEndMs != null ? windowEndMs - Date.now() : null;
@@ -322,7 +348,8 @@ export default function TrainerLiveClassReminder() {
               const label = formatClassScheduleLabel(
                 classInfo.nextClassAt,
                 classInfo.classTiming,
-                classInfo.daysOfWeek
+                classInfo.daysOfWeek,
+                classInfo.timing
               );
               if (isToday(classStartAt) && label) {
                 return label.replace(/^.*? at /, "Today at ");

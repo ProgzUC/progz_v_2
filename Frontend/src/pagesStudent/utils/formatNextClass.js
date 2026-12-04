@@ -149,13 +149,36 @@ export function getNextClassAtFromSchedule(daysOfWeek, classTiming) {
 }
 
 /**
+ * Normalize classTiming from API object or "10:00 - 11:00 Asia/Kolkata" timing string.
+ */
+export function ensureClassTiming(classTiming, timingStr) {
+  if (classTiming?.startTime) {
+    return {
+      startTime: classTiming.startTime,
+      endTime: classTiming.endTime || null,
+      timezone: classTiming.timezone || CLASS_TZ,
+    };
+  }
+  const match = String(timingStr || "").match(
+    /(\d{1,2}:\d{2}(?:\s*[AaPp][Mm])?)\s*[-–]\s*(\d{1,2}:\d{2}(?:\s*[AaPp][Mm])?)/
+  );
+  if (!match) return classTiming || null;
+  return {
+    startTime: match[1].trim(),
+    endTime: match[2].trim(),
+    timezone: CLASS_TZ,
+  };
+}
+
+/**
  * Prefer schedule-based IST instant; fall back to aligning API nextClassAt.
  */
-export function resolveClassInstant(nextClassAt, classTiming, daysOfWeek) {
-  const fromSchedule = getNextClassAtFromSchedule(daysOfWeek, classTiming);
+export function resolveClassInstant(nextClassAt, classTiming, daysOfWeek, timingStr) {
+  const timing = ensureClassTiming(classTiming, timingStr);
+  const fromSchedule = getNextClassAtFromSchedule(daysOfWeek, timing);
   if (fromSchedule) return fromSchedule;
 
-  const aligned = alignNextClassToSchedule(nextClassAt, classTiming);
+  const aligned = alignNextClassToSchedule(nextClassAt, timing);
   if (aligned) return aligned;
 
   if (!nextClassAt) return null;
@@ -164,18 +187,19 @@ export function resolveClassInstant(nextClassAt, classTiming, daysOfWeek) {
 }
 
 /** Format a class start instant in India time (e.g. "Fri, 4 Dec, 10:00 am IST"). */
-export function formatNextClass(iso, classTiming, daysOfWeek) {
-  const instant = resolveClassInstant(iso, classTiming, daysOfWeek);
+export function formatNextClass(iso, classTiming, daysOfWeek, timingStr) {
+  const timing = ensureClassTiming(classTiming, timingStr);
+  const instant = resolveClassInstant(iso, timing, daysOfWeek, timingStr);
   if (!instant) return "";
 
-  if (classTiming?.startTime) {
+  if (timing?.startTime) {
     const datePart = instant.toLocaleDateString("en-IN", {
       timeZone: CLASS_TZ,
       weekday: "short",
       day: "numeric",
       month: "short",
     });
-    return `${datePart}, ${formatScheduleHm(classTiming.startTime)} IST`;
+    return `${datePart}, ${formatScheduleHm(timing.startTime)} IST`;
   }
 
   return `${instant.toLocaleString("en-IN", {
@@ -206,9 +230,10 @@ export function formatClassClock(iso, classTiming) {
  * Popup label: "Sat, 5 Dec at 10:00 am – 11:00 am IST"
  * Times always come from classTiming (IST wall clock).
  */
-export function formatClassScheduleLabel(nextClassAt, classTiming, daysOfWeek) {
-  const instant = resolveClassInstant(nextClassAt, classTiming, daysOfWeek);
-  if (!instant && !classTiming?.startTime) return "";
+export function formatClassScheduleLabel(nextClassAt, classTiming, daysOfWeek, timingStr) {
+  const timing = ensureClassTiming(classTiming, timingStr);
+  const instant = resolveClassInstant(nextClassAt, timing, daysOfWeek, timingStr);
+  if (!instant && !timing?.startTime) return "";
 
   const when = instant
     ? instant.toLocaleDateString("en-IN", {
@@ -219,10 +244,10 @@ export function formatClassScheduleLabel(nextClassAt, classTiming, daysOfWeek) {
       })
     : "";
 
-  const startLabel = classTiming?.startTime
-    ? formatScheduleHm(classTiming.startTime)
+  const startLabel = timing?.startTime
+    ? formatScheduleHm(timing.startTime)
     : formatClassClock(nextClassAt);
-  const endLabel = classTiming?.endTime ? formatScheduleHm(classTiming.endTime) : "";
+  const endLabel = timing?.endTime ? formatScheduleHm(timing.endTime) : "";
 
   const range = endLabel ? `${startLabel} – ${endLabel}` : startLabel;
   return when ? `${when} at ${range} IST` : `${range} IST`;

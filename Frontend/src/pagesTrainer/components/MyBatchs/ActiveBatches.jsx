@@ -6,6 +6,8 @@ import { HiOutlineCalendar, HiOutlineClock } from "react-icons/hi";
 import { BsHourglassSplit, BsPeople } from "react-icons/bs";
 import Loader from "../../../components/common/Loader/Loader";
 import TrainerStatus from '../TrainerStatus';
+import { formatNextClass } from "../../../pagesStudent/utils/formatNextClass";
+import { BiVideo } from "react-icons/bi";
 
 function initials(name = "") {
   const parts = String(name).trim().split(/[\s-_]+/).filter(Boolean);
@@ -103,6 +105,20 @@ const ActiveBatches = () => {
             <span className="batch-card__icon"><HiOutlineClock /></span>
             <span>{timing || "—"}</span>
           </div>
+          {batch.nextClassAt ? (
+            <div className="batch-card__row batch-card__row--next">
+              <span className="batch-card__icon"><BiVideo /></span>
+              <span>
+                Next class ·{" "}
+                {formatNextClass(
+                  batch.nextClassAt,
+                  batch.classTiming,
+                  batch.daysOfWeek,
+                  batch.timing
+                )}
+              </span>
+            </div>
+          ) : null}
         </div>
 
         <div className="batch-card__progress">

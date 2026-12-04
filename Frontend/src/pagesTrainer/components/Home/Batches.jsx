@@ -5,6 +5,7 @@ import { BiVideo, BiCopy, BiPlus, BiBookOpen } from 'react-icons/bi';
 import { HiOutlineClock, HiOutlineCalendar } from 'react-icons/hi';
 import { useTrainerCourses } from '../../../hooks/useTrainerCourses';
 import { showSuccess, showInfo } from '../../../utils/toast';
+import { formatNextClass } from '../../../pagesStudent/utils/formatNextClass';
 import './Batches.css';
 
 function getBatchInitials(name = '') {
@@ -29,7 +30,9 @@ const Active = ({ data }) => {
             courseName: batches[0].courseName,
             timing: batches[0].timing || 'Scheduled Session',
             meetLink: batches[0].meetLink,
-            nextClassAt: null,
+            classTiming: batches[0].classTiming || null,
+            daysOfWeek: batches[0].daysOfWeek || [],
+            nextClassAt: batches[0].nextClassAt || null,
         } : null);
 
     const firstBatchId = batches[0]?.batchId;
@@ -92,6 +95,17 @@ const Active = ({ data }) => {
                                 <div>
                                     <span className="td-live-schedule-label">Class schedule</span>
                                     <strong>{nextClass.timing || 'Daily Scheduled Session'}</strong>
+                                    {nextClass.nextClassAt ? (
+                                        <p className="td-live-next">
+                                            Next class ·{" "}
+                                            {formatNextClass(
+                                                nextClass.nextClassAt,
+                                                nextClass.classTiming,
+                                                nextClass.daysOfWeek,
+                                                nextClass.timing
+                                            )}
+                                        </p>
+                                    ) : null}
                                 </div>
                             </div>
                         </div>
