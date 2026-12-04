@@ -154,6 +154,17 @@ body:has(.loader-container) .loader-container {
   max-width: 360px !important;
 }
 
+/* Warning / confirm alerts — match Progz green theme (not default yellow) */
+.Toastify__toast-theme--colored.Toastify__toast--warning {
+  background: var(--color-primary, #0b3d2e) !important;
+  color: #fff !important;
+}
+
+.Toastify__toast-theme--colored.Toastify__toast--info {
+  background: var(--color-primary-bright, #10a879) !important;
+  color: #fff !important;
+}
+
 /*
   Bootstrap + admin-a11y force animation-duration: 0.01ms under
   prefers-reduced-motion. react-toastify autoClose uses that animation,

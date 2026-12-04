@@ -122,7 +122,11 @@ export async function promptInput({
         closeButton: true,
         theme: "colored",
         className: "toast-confirm-toast toast-confirm-toast--prompt",
-        style: { zIndex: 2147483000 },
+        style: {
+          zIndex: 2147483000,
+          background: "var(--color-primary, #0B3D2E)",
+          color: "#fff",
+        },
         onClose: () => finish(null),
       }
     );

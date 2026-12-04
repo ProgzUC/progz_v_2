@@ -1,7 +1,7 @@
 .today-tasks-strip {
-  padding: 0 40px 28px;
+  padding: 28px 40px 28px;
   max-width: 1100px;
-  margin: 0 auto;
+  margin: 20px auto 0;
 }
 
 .today-tasks-strip-inner {

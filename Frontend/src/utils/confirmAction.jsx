@@ -23,7 +23,7 @@ export async function confirmAction({
 
     const message = text ? `${title} — ${text}` : title;
 
-    const toastId = toast.warn(
+    const toastId = toast(
       ({ closeToast }) => (
         <div className="toast-confirm" role="alertdialog">
           <span className="toast-confirm__msg">{message}</span>
@@ -52,6 +52,7 @@ export async function confirmAction({
         </div>
       ),
       {
+        type: "default",
         position: "top-right",
         autoClose: false,
         closeOnClick: false,
@@ -59,7 +60,11 @@ export async function confirmAction({
         closeButton: true,
         theme: "colored",
         className: "toast-confirm-toast",
-        style: { zIndex: 2147483000 },
+        style: {
+          zIndex: 2147483000,
+          background: "var(--color-primary, #0B3D2E)",
+          color: "#fff",
+        },
         onClose: () => finish(false),
       }
     );

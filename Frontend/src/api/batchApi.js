@@ -25,7 +25,7 @@ export const getBatch = async (batchId) => {
 };
 
 export const enrollStudent = async (data) => {
-    // data expected: { batchId, studentId }
+    // data expected: { batchId, studentId, instructorId? }
     // endpoint: /api/batches/:id/enroll
     const { batchId, studentId, instructorId } = data;
 
@@ -33,7 +33,6 @@ export const enrollStudent = async (data) => {
         throw new Error("Batch ID is missing for enrollment.");
     }
 
-    // Construct payload for the specific endpoint
     const payload = { studentId };
     if (instructorId) payload.instructorId = instructorId;
 

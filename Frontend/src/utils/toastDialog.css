@@ -1,7 +1,25 @@
-/* Compact confirm/prompt — same look as normal colored toasts */
-.Toastify__toast.toast-confirm-toast {
+/* Compact confirm/prompt — Progz theme (deep forest green) */
+.Toastify__toast.toast-confirm-toast,
+.Toastify__toast.toast-confirm-toast.Toastify__toast--default,
+.Toastify__toast.toast-confirm-toast.Toastify__toast--warning,
+.Toastify__toast.toast-confirm-toast.Toastify__toast--info {
   min-width: 280px;
   max-width: 360px;
+  background: var(--color-primary, #0b3d2e) !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 1px solid color-mix(in srgb, var(--color-primary-bright, #10a879) 45%, transparent);
+  box-shadow: 0 12px 28px rgba(11, 61, 46, 0.28);
+}
+
+.Toastify__toast.toast-confirm-toast .Toastify__toast-icon,
+.Toastify__toast.toast-confirm-toast .Toastify__close-button {
+  color: #fff !important;
+  opacity: 0.92;
+}
+
+.Toastify__toast.toast-confirm-toast .Toastify__close-button:hover {
+  opacity: 1;
 }
 
 .Toastify__toast.toast-confirm-toast--prompt {
