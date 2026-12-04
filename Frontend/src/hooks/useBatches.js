@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchBatches, createBatch, enrollStudent, bulkEnrollStudents, deleteBatch, updateBatch, getBatch, fetchTrainerBatches } from "../api/batchApi";
-import { fetchBatchDetails, toggleSectionCompletion } from "../api/trainerApi";
+import { fetchBatchDetails, toggleSectionCompletion, updateTopicProgress } from "../api/trainerApi";
 import { getErrorMessage } from "../utils/apiError";
 
 import { showError, showSuccess } from "../utils/toast";
@@ -76,8 +76,12 @@ export const useUpdateBatch = () => {
         mutationFn: ({ batchId, batchData }) => updateBatch(batchId, batchData),
         onSuccess: (_data, variables) => {
             queryClient.invalidateQueries({ queryKey: ["batches"] });
+            queryClient.invalidateQueries({ queryKey: ["trainerBatches"] });
+            queryClient.invalidateQueries({ queryKey: ["allUsers"] });
+            queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
             if (variables?.batchId) {
                 queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
+                queryClient.invalidateQueries({ queryKey: ["trainerBatch", variables.batchId] });
             }
         },
     });
@@ -113,6 +117,21 @@ export const useToggleSectionCompletion = () => {
 
   return useMutation({
     mutationFn: toggleSectionCompletion,
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["trainerBatch", variables.batchId],
+      });
+      queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
+      queryClient.invalidateQueries({ queryKey: ["courseProgress"] });
+    },
+  });
+};
+
+export const useUpdateTopicProgress = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateTopicProgress,
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({
         queryKey: ["trainerBatch", variables.batchId],

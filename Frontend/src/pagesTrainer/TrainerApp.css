@@ -3,6 +3,9 @@
   display: flex;
   flex-direction: column;
   background-color: var(--trainer-page-bg);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .trainer-app button {

@@ -12,7 +12,15 @@ export const changeStudentPassword = (payload) =>
 
 // Course endpoints
 export const fetchStudentCourses = () =>
-    axiosInstance.get("/student/my-courses").then(res => res.data);
+    axiosInstance
+        .get("/student/my-courses", {
+            params: { _t: Date.now() },
+            headers: {
+                "Cache-Control": "no-cache",
+                Pragma: "no-cache",
+            },
+        })
+        .then((res) => res.data);
 
 export const fetchStudentBatches = () =>
     axiosInstance.get("/student/my-batches").then((res) => res.data);

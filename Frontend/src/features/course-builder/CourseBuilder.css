@@ -790,8 +790,10 @@
   line-height: 1;
 }
 
-.cancel-btn,
-.submit-btn {
+.course-builder-page .cancel-btn,
+.create-course-page .cancel-btn,
+.course-builder-page .submit-btn,
+.create-course-page .submit-btn {
   padding: 12px 20px;
   border-radius: var(--radius-sm);
   border: none;
@@ -800,16 +802,19 @@
   font-weight: 600;
 }
 
-.cancel-btn {
+.course-builder-page .cancel-btn,
+.create-course-page .cancel-btn {
   background: var(--color-border);
 }
 
-.submit-btn {
+.course-builder-page .submit-btn,
+.create-course-page .submit-btn {
   background: var(--color-primary);
   color: var(--color-text-on-primary);
 }
 
-.submit-btn:hover {
+.course-builder-page .submit-btn:hover,
+.create-course-page .submit-btn:hover {
   background: var(--color-primary-hover);
 }
 
@@ -856,8 +861,10 @@
     gap: 10px;
   }
 
-  .submit-btn,
-  .cancel-btn {
+  .course-builder-page .submit-btn,
+  .create-course-page .submit-btn,
+  .course-builder-page .cancel-btn,
+  .create-course-page .cancel-btn {
     width: 100%;
     padding: 12px;
   }

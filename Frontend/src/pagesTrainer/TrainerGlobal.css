@@ -374,6 +374,18 @@
     .trainer-card {
         padding: var(--trainer-spacing-md);
     }
+
+    .trainer-app .main-content {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        min-width: 0;
+        overflow-x: hidden;
+    }
+
+    .trainer-app table,
+    .trainer-app .students-table,
+    .trainer-app .attendance-history-table {
+        min-width: 560px;
+    }
 }
 
 @media (max-width: 480px) {

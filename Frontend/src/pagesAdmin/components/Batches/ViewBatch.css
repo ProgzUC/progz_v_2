@@ -443,3 +443,27 @@
         align-items: flex-start;
     }
 }
+
+@media (max-width: 480px) {
+    .view-batch-page {
+        padding: 12px 10px calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .view-batch-page .header-title h1 {
+        font-size: 20px;
+        word-break: break-word;
+    }
+
+    .view-batch-page .header-actions,
+    .view-batch-page .module-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .view-batch-page .header-actions > *,
+    .view-batch-page .module-actions > * {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}

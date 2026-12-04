@@ -8,7 +8,6 @@ import CategoryPage from "./components/Category/CategoryPage";
 import ProfilePage from "./components/Profile/ProfilePage";
 import CertificateView from "./components/Profile/CertificateView";
 import Dashboard from "./components/mycourses/CourseCard";
-import Introduction from "./components/Introduction/Introduction";
 import StudentAttendance from "./components/attendance/StudentAttendance";
 import CompilerPage from "./components/Compiler/CompilerPage";
 import MyBatches from "./components/MyBatches/MyBatches";
@@ -20,6 +19,7 @@ import Header from "./components/Header/Header";
 import CourseDetails from "./components/CourseDetails/CourseDetails";
 import AnnouncementBanner from "../components/common/AnnouncementBanner/AnnouncementBanner";
 import LiveClassReminder from "./components/LiveClassReminder/LiveClassReminder";
+import StudentClassroom from "./components/Classroom/StudentClassroom";
 import useJoinClassDeepLink from "../hooks/useJoinClassDeepLink";
 import "./StudentGlobal.css";
 
@@ -58,6 +58,7 @@ export default function StudentApp() {
           <Route path="/tasks/:taskId" element={<StudentTaskDetail />} />
           <Route path="/compiler" element={<CompilerPage />} />
           <Route path="/my-attendance" element={<StudentAttendance />} />
+          <Route path="/classroom/:batchId" element={<StudentClassroom />} />
         </Routes>
       </main>
     </div>

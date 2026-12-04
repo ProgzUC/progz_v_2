@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useUpdateBatch } from "../../../hooks/useBatches";
+import React, { useMemo, useState } from "react";
+import { useBatch, useUpdateBatch } from "../../../hooks/useBatches";
 import { useCourse } from "../../../hooks/useCourses";
 import { useAllUsers } from "../../../hooks/useAdminUsers";
 import { getErrorMessage } from "../../../utils/apiError";
@@ -8,23 +8,27 @@ import {
     emptyTrainerRow,
     toBatchApiPayload,
     isTrainerRole,
+    isStudentRole,
 } from "../../../features/batches/batchFormState";
 import CourseMultiSelect from "./CourseMultiSelect";
 import AppSelect from "../../../components/common/AppSelect/AppSelect";
 import ModalPortal from "../../../components/common/ModalPortal";
+import Loader from "../../../components/common/Loader/Loader";
 import "../Modal.css";
 import "../EnrollStudent/EnrollStudents.css";
 
 import { showError, showSuccess } from "../../../utils/toast";
 
 const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
-    const { mutate: updateBatchMutation } = useUpdateBatch();
+    const { mutate: updateBatchMutation, isPending: isSaving } = useUpdateBatch();
     const { data: users } = useAllUsers();
 
     const usersArray = Array.isArray(users) ? users : [];
     const instructorsList = usersArray.filter(isTrainerRole);
+    const studentsList = usersArray.filter(isStudentRole);
 
     const [batchData, setBatchData] = useState(() => hydrateBatchForm(batch));
+    const [studentSearch, setStudentSearch] = useState("");
 
     const primaryCourseId = batchData.courseIds[0] || "";
     const { data: selectedCourse } = useCourse(primaryCourseId);
@@ -138,6 +142,28 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
         );
     };
 
+    const filteredStudents = useMemo(() => {
+        const q = studentSearch.trim().toLowerCase();
+        if (!q) return studentsList;
+        return studentsList.filter((s) =>
+            String(s.name || "").toLowerCase().includes(q) ||
+            String(s.email || "").toLowerCase().includes(q)
+        );
+    }, [studentsList, studentSearch]);
+
+    const toggleStudent = (studentId) => {
+        const id = String(studentId);
+        setBatchData((prev) => {
+            const has = prev.students.includes(id);
+            return {
+                ...prev,
+                students: has
+                    ? prev.students.filter((sid) => sid !== id)
+                    : [...prev.students, id],
+            };
+        });
+    };
+
     const handleSubmit = () => {
         if (!batchData.name.trim()) {
             showError("Batch Name is required");
@@ -183,7 +209,15 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
             }
         }
 
-        const payload = toBatchApiPayload(batchData, { includeStatus: true });
+        const payload = toBatchApiPayload(batchData, {
+            includeStatus: true,
+            includeStudents: true,
+        });
+
+        if (!payload.trainers.length && batchData.trainers.length > 0) {
+            showError("Trainer selection is missing. Please pick trainers again.");
+            return;
+        }
 
         updateBatchMutation({ batchId: batch._id || batch.id, batchData: payload }, {
             onSuccess: () => {
@@ -198,7 +232,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
 
     return (
         <ModalPortal>
-        <div className="modal-overlay" onClick={onClose} role="presentation">
+        <div className="admin-modal-overlay" onClick={onClose} role="presentation">
             <div
                 className="modal-content"
                 style={{ maxWidth: "800px", maxHeight: "90vh", overflowY: "auto" }}
@@ -337,21 +371,24 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                     </div>
                 </div>
 
-                <div style={{ marginTop: "20px", borderTop: "1px solid #eee", paddingTop: "20px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-                        <h4 style={{ margin: 0 }}>Trainers & Modules</h4>
-                        <button
-                            onClick={addTrainerRow}
-                            style={{ background: "#f8fafc", color: "#10A879", border: "none", padding: "6px 12px", borderRadius: "6px", cursor: "pointer", fontSize: "13px", fontWeight: "600" }}
-                        >
+                <div className="batch-trainers-section">
+                    <div className="batch-trainers-head">
+                        <h4>Trainers & Modules</h4>
+                        <button type="button" className="batch-add-trainer-btn" onClick={addTrainerRow}>
                             + Add Trainer
                         </button>
                     </div>
 
                     {batchData.trainers.map((t, index) => (
-                        <div key={index} style={{ background: "#f8fafc", padding: "15px", borderRadius: "10px", marginBottom: "15px", border: "1px solid #e2e8f0" }}>
-                            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                                <span onClick={() => removeTrainerRow(index)} style={{ cursor: "pointer", color: "#ef4444", fontSize: "12px" }}>Remove</span>
+                        <div key={index} className="batch-trainer-card">
+                            <div className="batch-trainer-card-top">
+                                <button
+                                    type="button"
+                                    className="batch-trainer-remove"
+                                    onClick={() => removeTrainerRow(index)}
+                                >
+                                    Remove
+                                </button>
                             </div>
 
                             <div className="input-grid-2">
@@ -368,14 +405,14 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                                         options={[
                                             { value: "", label: "Select Trainer" },
                                             ...instructorsList.map((ins) => ({
-                                                value: ins._id,
+                                                value: String(ins._id),
                                                 label: ins.name,
                                             })),
                                         ]}
                                     />
                                 </div>
                                 <div className="modal-field">
-                                    <label className="modal-label" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                    <label className="modal-label inline-check">
                                         Is Current?
                                         <input
                                             type="checkbox"
@@ -407,53 +444,124 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                                             </span>
                                         )}
                                     </label>
-                                    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                                    <div className="batch-modules-wrap">
                                         {selectedCourse.modules.map((mod, modIdx) => {
                                             const isAssignedToOther = isModuleAssignedToOther(index, modIdx);
                                             const isAssignedToCurrent = (t.assignedModules || []).includes(modIdx);
                                             return (
                                                 <label
                                                     key={modIdx}
-                                                    style={{
-                                                        fontSize: "13px",
-                                                        padding: "4px 8px",
-                                                        background: isAssignedToOther ? "#fee" : "white",
-                                                        border: "1px solid #ddd",
-                                                        borderRadius: "4px",
-                                                        display: "flex",
-                                                        gap: "6px",
-                                                        alignItems: "center",
-                                                        opacity: isAssignedToOther ? 0.6 : 1,
-                                                        cursor: isAssignedToOther ? "not-allowed" : "pointer"
-                                                    }}
+                                                    className={`batch-module-chip${isAssignedToOther ? " is-locked" : ""}`}
                                                 >
                                                     <input
                                                         type="checkbox"
                                                         checked={isAssignedToCurrent}
                                                         disabled={isAssignedToOther}
                                                         onChange={() => toggleTrainerModule(index, modIdx)}
-                                                        style={{ cursor: isAssignedToOther ? "not-allowed" : "pointer" }}
                                                     />
-                                                    {mod.title || `Module ${modIdx + 1}`}
-                                                    {isAssignedToOther && <span style={{ fontSize: "10px", color: "#999" }}>(assigned)</span>}
+                                                    <span>{mod.title || `Module ${modIdx + 1}`}</span>
+                                                    {isAssignedToOther && <span>(assigned)</span>}
                                                 </label>
                                             );
                                         })}
                                     </div>
                                 </div>
                             )}
-                            {(!batchData.courseIds.length) && <p style={{ fontSize: "12px", color: "#888" }}>Select a course to see modules</p>}
+                            {(!batchData.courseIds.length) && <p className="batch-hint">Select a course to see modules</p>}
                         </div>
                     ))}
                     {batchData.trainers.length === 0 && (
-                        <p style={{ textAlign: "center", color: "#999", fontSize: "13px" }}>No trainers assigned yet.</p>
+                        <p className="batch-empty">No trainers assigned yet.</p>
                     )}
 
                 </div>
 
+                <div style={{ marginTop: "20px", borderTop: "1px solid #eee", paddingTop: "20px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", gap: "12px", flexWrap: "wrap" }}>
+                        <h4 style={{ margin: 0 }}>
+                            Students
+                            <span style={{ fontWeight: 400, color: "#718096", marginLeft: 8 }}>
+                                ({filteredStudents.length} shown
+                                {batchData.students.length > 0 ? `, ${batchData.students.length} selected` : ""}
+                                {studentsList.length !== filteredStudents.length
+                                    ? ` of ${studentsList.length}`
+                                    : ""})
+                            </span>
+                        </h4>
+                        <input
+                            className="modal-input"
+                            style={{ maxWidth: "240px", margin: 0 }}
+                            placeholder="Search students…"
+                            value={studentSearch}
+                            onChange={(e) => setStudentSearch(e.target.value)}
+                            aria-label="Search students"
+                        />
+                    </div>
+                    <p style={{ margin: "0 0 12px", fontSize: "13px", color: "#64748b" }}>
+                        Tick students to keep them in this batch. Untick to remove on save.
+                    </p>
+                    <div
+                        className="create-batch-student-list"
+                        style={{
+                            maxHeight: "320px",
+                            overflowY: "auto",
+                            border: "1px solid #e2e8f0",
+                            borderRadius: "10px",
+                            padding: "8px 12px",
+                            background: "#f8fafc",
+                        }}
+                    >
+                        {filteredStudents.length === 0 ? (
+                            <p style={{ textAlign: "center", color: "#999", fontSize: "13px", margin: "12px 0" }}>
+                                {studentsList.length === 0
+                                    ? "No approved students yet."
+                                    : "No students match your search."}
+                            </p>
+                        ) : (
+                            filteredStudents.map((s) => {
+                                const id = String(s._id);
+                                const checked = batchData.students.includes(id);
+                                return (
+                                    <label
+                                        key={id}
+                                        style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: "10px",
+                                            padding: "8px 4px",
+                                            borderBottom: "1px solid #eef2f7",
+                                            cursor: "pointer",
+                                            fontSize: "13px",
+                                        }}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={checked}
+                                            onChange={() => toggleStudent(id)}
+                                        />
+                                        <span style={{ flex: 1 }}>
+                                            <strong>{s.name || "Student"}</strong>
+                                            <span style={{ color: "#64748b", marginLeft: 8 }}>{s.email}</span>
+                                        </span>
+                                    </label>
+                                );
+                            })
+                        )}
+                    </div>
+                </div>
+
                 <div className="modal-actions">
-                    <button className="cancel-btn" onClick={onClose}>Cancel</button>
-                    <button className="create-btn" onClick={handleSubmit}>Update Batch</button>
+                    <button type="button" className="cancel-btn" onClick={onClose} disabled={isSaving}>
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        className="create-btn"
+                        onClick={handleSubmit}
+                        disabled={isSaving}
+                    >
+                        {isSaving ? "Updating..." : "Update Batch"}
+                    </button>
                 </div>
             </div>
         </div>
@@ -462,12 +570,45 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
 };
 
 const EditBatchModal = ({ isOpen, onClose, batch, coursesList, weekDays }) => {
-    if (!isOpen || !batch) return null;
+    const batchId = batch?._id || batch?.id;
+    const { data: freshBatch, isLoading, isError, refetch } = useBatch(isOpen ? batchId : null);
+
+    if (!isOpen || !batchId) return null;
+
+    if (isLoading && !freshBatch) {
+        return (
+            <ModalPortal>
+                <div className="admin-modal-overlay" onClick={onClose} role="presentation">
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+                        <Loader message="Loading batch..." />
+                    </div>
+                </div>
+            </ModalPortal>
+        );
+    }
+
+    if (isError && !freshBatch && !batch) {
+        return (
+            <ModalPortal>
+                <div className="admin-modal-overlay" onClick={onClose} role="presentation">
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+                        <p>Could not load batch details.</p>
+                        <div className="modal-actions">
+                            <button type="button" className="cancel-btn" onClick={onClose}>Close</button>
+                            <button type="button" className="create-btn" onClick={() => refetch()}>Retry</button>
+                        </div>
+                    </div>
+                </div>
+            </ModalPortal>
+        );
+    }
+
+    const sourceBatch = freshBatch || batch;
 
     return (
         <EditBatchForm
-            key={batch._id || batch.id}
-            batch={batch}
+            key={`${batchId}-${sourceBatch?.updatedAt || sourceBatch?.students?.length || 0}-${sourceBatch?.trainers?.length || 0}`}
+            batch={sourceBatch}
             onClose={onClose}
             coursesList={coursesList}
             weekDays={weekDays}

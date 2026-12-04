@@ -4,7 +4,7 @@ import { motion } from "framer-motion"; // eslint-disable-line no-unused-vars
 
 const DeleteConfirm = ({ item, onCancel, onConfirm }) => {
   return (
-    <div className="modal-overlay">
+    <div className="admin-modal-overlay">
       <motion.div
         className="modal-box"
         initial={{ y: -30, opacity: 0 }}

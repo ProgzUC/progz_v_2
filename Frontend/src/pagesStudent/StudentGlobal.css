@@ -7,13 +7,19 @@
     display: flex;
     flex-direction: column;
     background-color: var(--color-bg);
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .student-main-content {
     flex: 1 0 auto;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
 }
 
 /* ================================
@@ -309,6 +315,23 @@
 
     .student-card {
         padding: var(--student-spacing-md);
+    }
+
+    .student-main-content {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .student-app-layout table,
+    .student-app-layout .attendance-table {
+        min-width: 560px;
+    }
+
+    .student-app-layout .table-responsive,
+    .student-app-layout .table-card,
+    .student-app-layout .attendance-table-wrap {
+        margin-left: -4px;
+        margin-right: -4px;
+        padding-bottom: 4px;
     }
 }
 

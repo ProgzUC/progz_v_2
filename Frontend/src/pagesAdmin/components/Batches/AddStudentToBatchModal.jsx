@@ -59,7 +59,7 @@ const AddStudentToBatchModal = ({ batch, isOpen, onClose }) => {
 
     return (
         <ModalPortal>
-            <div className="modal-overlay" onClick={onClose}>
+            <div className="admin-modal-overlay" onClick={onClose}>
                 <div
                     className="modal-content asb-modal"
                     onClick={(e) => e.stopPropagation()}

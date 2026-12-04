@@ -7,7 +7,7 @@ const AccessibleModal = ({
   onClose,
   title,
   children,
-  className = "modal-box",
+  className = "accessible-modal-box",
   labelledBy,
 }) => {
   const generatedTitleId = useId();
@@ -17,7 +17,7 @@ const AccessibleModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="presentation">
+    <div className="accessible-modal-overlay" onClick={onClose} role="presentation">
       <div
         ref={trapRef}
         className={className}

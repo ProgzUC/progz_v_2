@@ -194,6 +194,17 @@
   border-color: #cbd5e1;
 }
 
+.ep-input[type="date"] {
+  color-scheme: light;
+  cursor: pointer;
+}
+
+.ep-input[type="date"]:disabled {
+  cursor: default;
+  opacity: 1;
+  color: #0f172a;
+}
+
 .ep-input:focus {
   border-color: #10a879;
   box-shadow: 0 0 0 3px rgba(16, 168, 121, 0.12);
@@ -203,6 +214,41 @@
 .ep-input.is-error {
   border-color: #ef4444;
   background: #fff8f8;
+}
+
+.ep-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ep-password-wrap .ep-input {
+  padding-right: 44px;
+  width: 100%;
+}
+
+.ep-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 2;
+}
+
+.ep-password-toggle:hover {
+  color: #0f766e;
+  background: #f1f5f9;
 }
 
 .ep-textarea {

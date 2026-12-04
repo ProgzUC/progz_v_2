@@ -2,7 +2,6 @@ import axiosInstance from './axiosInstance';
 import {
   saveAuthSession,
   clearAuthSession,
-  setAccessToken,
 } from '../utils/authStorage';
 
 /**
@@ -20,33 +19,21 @@ export async function getMe() {
 }
 
 /**
- * Login API
+ * Login API — single /auth/login call (no pre-logout / post-/me waterfall).
  * payload: { email, password }
- * Uses login response user first. /auth/me is optional (backend may not expose it).
  */
 export async function login(payload, rememberMe = false) {
     clearAuthSession();
-    try {
-        await axiosInstance.post("/auth/logout");
-    } catch {
-        // ignore stale-session cleanup failures
-    }
 
-    const res = await axiosInstance.post("/auth/login", payload);
+    const res = await axiosInstance.post("/auth/login", {
+        email: String(payload?.email || "").trim().toLowerCase(),
+        password: payload?.password,
+    });
     const data = res.data || {};
-
-    let user = data.user || null;
-
-    // Optional profile refresh — do not fail login if /auth/me is missing (404)
-    try {
-        const meData = await getMe();
-        if (meData?.user) user = meData.user;
-    } catch {
-        // Keep login response user when /auth/me is unavailable
-    }
+    const user = data.user || null;
 
     if (!user) {
-        throw new Error(data.msg || "Login succeeded but user data is missing");
+        throw new Error(data.msg || data.message || "Login succeeded but user data is missing");
     }
 
     saveAuthSession({
@@ -66,7 +53,9 @@ export async function login(payload, rememberMe = false) {
  * payload: { email }
  */
 export async function forgotPassword(payload) {
-    const res = await axiosInstance.post("/auth/forgot-password", payload);
+    const res = await axiosInstance.post("/auth/forgot-password", {
+        email: String(payload?.email || "").trim().toLowerCase(),
+    });
     return res.data;
 }
 
@@ -75,7 +64,9 @@ export async function forgotPassword(payload) {
  * payload: { email }
  */
 export async function requestMagicLogin(payload) {
-    const res = await axiosInstance.post("/auth/magic-login", payload);
+    const res = await axiosInstance.post("/auth/magic-login", {
+        email: String(payload?.email || "").trim().toLowerCase(),
+    });
     return res.data;
 }
 
@@ -84,25 +75,13 @@ export async function requestMagicLogin(payload) {
  */
 export async function verifyMagicLogin(token, rememberMe = true) {
     clearAuthSession();
-    try {
-        await axiosInstance.post("/auth/logout");
-    } catch {
-        // ignore
-    }
 
     const res = await axiosInstance.post(`/auth/magic-login/${token}`);
     const data = res.data || {};
-    let user = data.user || null;
-
-    try {
-        const meData = await getMe();
-        if (meData?.user) user = meData.user;
-    } catch {
-        // keep login response user
-    }
+    const user = data.user || null;
 
     if (!user) {
-        throw new Error(data.msg || "Login succeeded but user data is missing");
+        throw new Error(data.msg || data.message || "Login succeeded but user data is missing");
     }
 
     saveAuthSession({ user, rememberMe });

@@ -61,7 +61,7 @@ export const hydrateBatchForm = (batch) => ({
   status: batch?.status || "active",
   trainers:
     batch?.trainers?.map((t) => ({
-      trainer: t.trainer?._id || t.trainer || "",
+      trainer: String(t.trainer?._id || t.trainer || ""),
       assignedModules: t.assignedModules || [],
       fromDate: t.fromDate ? String(t.fromDate).split("T")[0] : "",
       toDate: t.toDate ? String(t.toDate).split("T")[0] : "",
@@ -80,36 +80,52 @@ export const emptyTrainerRow = () => ({
   isCurrent: true,
 });
 
+const cleanOptionalDate = (value) => {
+  if (value == null) return undefined;
+  const trimmed = String(value).trim();
+  return trimmed ? trimmed : undefined;
+};
+
 export const toBatchApiPayload = (
   batchData,
   { includeStatus = true, includeStudents = false } = {}
 ) => {
-  const courseIds = batchData.courseIds || [];
+  const courseIds = (batchData.courseIds || []).map(String).filter(Boolean);
   const payload = {
     name: batchData.name,
     course: courseIds[0],
     courses: courseIds,
     daysOfWeek: batchData.daysOfWeek,
-    classTiming: batchData.classTiming,
+    classTiming: {
+      startTime: batchData.classTiming?.startTime || "",
+      endTime: batchData.classTiming?.endTime || "",
+      timezone: "Asia/Kolkata",
+    },
     meetLink: batchData.meetLink,
-    startDate: batchData.startDate || undefined,
-    endDate: batchData.endDate || undefined,
+    startDate: cleanOptionalDate(batchData.startDate),
+    endDate: cleanOptionalDate(batchData.endDate),
     trainers: (batchData.trainers || [])
-      .filter((t) => t.trainer)
-      .map((t) => ({
-        trainer: t.trainer,
-        assignedModules: t.assignedModules || [],
-        fromDate: t.fromDate || undefined,
-        toDate: t.toDate || undefined,
-        isCurrent: !!t.isCurrent,
-      })),
+      .filter((t) => t?.trainer)
+      .map((t) => {
+        const row = {
+          trainer: String(t.trainer),
+          assignedModules: Array.isArray(t.assignedModules)
+            ? t.assignedModules.map(Number).filter((n) => Number.isInteger(n) && n >= 0)
+            : [],
+          isCurrent: t.isCurrent !== undefined ? !!t.isCurrent : true,
+        };
+        const fromDate = cleanOptionalDate(t.fromDate);
+        const toDate = cleanOptionalDate(t.toDate);
+        if (fromDate) row.fromDate = fromDate;
+        if (toDate) row.toDate = toDate;
+        return row;
+      }),
   };
 
-  // Only send students when create (or edit UI) explicitly includes them.
-  // Edit modal has no student picker — sending [] would wipe the roster.
+  // Create + Edit both send the roster when includeStudents is true.
   if (includeStudents) {
     payload.students = [
-      ...new Set((batchData.students || []).map(String).filter(Boolean)),
+      ...new Set((batchData.students || []).map((s) => String(s?._id || s)).filter(Boolean)),
     ];
   }
 

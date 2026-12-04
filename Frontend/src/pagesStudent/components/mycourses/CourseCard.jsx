@@ -8,7 +8,7 @@ import Loader from "../../../components/common/Loader/Loader";
 import { EmptyState, ErrorState, Skeleton } from "../../../components/common/PageState";
 import ImageWithFallback from "../../../components/common/ImageWithFallback/ImageWithFallback";
 import { BiCodeAlt } from "react-icons/bi";
-import { formatNextClass } from "../../utils/formatNextClass";
+import { formatNextClass, formatScheduleHm } from "../../utils/formatNextClass";
 import { isHtmlEmpty } from "../../../components/common/RichTextEditor/richTextUtils";
 import { showError, showSuccess } from "../../../utils/toast";
 
@@ -63,7 +63,7 @@ function LargeCourseCard({ course, onContinue }) {
     const timing = course.classTiming || course.batchInfo?.classTiming;
     const timingLabel =
         timing?.startTime && timing?.endTime
-            ? `${timing.startTime} – ${timing.endTime}`
+            ? `${formatScheduleHm(timing.startTime)} – ${formatScheduleHm(timing.endTime)} IST`
             : null;
     const joinClassMutation = useJoinClass();
 
@@ -80,7 +80,7 @@ function LargeCourseCard({ course, onContinue }) {
             if (result?.status) {
                 showSuccess(
                     result.joinedAt
-                        ? `Marked ${result.status}: Joined at ${new Date(result.joinedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`
+                        ? `Marked ${result.status}: Joined at ${new Date(result.joinedAt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true })} IST`
                         : `Marked ${result.status}: Attendance recorded`
                 );
             }

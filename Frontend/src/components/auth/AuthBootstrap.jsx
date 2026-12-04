@@ -17,7 +17,8 @@ const redirectForRole = (role) => {
 };
 
 const AuthBootstrap = ({ children }) => {
-  const [ready, setReady] = useState(false);
+  // Guests (login/signup) must not wait on a spinner — only stored sessions bootstrap
+  const [ready, setReady] = useState(() => !getAuthData().user);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,7 +48,9 @@ const AuthBootstrap = ({ children }) => {
       if (!cancelled) setReady(true);
     };
 
-    bootstrapSession();
+    if (getAuthData().user) {
+      bootstrapSession();
+    }
 
     const resyncSession = () => {
       if (document.visibilityState === "visible" && getAuthData().user) {

@@ -73,16 +73,20 @@ const ApproveUser = () => {
   const changePage = (page) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
-      setSelectedIds(new Set());
     }
   };
 
   const pageIds = paginatedData.map(getUserId);
+  const filteredIds = useMemo(() => filteredUsers.map(getUserId), [filteredUsers]);
   const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
   const somePageSelected = pageIds.some((id) => selectedIds.has(id));
-  const colSpan = (activeTab === "student" ? 7 : 6) - (selectMode ? 0 : 1);
+  const allFilteredSelected =
+    filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id));
+  const colSpan = activeTab === "student" ? 6 : 5;
 
   const toggleSelect = (id) => {
+    if (isBulkProcessing) return;
+    setSelectMode(true);
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -91,16 +95,20 @@ const ApproveUser = () => {
     });
   };
 
-  const openSelectMode = (id) => {
+  const enterSelectModeFromSno = (id) => {
     if (isBulkProcessing) return;
-    const next = new Set(selectedIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setSelectedIds(next);
-    setSelectMode(next.size > 0);
+    setSelectMode(true);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   const toggleSelectAllPage = () => {
+    if (isBulkProcessing) return;
+    setSelectMode(true);
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (allPageSelected) {
@@ -110,6 +118,12 @@ const ApproveUser = () => {
       }
       return next;
     });
+  };
+
+  const selectAllFiltered = () => {
+    if (isBulkProcessing || filteredIds.length === 0) return;
+    setSelectMode(true);
+    setSelectedIds(new Set(filteredIds));
   };
 
   const clearSelection = () => {
@@ -254,14 +268,24 @@ const ApproveUser = () => {
           />
         ) : (
           <>
-            {selectedIds.size > 0 && (
+            {(selectMode || selectedIds.size > 0) && (
               <div className="bulk-actions-bar">
                 <span className="bulk-selection-count">{selectedIds.size} selected</span>
                 <div className="bulk-actions-buttons">
+                  {!allFilteredSelected && filteredIds.length > 0 && (
+                    <button
+                      type="button"
+                      className="bulk-btn bulk-clear-btn"
+                      disabled={isBulkProcessing}
+                      onClick={selectAllFiltered}
+                    >
+                      Select all {filteredIds.length}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="bulk-btn bulk-approve-btn"
-                    disabled={isBulkProcessing}
+                    disabled={isBulkProcessing || selectedIds.size === 0}
                     onClick={() => runBulkAction("approve")}
                   >
                     Approve selected
@@ -269,7 +293,7 @@ const ApproveUser = () => {
                   <button
                     type="button"
                     className="bulk-btn bulk-reject-btn"
-                    disabled={isBulkProcessing}
+                    disabled={isBulkProcessing || selectedIds.size === 0}
                     onClick={() => runBulkAction("reject")}
                   >
                     Reject selected
@@ -288,8 +312,8 @@ const ApproveUser = () => {
 
             <p className="admin-table-scroll-hint">
               {selectMode
-                ? "Double-click a name again to deselect, or use checkboxes."
-                : "Double-click a name to select. Double-click again to deselect."}
+                ? "Click a number or checkbox to toggle. Use the S.No header to select this page."
+                : "Click a serial number to multi-select."}
             </p>
             <div
               className="table-responsive admin-table-wrap"
@@ -304,21 +328,25 @@ const ApproveUser = () => {
                 <caption className="sr-only">Pending {activeTab} registrations</caption>
                 <thead>
                   <tr>
-                    {selectMode && (
-                      <th className="select-col" scope="col">
-                        <input
-                          type="checkbox"
-                          checked={allPageSelected}
-                          ref={(el) => {
-                            if (el) el.indeterminate = somePageSelected && !allPageSelected;
-                          }}
-                          onChange={toggleSelectAllPage}
-                          disabled={paginatedData.length === 0 || isBulkProcessing}
-                          aria-label="Select all on this page"
-                        />
-                      </th>
-                    )}
-                    <th className="col-sno" scope="col">S.No</th>
+                    <th className="col-sno" scope="col">
+                      {selectMode ? (
+                        <label className="sno-select-header">
+                          <input
+                            type="checkbox"
+                            checked={allPageSelected}
+                            ref={(el) => {
+                              if (el) el.indeterminate = somePageSelected && !allPageSelected;
+                            }}
+                            onChange={toggleSelectAllPage}
+                            disabled={paginatedData.length === 0 || isBulkProcessing}
+                            aria-label="Select all on this page"
+                          />
+                          <span>S.No</span>
+                        </label>
+                      ) : (
+                        "S.No"
+                      )}
+                    </th>
                     <th className="col-name" scope="col">Name</th>
                     <th className="col-source" scope="col">Source</th>
                     {activeTab === "student" && (
@@ -340,42 +368,37 @@ const ApproveUser = () => {
                       const userId = getUserId(user);
                       const isSelected = selectedIds.has(userId);
                       const name = user.name || "User";
+                      const sno = (currentPage - 1) * rowsPerPage + index + 1;
 
                       return (
                         <tr key={userId} className={isSelected ? "row-selected" : ""}>
-                          {selectMode && (
-                            <td className="select-col">
-                              <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={() => toggleSelect(userId)}
-                                disabled={isBulkProcessing}
-                                aria-label={`Select ${name}`}
-                              />
-                            </td>
-                          )}
                           <td className="col-sno">
-                            {(currentPage - 1) * rowsPerPage + index + 1}
+                            {selectMode ? (
+                              <label className="sno-select-cell">
+                                <input
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  onChange={() => toggleSelect(userId)}
+                                  disabled={isBulkProcessing}
+                                  aria-label={`Select ${name}`}
+                                />
+                                <span className="sno-num">{sno}</span>
+                              </label>
+                            ) : (
+                              <button
+                                type="button"
+                                className="sno-click"
+                                onClick={() => enterSelectModeFromSno(userId)}
+                                disabled={isBulkProcessing}
+                                aria-label={`Select row ${sno}, ${name}`}
+                                title="Click to multi-select"
+                              >
+                                {sno}
+                              </button>
+                            )}
                           </td>
                           <td className="col-name">
-                            <div
-                              className="person-chip person-chip--selectable"
-                              onDoubleClick={() => openSelectMode(userId)}
-                              title={
-                                selectMode
-                                  ? "Double-click again to deselect, or use the checkbox"
-                                  : "Double-click name to select"
-                              }
-                              role="button"
-                              tabIndex={0}
-                              onKeyDown={(e) => {
-                                if (isBulkProcessing) return;
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
-                                  openSelectMode(userId);
-                                }
-                              }}
-                            >
+                            <div className="person-chip">
                               <span
                                 className={`person-avatar tone-${toneForName(name)}`}
                                 aria-hidden="true"

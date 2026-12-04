@@ -450,7 +450,7 @@
 
 .admin-overview-page .stats-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--spacing-md);
 }
 
@@ -892,5 +892,30 @@
 
   .admin-overview-page .donut-layout {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-overview-page {
+    padding: 12px 10px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-overview-page .dashboard-header h1,
+  .admin-overview-page .page-title {
+    font-size: 1.35rem;
+  }
+
+  .admin-overview-page .dashboard-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-overview-page .dashboard-actions > * {
+    width: 100%;
+  }
+
+  .admin-overview-page .table-card {
+    margin-left: 0;
+    margin-right: 0;
   }
 }

@@ -305,12 +305,16 @@ export default function StudentAttendance() {
                                                 <div className="date-cell">
                                                     <span className="date-day">
                                                         {sessionDate.toLocaleDateString("en-IN", {
+                                                            timeZone: "Asia/Kolkata",
                                                             day: "2-digit",
                                                             month: "short",
                                                         })}
                                                     </span>
                                                     <span className="date-year">
-                                                        {sessionDate.getFullYear()}
+                                                        {sessionDate.toLocaleDateString("en-IN", {
+                                                            timeZone: "Asia/Kolkata",
+                                                            year: "numeric",
+                                                        })}
                                                     </span>
                                                 </div>
                                             </td>
@@ -319,8 +323,10 @@ export default function StudentAttendance() {
                                             <td>
                                                 {session.joinedAt
                                                     ? new Date(session.joinedAt).toLocaleTimeString("en-IN", {
+                                                        timeZone: "Asia/Kolkata",
                                                         hour: "2-digit",
                                                         minute: "2-digit",
+                                                        hour12: true,
                                                     })
                                                     : "—"}
                                             </td>

@@ -6,7 +6,7 @@ const MotionDiv = motion.div;
 
 const StudentListModal = ({ students, onClose }) => {
   return (
-    <div className="modal-overlay">
+    <div className="admin-modal-overlay">
       <MotionDiv
         className="modal-box"
         initial={{ scale: 0.7 }}

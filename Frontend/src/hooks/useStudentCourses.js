@@ -12,6 +12,9 @@ export const useStudentCourses = () =>
     useQuery({
         queryKey: ["studentCourses"],
         queryFn: fetchStudentCourses,
+        staleTime: 0,
+        refetchOnMount: "always",
+        refetchOnWindowFocus: true,
     });
 
 export const useStudentBatches = () =>

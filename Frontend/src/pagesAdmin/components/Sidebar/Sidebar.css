@@ -18,7 +18,8 @@
 
 /* Disable sidebar hover and interactions when a modal/dialog overlay is active */
 body:has(.mi-overlay) .admin-sidebar,
-body:has(.modal-overlay) .admin-sidebar,
+body:has(.admin-modal-overlay) .admin-sidebar,
+body:has(.accessible-modal-overlay) .admin-sidebar,
 body:has(.audit-modal-overlay) .admin-sidebar,
 body:has(.sync-details-modal-overlay) .admin-sidebar,
 body:has(.course-preview-overlay) .admin-sidebar,
@@ -304,11 +305,15 @@ body:has([role="dialog"]) .admin-sidebar {
     transition: transform var(--transition-slow);
     box-shadow: none;
     overflow: hidden;
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    height: 100dvh;
   }
 
   .admin-sidebar.mobile-open {
     transform: translateX(0);
     box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .admin-sidebar.collapsed,

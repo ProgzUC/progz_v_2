@@ -1,16 +1,16 @@
 import React from 'react'
 import { Routes, Route, Navigate, useNavigate, useParams } from 'react-router-dom'
-import Navbar from './Component/Navbar/Navbar'
-import Home from './Component/Home/Home'
-import Active from './Component/Home/Batches'
-import MyCourses from './Component/MyCourses/MyCourses'
-import CourseView from './Component/MyCourses/CourseView'
+import Navbar from './components/Navbar/Navbar'
+import Home from './components/Home/Home'
+import Active from './components/Home/Batches'
+import MyCourses from './components/MyCourses/MyCourses'
+import CourseView from './components/MyCourses/CourseView'
 import { CourseBuilder } from '../features/course-builder'
-import MyBatchs from './Component/MyBatchs/MyBatchs'
-import BatchDetails from './Component/MyBatchs/BatchDetails'
-import Profile from './Component/Profile/Profile'
-import EditProfile from './Component/Profile/EditProfile'
-import TrainerSettings from './Component/Settings/TrainerSettings'
+import MyBatchs from './components/MyBatchs/MyBatchs'
+import BatchDetails from './components/MyBatchs/BatchDetails'
+import TrainerClassroom from './components/Classroom/TrainerClassroom'
+import Profile from './components/Profile/Profile'
+import EditProfile from './components/Profile/EditProfile'
 import './TrainerGlobal.css'
 import './TrainerApp.css'
 import { useTrainerBootstrap } from '../hooks/useTrainerBootstrap'
@@ -18,10 +18,11 @@ import { useCourse } from '../hooks/useCourses'
 import Loader from '../components/common/Loader/Loader'
 import TrainerStatus from './components/TrainerStatus'
 import AnnouncementBanner from '../components/common/AnnouncementBanner/AnnouncementBanner'
+import TrainerLiveClassReminder from './components/LiveClassReminder/TrainerLiveClassReminder'
 import useJoinClassDeepLink from '../hooks/useJoinClassDeepLink'
 import TrainerDailyReport from './components/reports/TrainerDailyReport'
-import TrainerTasks from './Component/Tasks/TrainerTasks'
-import TrainerTaskDetail from './Component/Tasks/TrainerTaskDetail'
+import TrainerTasks from './components/Tasks/TrainerTasks'
+import TrainerTaskDetail from './components/Tasks/TrainerTaskDetail'
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -94,17 +95,19 @@ function CreateCoursePage() {
 }
 
 function TrainerApp() {
-  useJoinClassDeepLink();
+  useJoinClassDeepLink({ role: "trainer" });
 
   return (
     <div className="trainer-app">
       <Navbar />
       <AnnouncementBanner source="trainer" />
+      <TrainerLiveClassReminder />
       <main className="main-content">
         <Routes>
           <Route index element={<Dashboard />} />
           <Route path="batches" element={<MyBatchs />} />
           <Route path="batches/:batchId" element={<BatchDetails />} />
+          <Route path="batches/:batchId/classroom" element={<TrainerClassroom />} />
           <Route path="tasks" element={<TrainerTasks />} />
           <Route path="tasks/:taskId" element={<TrainerTaskDetail />} />
           <Route path="daily-report" element={<TrainerDailyReport />} />
@@ -119,7 +122,7 @@ function TrainerApp() {
         </Routes>
       </main>
     </div>
-  )
+  );
 }
 
-export default TrainerApp
+export default TrainerApp;

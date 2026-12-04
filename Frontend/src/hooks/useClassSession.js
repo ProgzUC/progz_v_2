@@ -25,7 +25,7 @@ export const useStartClass = () => {
 };
 
 /**
- * Join class — records join time and auto-marks attendance
+ * Join class — starts/fetches session + Google Meet link; marks student attendance
  */
 export const useJoinClass = () => {
     const queryClient = useQueryClient();
@@ -71,11 +71,12 @@ export const useEndClass = () => {
 /**
  * Get class sessions for a batch
  */
-export const useClassSessions = (batchId, filters = {}) => {
+export const useClassSessions = (batchId, filters = {}, options = {}) => {
     return useQuery({
         queryKey: ["classSessions", batchId, filters],
         queryFn: () => getClassSessions(batchId, filters),
         enabled: !!batchId,
+        ...options,
     });
 };
 

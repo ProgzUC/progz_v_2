@@ -23,8 +23,6 @@ import OperationalReports from "./components/reports/OperationalReports.jsx";
 import DailyReport from "./components/reports/DailyReport.jsx";
 import Settings from "./components/Settings/Settings.jsx";
 
-// AUTH COMPONENTS (legacy — routes commented; real auth is pagesAuth/login)
-// import SignIn from "./components/Sign/SignIn.jsx";
 import UserEnrollment from "./components/Sign/UserEnrollment.jsx";
 import UserDetailView from "./components/ApproveUser/UserDetailView.jsx";
 

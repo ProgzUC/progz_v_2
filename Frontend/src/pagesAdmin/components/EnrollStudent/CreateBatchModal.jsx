@@ -244,7 +244,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
     return (
         <ModalPortal>
         <div
-            className="modal-overlay"
+            className="admin-modal-overlay"
             onClick={handleClose}
             role="presentation"
         >
@@ -370,21 +370,24 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                     </div>
                 </div>
 
-                <div style={{ marginTop: "20px", borderTop: "1px solid #eee", paddingTop: "20px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-                        <h4 style={{ margin: 0 }}>Trainers & Modules</h4>
-                        <button
-                            onClick={addTrainerRow}
-                            style={{ background: "#f8fafc", color: "#10A879", border: "none", padding: "6px 12px", borderRadius: "6px", cursor: "pointer", fontSize: "13px", fontWeight: "600" }}
-                        >
+                <div className="batch-trainers-section">
+                    <div className="batch-trainers-head">
+                        <h4>Trainers & Modules</h4>
+                        <button type="button" className="batch-add-trainer-btn" onClick={addTrainerRow}>
                             + Add Trainer
                         </button>
                     </div>
 
                     {batchData.trainers.map((t, index) => (
-                        <div key={index} style={{ background: "#f8fafc", padding: "15px", borderRadius: "10px", marginBottom: "15px", border: "1px solid #e2e8f0" }}>
-                            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                                <span onClick={() => removeTrainerRow(index)} style={{ cursor: "pointer", color: "#ef4444", fontSize: "12px" }}>Remove</span>
+                        <div key={index} className="batch-trainer-card">
+                            <div className="batch-trainer-card-top">
+                                <button
+                                    type="button"
+                                    className="batch-trainer-remove"
+                                    onClick={() => removeTrainerRow(index)}
+                                >
+                                    Remove
+                                </button>
                             </div>
 
                             <div className="input-grid-2">
@@ -408,7 +411,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                                     />
                                 </div>
                                 <div className="modal-field">
-                                    <label className="modal-label" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                    <label className="modal-label inline-check">
                                         Is Current?
                                         <input
                                             type="checkbox"
@@ -440,46 +443,34 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                                             </span>
                                         )}
                                     </label>
-                                    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                                    <div className="batch-modules-wrap">
                                         {selectedCourse.modules.map((mod, modIdx) => {
                                             const isAssignedToOther = isModuleAssignedToOther(index, modIdx);
                                             const isAssignedToCurrent = (t.assignedModules || []).includes(modIdx);
                                             return (
                                                 <label
                                                     key={modIdx}
-                                                    style={{
-                                                        fontSize: "13px",
-                                                        padding: "4px 8px",
-                                                        background: isAssignedToOther ? "#fee" : "white",
-                                                        border: "1px solid #ddd",
-                                                        borderRadius: "4px",
-                                                        display: "flex",
-                                                        gap: "6px",
-                                                        alignItems: "center",
-                                                        opacity: isAssignedToOther ? 0.6 : 1,
-                                                        cursor: isAssignedToOther ? "not-allowed" : "pointer"
-                                                    }}
+                                                    className={`batch-module-chip${isAssignedToOther ? " is-locked" : ""}`}
                                                 >
                                                     <input
                                                         type="checkbox"
                                                         checked={isAssignedToCurrent}
                                                         disabled={isAssignedToOther}
                                                         onChange={() => toggleTrainerModule(index, modIdx)}
-                                                        style={{ cursor: isAssignedToOther ? "not-allowed" : "pointer" }}
                                                     />
-                                                    {mod.title || `Module ${modIdx + 1}`}
-                                                    {isAssignedToOther && <span style={{ fontSize: "10px", color: "#999" }}>(assigned)</span>}
+                                                    <span>{mod.title || `Module ${modIdx + 1}`}</span>
+                                                    {isAssignedToOther && <span>(assigned)</span>}
                                                 </label>
                                             );
                                         })}
                                     </div>
                                 </div>
                             )}
-                            {(!batchData.courseIds.length) && <p style={{ fontSize: "12px", color: "#888" }}>Select a course to see modules</p>}
+                            {(!batchData.courseIds.length) && <p className="batch-hint">Select a course to see modules</p>}
                         </div>
                     ))}
                     {batchData.trainers.length === 0 && (
-                        <p style={{ textAlign: "center", color: "#999", fontSize: "13px" }}>No trainers assigned yet.</p>
+                        <p className="batch-empty">No trainers assigned yet.</p>
                     )}
 
                 </div>
@@ -488,11 +479,13 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", gap: "12px", flexWrap: "wrap" }}>
                         <h4 style={{ margin: 0 }}>
                             Students
-                            {batchData.students.length > 0 && (
-                                <span style={{ fontWeight: 400, color: "#718096", marginLeft: 8 }}>
-                                    ({batchData.students.length} selected)
-                                </span>
-                            )}
+                            <span style={{ fontWeight: 400, color: "#718096", marginLeft: 8 }}>
+                                ({filteredStudents.length} shown
+                                {batchData.students.length > 0 ? `, ${batchData.students.length} selected` : ""}
+                                {studentsList.length !== filteredStudents.length
+                                    ? ` of ${studentsList.length}`
+                                    : ""})
+                            </span>
                         </h4>
                         <input
                             className="modal-input"
@@ -504,11 +497,12 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                         />
                     </div>
                     <p style={{ margin: "0 0 12px", fontSize: "13px", color: "#64748b" }}>
-                        Selected students get this batch on their dashboard and a batch-assignment notification (same as trainers).
+                        Approved students only. Scroll the list to see everyone. Pending Zen / approval leads appear here after you approve them.
                     </p>
                     <div
+                        className="create-batch-student-list"
                         style={{
-                            maxHeight: "220px",
+                            maxHeight: "320px",
                             overflowY: "auto",
                             border: "1px solid #e2e8f0",
                             borderRadius: "10px",
@@ -518,7 +512,9 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                     >
                         {filteredStudents.length === 0 ? (
                             <p style={{ textAlign: "center", color: "#999", fontSize: "13px", margin: "12px 0" }}>
-                                No students found.
+                                {studentsList.length === 0
+                                    ? "No approved students yet. Approve students first, then create the batch."
+                                    : "No students match your search."}
                             </p>
                         ) : (
                             filteredStudents.map((s) => {
@@ -551,6 +547,11 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                             })
                         )}
                     </div>
+                    {filteredStudents.length > 6 ? (
+                        <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#94a3b8" }}>
+                            Scroll inside the list to see all {filteredStudents.length} students.
+                        </p>
+                    ) : null}
                 </div>
 
                 <div className="modal-actions">

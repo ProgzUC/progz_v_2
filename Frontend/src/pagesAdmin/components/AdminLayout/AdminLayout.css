@@ -105,6 +105,9 @@ body.admin-no-scroll {
 @media (max-width: 768px) {
   .admin-mobile-header {
     display: flex;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
   }
 
   .admin-sidebar-backdrop {
@@ -113,6 +116,17 @@ body.admin-no-scroll {
 
   .admin-notify-dock {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-mobile-title {
+    font-size: 0.95rem;
+  }
+
+  .admin-menu-toggle {
+    width: 42px;
+    height: 42px;
   }
 }
 

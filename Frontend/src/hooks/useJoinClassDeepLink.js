@@ -1,13 +1,15 @@
 import { useEffect, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useJoinClass } from "./useClassSession";
 import { showError, showSuccess } from "../utils/toast";
 
 /**
- * When URL has ?joinBatch=<id>, call join API (marks attendance) then open meetLink.
- * Used by class reminder emails and in-app deep links.
+ * When URL has ?joinBatch=<id>:
+ * - Trainer → classroom (topics + Google Meet)
+ * - Student → join API (marks attendance) then open Google Meet
  */
-export default function useJoinClassDeepLink() {
+export default function useJoinClassDeepLink({ role = "student" } = {}) {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { mutateAsync, isPending } = useJoinClass();
   const handledRef = useRef(null);
@@ -35,19 +37,24 @@ export default function useJoinClassDeepLink() {
 
     (async () => {
       try {
+        if (role === "trainer") {
+          clearParam();
+          navigate(`/trainer-dashboard/batches/${batchId}/classroom`, { replace: true });
+          return;
+        }
+
         const result = await mutateAsync(batchId);
         const link = result?.meetLink;
         if (link) {
           window.open(link, "_blank", "noopener,noreferrer");
         }
         if (result?.status) {
-          showSuccess(`Marked ${result.status}. Opening class meeting…`);
+          showSuccess(`Marked ${result.status}. Opening Google Meet…`);
         } else {
-          showSuccess("Opening class meeting…");
+          showSuccess("Opening Google Meet…");
         }
         clearParam();
       } catch (err) {
-        // Allow retry on the same joinBatch after a failed attempt
         handledRef.current = null;
         showError(
           err.response?.data?.message || err.message || "Could not join class"
@@ -57,5 +64,5 @@ export default function useJoinClassDeepLink() {
         joiningRef.current = false;
       }
     })();
-  }, [batchId, isPending, mutateAsync, setSearchParams]);
+  }, [batchId, isPending, mutateAsync, setSearchParams, navigate, role]);
 }

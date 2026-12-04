@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import "./Batches.css";
-import "../Modal.css";
 import { LuUserPlus, LuEye, LuPencil, LuTrash2 } from "react-icons/lu";
 import { confirmDelete } from "../../../utils/confirmDelete";
+import { confirmAction } from "../../../utils/confirmAction";
 import { useBatches, useDeleteBatch } from "../../../hooks/useBatches";
+import { deleteBatch } from "../../../api/batchApi";
 import { useCourses } from "../../../hooks/useCourses";
 import Loader from "../../../components/common/Loader/Loader";
 import PaginationBar from "../../../components/common/PaginationBar/PaginationBar";
@@ -15,12 +17,16 @@ import EditBatchModal from "./EditBatchModal";
 import AccessibleModal from "../../../components/common/AccessibleModal/AccessibleModal";
 import AppSelect from "../../../components/common/AppSelect/AppSelect";
 import { formatBatchCourseNames, getBatchCourseNames } from "../../../features/batches/batchFormState";
+import { showError, showSuccess, showWarning } from "../../../utils/toast";
+
+const getBatchId = (batch) => batch._id || batch.id;
 
 const Batches = () => {
   const { data: batchesData, isLoading, isError, error } = useBatches();
   const { mutate: deleteBatchMutation } = useDeleteBatch();
   const { data: coursesData } = useCourses();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const batches = batchesData || [];
   const coursesList = coursesData || [];
@@ -30,6 +36,9 @@ const Batches = () => {
   const [selectedBatch, setSelectedBatch] = useState(null);
   const [selectedBatchForEnroll, setSelectedBatchForEnroll] = useState(null);
   const [selectedBatchForEdit, setSelectedBatchForEdit] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [selectMode, setSelectMode] = useState(false);
+  const [isBulkProcessing, setIsBulkProcessing] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -53,6 +62,8 @@ const Batches = () => {
 
   useEffect(() => {
     setCurrentPage(1);
+    setSelectedIds(new Set());
+    setSelectMode(false);
   }, [searchTerm, filterStatus]);
 
   const totalPages = Math.ceil(filteredBatches.length / rowsPerPage);
@@ -60,6 +71,60 @@ const Batches = () => {
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
+
+  const pageIds = paginatedBatches.map(getBatchId);
+  const filteredIds = useMemo(() => filteredBatches.map(getBatchId), [filteredBatches]);
+  const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
+  const somePageSelected = pageIds.some((id) => selectedIds.has(id));
+  const allFilteredSelected =
+    filteredIds.length > 0 && filteredIds.every((id) => selectedIds.has(id));
+
+  const toggleSelect = (id) => {
+    if (isBulkProcessing) return;
+    setSelectMode(true);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const enterSelectModeFromSno = (id) => {
+    if (isBulkProcessing) return;
+    setSelectMode(true);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAllPage = () => {
+    if (isBulkProcessing) return;
+    setSelectMode(true);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allPageSelected) {
+        pageIds.forEach((id) => next.delete(id));
+      } else {
+        pageIds.forEach((id) => next.add(id));
+      }
+      return next;
+    });
+  };
+
+  const selectAllFiltered = () => {
+    if (isBulkProcessing || filteredIds.length === 0) return;
+    setSelectMode(true);
+    setSelectedIds(new Set(filteredIds));
+  };
+
+  const clearSelection = () => {
+    setSelectedIds(new Set());
+    setSelectMode(false);
+  };
 
   const handleViewMore = (batch) => {
     navigate(`/admin/batches/${batch._id || batch.id}`);
@@ -89,6 +154,39 @@ const Batches = () => {
     deleteBatchMutation(batch._id || batch.id);
   };
 
+  const runBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+
+    const ok = await confirmAction({
+      title: "Delete selected batches?",
+      text: `${ids.length} batch(es) will be moved to recycle bin.`,
+      icon: "warning",
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Yes, delete all",
+    });
+    if (!ok) return;
+
+    setIsBulkProcessing(true);
+    const outcomes = await Promise.allSettled(ids.map((id) => deleteBatch(id)));
+    const successCount = outcomes.filter((o) => o.status === "fulfilled").length;
+    const failCount = outcomes.length - successCount;
+
+    await queryClient.invalidateQueries({ queryKey: ["batches"] });
+    await queryClient.invalidateQueries({ queryKey: ["courses"] });
+    setSelectedIds(new Set());
+    setSelectMode(false);
+    setIsBulkProcessing(false);
+
+    if (failCount === 0) {
+      showSuccess(`${successCount} batch(es) deleted successfully.`);
+    } else if (successCount > 0) {
+      showWarning(`${successCount} succeeded, ${failCount} failed.`);
+    } else {
+      showError(`${successCount} succeeded, ${failCount} failed.`);
+    }
+  };
+
   const getStatusClass = (status) => {
     const s = (status || "").toLowerCase();
     switch (s) {
@@ -108,7 +206,14 @@ const Batches = () => {
   const getTrainerList = (batch) => {
     if (!batch.trainers || batch.trainers.length === 0) return [];
     return batch.trainers
-      .map((t) => t.trainer?.name || t.trainer?.firstName || "Unknown")
+      .map((t) => {
+        const trainer = t?.trainer;
+        if (!trainer) return null;
+        if (typeof trainer === "object") {
+          return trainer.name || trainer.firstName || trainer.email || null;
+        }
+        return null;
+      })
       .filter(Boolean);
   };
 
@@ -184,17 +289,75 @@ const Batches = () => {
           </div>
         ) : (
           <>
-            <p className="admin-table-scroll-hint">Swipe horizontally to view all columns.</p>
+            {(selectMode || selectedIds.size > 0) && (
+              <div className="bulk-actions-bar">
+                <span className="bulk-selection-count">{selectedIds.size} selected</span>
+                <div className="bulk-actions-buttons">
+                  {!allFilteredSelected && filteredIds.length > 0 && (
+                    <button
+                      type="button"
+                      className="bulk-btn bulk-clear-btn"
+                      disabled={isBulkProcessing}
+                      onClick={selectAllFiltered}
+                    >
+                      Select all {filteredIds.length}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="bulk-btn bulk-reject-btn"
+                    disabled={isBulkProcessing || selectedIds.size === 0}
+                    onClick={runBulkDelete}
+                  >
+                    Delete selected
+                  </button>
+                  <button
+                    type="button"
+                    className="bulk-btn bulk-clear-btn"
+                    disabled={isBulkProcessing}
+                    onClick={clearSelection}
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <p className="admin-table-scroll-hint">
+              {selectMode
+                ? "Click a number or checkbox to toggle. Use the S.No header to select this page."
+                : "Click a serial number to multi-select."}
+            </p>
             <div
               className="table-responsive admin-table-wrap"
               tabIndex={0}
               aria-label="Batches table"
             >
-              <table className="data-table admin-data-table">
+              <table
+                className={`data-table admin-data-table${selectMode ? " is-select-mode" : ""}`}
+              >
                 <caption className="sr-only">All batches</caption>
                 <thead>
                   <tr>
-                    <th scope="col">S.No</th>
+                    <th className="col-sno" scope="col">
+                      {selectMode ? (
+                        <label className="sno-select-header">
+                          <input
+                            type="checkbox"
+                            checked={allPageSelected}
+                            ref={(el) => {
+                              if (el) el.indeterminate = somePageSelected && !allPageSelected;
+                            }}
+                            onChange={toggleSelectAllPage}
+                            disabled={paginatedBatches.length === 0 || isBulkProcessing}
+                            aria-label="Select all on this page"
+                          />
+                          <span>S.No</span>
+                        </label>
+                      ) : (
+                        "S.No"
+                      )}
+                    </th>
                     <th scope="col">Batch</th>
                     <th scope="col">Course</th>
                     <th scope="col">Instructors</th>
@@ -209,10 +372,38 @@ const Batches = () => {
                     paginatedBatches.map((batch, index) => {
                       const trainers = getTrainerList(batch);
                       const studentCount = batch.students?.length || 0;
+                      const batchId = getBatchId(batch);
+                      const isSelected = selectedIds.has(batchId);
+                      const sno = (currentPage - 1) * rowsPerPage + index + 1;
                       return (
-                        <tr key={batch._id || batch.id}>
+                        <tr
+                          key={batchId}
+                          className={isSelected ? "row-selected" : ""}
+                        >
                           <td className="col-sno">
-                            {(currentPage - 1) * rowsPerPage + index + 1}
+                            {selectMode ? (
+                              <label className="sno-select-cell">
+                                <input
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  onChange={() => toggleSelect(batchId)}
+                                  disabled={isBulkProcessing}
+                                  aria-label={`Select ${batch.name}`}
+                                />
+                                <span className="sno-num">{sno}</span>
+                              </label>
+                            ) : (
+                              <button
+                                type="button"
+                                className="sno-click"
+                                onClick={() => enterSelectModeFromSno(batchId)}
+                                disabled={isBulkProcessing}
+                                aria-label={`Select row ${sno}, ${batch.name}`}
+                                title="Click to multi-select"
+                              >
+                                {sno}
+                              </button>
+                            )}
                           </td>
                           <td className="col-batch">{batch.name}</td>
                           <td>{getCourseName(batch) || "—"}</td>
@@ -352,7 +543,10 @@ const Batches = () => {
 
       <EditBatchModal
         isOpen={showEditModal}
-        onClose={() => setShowEditModal(false)}
+        onClose={() => {
+          setShowEditModal(false);
+          setSelectedBatchForEdit(null);
+        }}
         batch={selectedBatchForEdit}
         coursesList={coursesList}
         weekDays={weekDays}

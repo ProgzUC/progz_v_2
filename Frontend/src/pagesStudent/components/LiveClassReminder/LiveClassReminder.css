@@ -442,17 +442,36 @@ html.dark-mode .live-reminder-pill {
 }
 
 /* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .live-class-popup-card {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    right: 16px;
+    left: auto;
+    width: min(280px, calc(100vw - 32px));
+  }
+}
+
 @media (max-width: 480px) {
   .live-class-popup-card {
-    bottom: 16px;
-    right: 16px;
-    left: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+    left: 12px;
     width: auto;
+    max-width: none;
     padding: 0.65rem 0.7rem;
   }
 
   .live-reminder-pill {
-    bottom: 16px;
-    right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+  }
+
+  .popup-footer {
+    flex-wrap: wrap;
+  }
+
+  .popup-btn-join {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 }

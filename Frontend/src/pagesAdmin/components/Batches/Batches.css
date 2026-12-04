@@ -180,6 +180,57 @@
   color: var(--color-error);
 }
 
+.admin-batches-page .bulk-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--color-primary-light);
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+}
+
+.admin-batches-page .bulk-selection-count {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary-hover);
+}
+
+.admin-batches-page .bulk-actions-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-batches-page .bulk-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.admin-batches-page .bulk-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-batches-page .bulk-reject-btn {
+  background: var(--color-error-bg);
+  color: #b91c1c;
+}
+
+.admin-batches-page .bulk-clear-btn {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
 .admin-batches-page .table-responsive {
   width: 100%;
   overflow-x: auto;
@@ -214,6 +265,10 @@
   background: var(--color-primary-light);
 }
 
+.admin-batches-page .data-table tbody tr.row-selected {
+  background: var(--color-primary-light);
+}
+
 .admin-batches-page .data-table tbody tr:last-child {
   border-bottom: none;
 }
@@ -228,13 +283,74 @@
 
 .admin-batches-page .col-sno {
   color: var(--color-text-muted) !important;
-  width: 56px;
+  width: 72px;
   font-weight: 500;
+}
+
+.admin-batches-page .sno-click {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.admin-batches-page .sno-click:hover:not(:disabled) {
+  background: var(--color-primary-light);
+  border-color: var(--color-border);
+  color: var(--color-primary-bright);
+}
+
+.admin-batches-page .sno-click:focus-visible {
+  outline: 2px solid var(--color-primary-bright);
+  outline-offset: 2px;
+}
+
+.admin-batches-page .sno-click:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.admin-batches-page .sno-select-header,
+.admin-batches-page .sno-select-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-batches-page .sno-select-header input[type="checkbox"],
+.admin-batches-page .sno-select-cell input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--color-primary-bright);
+  flex-shrink: 0;
+}
+
+.admin-batches-page .sno-num {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.admin-batches-page .data-table.is-select-mode .col-sno {
+  width: 88px;
 }
 
 /* Fixed column widths — S.No | Batch | Course | Instructors | Start Date | Students | Status | Actions */
 .admin-batches-page .data-table th:nth-child(1),
-.admin-batches-page .data-table td:nth-child(1) { width: 56px; }
+.admin-batches-page .data-table td:nth-child(1) { width: 72px; }
 .admin-batches-page .data-table th:nth-child(2),
 .admin-batches-page .data-table td:nth-child(2) { width: 18%; white-space: normal; }
 .admin-batches-page .data-table th:nth-child(3),

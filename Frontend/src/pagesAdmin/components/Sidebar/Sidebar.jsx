@@ -61,7 +61,7 @@ const Sidebar = ({ mobileOpen = false, onMobileClose }) => {
     if (mobileOpen) return;
     if (
       document.querySelector(
-        ".mi-overlay, .modal-overlay, .audit-modal-overlay, .sync-details-modal-overlay, .course-preview-overlay, .vh-overlay, [role='dialog']"
+        ".mi-overlay, .admin-modal-overlay, .accessible-modal-overlay, .audit-modal-overlay, .sync-details-modal-overlay, .course-preview-overlay, .vh-overlay, [role='dialog']"
       )
     ) {
       return;

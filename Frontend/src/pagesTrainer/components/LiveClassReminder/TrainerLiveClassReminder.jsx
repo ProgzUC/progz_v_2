@@ -1,0 +1,395 @@
+import React, { useState, useEffect, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import "../../../pagesStudent/components/LiveClassReminder/LiveClassReminder.css";
+import { useTrainerBootstrap } from "../../../hooks/useTrainerBootstrap";
+import { toast } from "react-toastify";
+import {
+  BiVideo,
+  BiTimeFive,
+  BiCalendar,
+  BiCopy,
+  BiX,
+  BiMinus,
+  BiChevronUp,
+  BiBroadcast,
+  BiCheck,
+  BiLinkExternal,
+} from "react-icons/bi";
+import {
+  CLASS_TZ,
+  formatClassClock,
+  formatScheduleHm,
+  getClassWindowEndMs,
+} from "../../../pagesStudent/utils/formatNextClass";
+
+function getTimeRemaining(targetDate) {
+  const total = new Date(targetDate).getTime() - Date.now();
+  const seconds = Math.floor((total / 1000) % 60);
+  const minutes = Math.floor((total / 1000 / 60) % 60);
+  const hours = Math.floor((total / (1000 * 60 * 60)) % 24);
+  const days = Math.floor(total / (1000 * 60 * 60 * 24));
+
+  return {
+    total,
+    days: Math.max(0, days),
+    hours: Math.max(0, hours),
+    minutes: Math.max(0, minutes),
+    seconds: Math.max(0, seconds),
+  };
+}
+
+function isToday(dateString) {
+  if (!dateString) return false;
+  try {
+    const fmt = new Intl.DateTimeFormat("en-CA", {
+      timeZone: CLASS_TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    return fmt.format(new Date(dateString)) === fmt.format(new Date());
+  } catch {
+    return false;
+  }
+}
+
+const MINIMIZED_KEY = "progz_trainer_live_minimized";
+
+export default function TrainerLiveClassReminder() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const { data } = useTrainerBootstrap();
+  const onClassroomPage = /\/classroom\/?$|\/classroom\//.test(location.pathname);
+
+  const classInfo = useMemo(() => {
+    const isTrulyLiveToday = (c) =>
+      Boolean(c?.isLiveSession) &&
+      (isToday(c.liveSessionStartedAt) || isToday(c.nextClassAt));
+
+    if (data?.nextClass && isTrulyLiveToday(data.nextClass)) {
+      return data.nextClass;
+    }
+    const list = data?.upcomingClasses || [];
+    const liveFirst = list
+      .filter(isTrulyLiveToday)
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(b.liveSessionStartedAt || b.nextClassAt || 0) -
+          new Date(a.liveSessionStartedAt || a.nextClassAt || 0)
+      );
+    if (liveFirst[0]) return liveFirst[0];
+
+    if (data?.nextClass?.nextClassAt && !isTrulyLiveToday(data.nextClass)) {
+      return data.nextClass;
+    }
+
+    const upcoming = list
+      .filter((c) => c.nextClassAt && !isTrulyLiveToday(c))
+      .slice()
+      .sort((a, b) => new Date(a.nextClassAt || 0) - new Date(b.nextClassAt || 0));
+    return upcoming[0] || null;
+  }, [data]);
+
+  const [isMinimized, setIsMinimized] = useState(
+    () => sessionStorage.getItem(MINIMIZED_KEY) === "true"
+  );
+  const [isDismissed, setIsDismissed] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [timeLeft, setTimeLeft] = useState({
+    total: 0,
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+
+  useEffect(() => {
+    const refresh = () => {
+      queryClient.invalidateQueries({ queryKey: ["trainerBootstrap"] });
+    };
+    refresh();
+    const timer = setInterval(refresh, 30_000);
+    return () => clearInterval(timer);
+  }, [queryClient]);
+
+  useEffect(() => {
+    setIsDismissed(false);
+  }, [classInfo?.batchId, classInfo?.nextClassAt]);
+
+  useEffect(() => {
+    if (!classInfo?.nextClassAt) return;
+    const tick = () => setTimeLeft(getTimeRemaining(classInfo.nextClassAt));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [classInfo?.nextClassAt]);
+
+  if (
+    !classInfo ||
+    (!classInfo.nextClassAt && !classInfo.isLiveSession) ||
+    isDismissed ||
+    onClassroomPage
+  ) {
+    return null;
+  }
+
+  const windowEndMs = getClassWindowEndMs(
+    classInfo.nextClassAt,
+    classInfo.classTiming?.endTime,
+    classInfo.classTiming?.timezone || CLASS_TZ
+  );
+  const endMs = windowEndMs != null ? windowEndMs - Date.now() : null;
+
+  const hasActiveSession = Boolean(classInfo.isLiveSession);
+  const pastScheduleEnd =
+    endMs != null ? endMs < 0 : timeLeft.total < -90 * 60 * 1000;
+
+  // LIVE only inside schedule window for today
+  const isLiveNow =
+    hasActiveSession &&
+    !pastScheduleEnd &&
+    (isToday(classInfo.nextClassAt) ||
+      isToday(classInfo.liveSessionStartedAt) ||
+      !classInfo.nextClassAt);
+
+  const isStartingSoon =
+    !isLiveNow && timeLeft.total > 0 && timeLeft.total <= 30 * 60 * 1000;
+
+  const isEnded = pastScheduleEnd && timeLeft.total < 0;
+
+  if (isEnded) return null;
+  if (!isLiveNow && !isStartingSoon && timeLeft.total > 24 * 60 * 60 * 1000) {
+    return null;
+  }
+
+  const handleMinimize = (e) => {
+    e.stopPropagation();
+    const next = !isMinimized;
+    setIsMinimized(next);
+    sessionStorage.setItem(MINIMIZED_KEY, String(next));
+  };
+
+  const handleDismiss = (e) => {
+    e.stopPropagation();
+    setIsDismissed(true);
+  };
+
+  const handleCopyLink = (e) => {
+    e.stopPropagation();
+    if (!classInfo.meetLink) {
+      toast.info("No meeting link set for this batch yet.");
+      return;
+    }
+    const link = classInfo.meetLink;
+    const markCopied = () => {
+      setCopied(true);
+      toast.success("Meeting link copied");
+      setTimeout(() => setCopied(false), 2000);
+    };
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(link).then(markCopied).catch(() => {
+        toast.info(`Meet link: ${link}`);
+      });
+    } else {
+      toast.info(`Meet link: ${link}`);
+    }
+  };
+
+  const handleJoinClass = (e) => {
+    e.stopPropagation();
+    if (!classInfo.batchId) {
+      toast.info("Batch not found for this class.");
+      return;
+    }
+    navigate(`/trainer-dashboard/batches/${classInfo.batchId}/classroom`);
+  };
+
+  if (isMinimized) {
+    return (
+      <aside
+        className={`live-reminder-pill ${isLiveNow ? "is-live" : isStartingSoon ? "is-soon" : ""}`}
+        onClick={handleMinimize}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => e.key === "Enter" && handleMinimize(e)}
+        aria-label="Expand live class reminder"
+      >
+        <span className="reminder-pill-dot" />
+        <span className="reminder-pill-title">
+          {isLiveNow ? (
+            <strong>LIVE NOW</strong>
+          ) : isStartingSoon ? (
+            <>
+              Starts in{" "}
+              <strong>
+                {String(timeLeft.minutes).padStart(2, "0")}:
+                {String(timeLeft.seconds).padStart(2, "0")}
+              </strong>
+            </>
+          ) : (
+            <>
+              Next Class: <strong>{classInfo.courseName || "Batch"}</strong>
+            </>
+          )}
+        </span>
+        <button type="button" className="pill-expand-btn" aria-label="Expand reminder">
+          <BiChevronUp />
+        </button>
+      </aside>
+    );
+  }
+
+  return (
+    <aside
+      className={`live-class-popup-card ${isLiveNow ? "card-live-now" : isStartingSoon ? "card-starting-soon" : "card-upcoming"}`}
+      role="region"
+      aria-label="Trainer live class reminder"
+    >
+      <div className="popup-top-bar">
+        <div className="popup-status-badge">
+          {isLiveNow ? (
+            <>
+              <span className="badge-pulse-live" />
+              <BiBroadcast className="badge-icon-live" />
+              <span>LIVE NOW</span>
+            </>
+          ) : isStartingSoon ? (
+            <>
+              <span className="badge-pulse-soon" />
+              <BiTimeFive />
+              <span>STARTING SOON</span>
+            </>
+          ) : (
+            <>
+              <span className="badge-dot-upcoming" />
+              <BiCalendar />
+              <span>UPCOMING CLASS</span>
+            </>
+          )}
+        </div>
+
+        <div className="popup-actions">
+          <button
+            type="button"
+            className="popup-btn-icon"
+            onClick={handleMinimize}
+            title="Minimize reminder"
+            aria-label="Minimize reminder"
+          >
+            <BiMinus />
+          </button>
+          <button
+            type="button"
+            className="popup-btn-icon"
+            onClick={handleDismiss}
+            title="Close reminder"
+            aria-label="Close reminder"
+          >
+            <BiX />
+          </button>
+        </div>
+      </div>
+
+      <div className="popup-body">
+        <h4 className="popup-course-title">
+          {classInfo.courseName || "Live Mentorship Session"}
+        </h4>
+        <p className="popup-batch-name">
+          {classInfo.batchName ? `Batch: ${classInfo.batchName}` : "Assigned batch"}
+        </p>
+
+        <div className="popup-time-meta">
+          <BiTimeFive aria-hidden="true" />
+          <span>
+            {isToday(classInfo.nextClassAt)
+              ? "Today"
+              : new Date(classInfo.nextClassAt).toLocaleDateString("en-IN", {
+                  timeZone: CLASS_TZ,
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                })}
+            {" at "}
+            {formatClassClock(classInfo.nextClassAt)}
+            {classInfo.classTiming?.endTime
+              ? ` – ${formatScheduleHm(classInfo.classTiming.endTime)}`
+              : ""}{" "}
+            IST
+          </span>
+        </div>
+
+        {!isLiveNow ? (
+          <div className="popup-countdown-grid">
+            {timeLeft.days > 0 && (
+              <div className="countdown-tile">
+                <span className="countdown-digit">
+                  {String(timeLeft.days).padStart(2, "0")}
+                </span>
+                <span className="countdown-unit">Days</span>
+              </div>
+            )}
+            <div className="countdown-tile">
+              <span className="countdown-digit">
+                {String(timeLeft.hours).padStart(2, "0")}
+              </span>
+              <span className="countdown-unit">Hours</span>
+            </div>
+            <div className="countdown-tile">
+              <span className="countdown-digit">
+                {String(timeLeft.minutes).padStart(2, "0")}
+              </span>
+              <span className="countdown-unit">Mins</span>
+            </div>
+            <div className="countdown-tile">
+              <span className="countdown-digit digit-active">
+                {String(timeLeft.seconds).padStart(2, "0")}
+              </span>
+              <span className="countdown-unit">Secs</span>
+            </div>
+          </div>
+        ) : (
+          <div className="popup-live-banner">
+            <span className="live-banner-ring" />
+            <span className="live-banner-text">
+              Class is live — open classroom to teach your batch.
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="popup-footer">
+        <button
+          type="button"
+          className={`popup-btn-join ${isLiveNow ? "btn-glow-pulse" : ""}`}
+          onClick={handleJoinClass}
+          aria-label={isLiveNow ? "Open live classroom" : "Open classroom"}
+        >
+          <BiVideo className="join-btn-icon" />
+          <span>
+            {isLiveNow
+              ? "Join Class Now"
+              : isStartingSoon
+                ? "Ready to Join"
+                : "Join Class"}
+          </span>
+          <BiLinkExternal className="join-btn-ext" aria-hidden="true" />
+        </button>
+
+        {classInfo.meetLink && (
+          <button
+            type="button"
+            className="popup-btn-copy"
+            onClick={handleCopyLink}
+            title="Copy meeting link"
+            aria-label="Copy meeting link"
+          >
+            {copied ? <BiCheck className="copy-ok" /> : <BiCopy />}
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}

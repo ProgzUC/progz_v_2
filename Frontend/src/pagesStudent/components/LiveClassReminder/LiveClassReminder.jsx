@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import "./LiveClassReminder.css";
 import { useStudentCourses } from "../../../hooks/useStudentCourses";
 import { useJoinClass } from "../../../hooks/useClassSession";
@@ -9,13 +10,18 @@ import {
   BiTimeFive,
   BiCalendar,
   BiCopy,
-  BiLinkExternal,
   BiX,
   BiMinus,
   BiChevronUp,
   BiBroadcast,
   BiCheck,
 } from "react-icons/bi";
+import {
+  CLASS_TZ,
+  formatClassClock,
+  formatScheduleHm,
+  getClassWindowEndMs,
+} from "../../utils/formatNextClass";
 
 // Helper: Calculate diff and format components
 function getTimeRemaining(targetDate) {
@@ -34,28 +40,17 @@ function getTimeRemaining(targetDate) {
   };
 }
 
-// Helper: Format friendly time string (e.g. "10:00 AM")
-function formatTimeOnly(dateString) {
-  if (!dateString) return "";
-  try {
-    const d = new Date(dateString);
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  } catch {
-    return "";
-  }
-}
-
-// Helper: Check if date is today
+// Helper: Check if date is today in Asia/Kolkata
 function isToday(dateString) {
   if (!dateString) return false;
   try {
-    const d = new Date(dateString);
-    const today = new Date();
-    return (
-      d.getDate() === today.getDate() &&
-      d.getMonth() === today.getMonth() &&
-      d.getFullYear() === today.getFullYear()
-    );
+    const fmt = new Intl.DateTimeFormat("en-CA", {
+      timeZone: CLASS_TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    return fmt.format(new Date(dateString)) === fmt.format(new Date());
   } catch {
     return false;
   }
@@ -63,18 +58,33 @@ function isToday(dateString) {
 
 export default function LiveClassReminder() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
   const { data } = useStudentCourses();
   const joinClassMutation = useJoinClass();
+  const onClassroomPage = /\/classroom\//.test(location.pathname);
 
-  // Find most relevant next class
+  // Prefer a session the backend still marks live; else nearest upcoming class
   const classInfo = useMemo(() => {
-    if (data?.nextClass?.nextClassAt) {
-      return data.nextClass;
-    }
-    const withClass = (data?.enrolledCourses || [])
-      .filter((c) => c.nextClassAt)
+    const courses = data?.enrolledCourses || [];
+    const liveCourses = courses
+      .filter((c) => c.isLiveSession)
+      .sort(
+        (a, b) =>
+          new Date(b.liveSessionStartedAt || b.nextClassAt || 0) -
+          new Date(a.liveSessionStartedAt || a.nextClassAt || 0)
+      );
+
+    if (liveCourses[0]) return liveCourses[0];
+    if (data?.nextClass?.isLiveSession) return data.nextClass;
+
+    const upcoming = courses
+      .filter((c) => c.nextClassAt && !c.isLiveSession)
       .sort((a, b) => new Date(a.nextClassAt) - new Date(b.nextClassAt));
-    return withClass[0] || null;
+
+    if (upcoming[0]) return upcoming[0];
+    if (data?.nextClass?.nextClassAt) return data.nextClass;
+    return null;
   }, [data]);
 
   // UI state
@@ -84,6 +94,21 @@ export default function LiveClassReminder() {
   const [isDismissed, setIsDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  // Keep nextClassAt fresh so the popup appears when class becomes live
+  useEffect(() => {
+    const refresh = () => {
+      queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
+    };
+    refresh();
+    const timer = setInterval(refresh, 30_000);
+    return () => clearInterval(timer);
+  }, [queryClient]);
+
+  // New class day / batch → allow popup again
+  useEffect(() => {
+    setIsDismissed(false);
+  }, [classInfo?.batchId, classInfo?.nextClassAt]);
 
   // Update countdown every second
   useEffect(() => {
@@ -98,19 +123,41 @@ export default function LiveClassReminder() {
     return () => clearInterval(timer);
   }, [classInfo?.nextClassAt]);
 
-  if (!classInfo || !classInfo.nextClassAt || isDismissed) {
+  if (!classInfo || (!classInfo.nextClassAt && !classInfo.isLiveSession) || isDismissed || onClassroomPage) {
     return null;
   }
 
-  // Determine Class State:
-  // Live: From 10 mins before start up to 90 mins after start time
-  const isLiveNow = timeLeft.total <= 0 && timeLeft.total >= -90 * 60 * 1000;
-  // Starting soon: Within next 30 minutes
-  const isStartingSoon = timeLeft.total > 0 && timeLeft.total <= 30 * 60 * 1000;
-  // Passed/Ended
-  const isEnded = timeLeft.total < -90 * 60 * 1000;
+  const windowEndMs = getClassWindowEndMs(
+    classInfo.nextClassAt,
+    classInfo.classTiming?.endTime,
+    classInfo.classTiming?.timezone || CLASS_TZ
+  );
+  const endMs = windowEndMs != null ? windowEndMs - Date.now() : null;
 
+  const hasActiveSession = Boolean(classInfo.isLiveSession);
+  const pastScheduleEnd =
+    endMs != null ? endMs < 0 : timeLeft.total < -90 * 60 * 1000;
+
+  // LIVE only during an open session that is still inside today's class window
+  const isLiveNow =
+    hasActiveSession &&
+    !pastScheduleEnd &&
+    timeLeft.total <= 0 &&
+    (isToday(classInfo.nextClassAt) || isToday(classInfo.liveSessionStartedAt));
+
+  // Starting soon: within next 30 minutes of the next class
+  const isStartingSoon =
+    !isLiveNow && timeLeft.total > 0 && timeLeft.total <= 30 * 60 * 1000;
+
+  // Hide after class end — even if a stale session was left open
+  const isEnded = pastScheduleEnd && timeLeft.total < 0;
+
+  // Don't show a "LIVE" card for classes days away
   if (isEnded) return null;
+  if (!isLiveNow && !isStartingSoon && timeLeft.total > 30 * 60 * 1000) {
+    // Still show upcoming countdown only when class is within 24h
+    if (timeLeft.total > 24 * 60 * 60 * 1000) return null;
+  }
 
   const handleMinimize = (e) => {
     e.stopPropagation();
@@ -127,13 +174,13 @@ export default function LiveClassReminder() {
   const handleCopyLink = (e) => {
     e.stopPropagation();
     if (!classInfo.meetLink) {
-      toast.info("Trainer has not shared the Google Meet link yet.");
+      toast.info("Trainer/admin has not shared the Google Meet link yet.");
       return;
     }
     const link = classInfo.meetLink;
     const markCopied = () => {
       setCopied(true);
-      toast.success("Meeting link copied to clipboard!");
+      toast.success("Google Meet link copied");
       setTimeout(() => setCopied(false), 2000);
     };
     if (navigator?.clipboard?.writeText) {
@@ -150,10 +197,10 @@ export default function LiveClassReminder() {
 
     if (!classInfo.batchId) {
       if (classInfo.meetLink) {
-        toast.info("Open class from My Courses so attendance can be recorded.");
+        window.open(classInfo.meetLink, "_blank", "noopener,noreferrer");
         return;
       }
-      toast.info("Class is starting! The meeting link will be posted by the instructor shortly.");
+      toast.info("Class is starting! Wait for the trainer to open the classroom.");
       if (classInfo.courseId) {
         navigate(`/student-dashboard/course-details/${classInfo.courseId}`);
       }
@@ -163,12 +210,13 @@ export default function LiveClassReminder() {
     if (joinClassMutation.isPending) return;
 
     try {
+      // Marks attendance via logged-in student JWT, then opens Google Meet
       const result = await joinClassMutation.mutateAsync(classInfo.batchId);
       const link = result?.meetLink || classInfo.meetLink;
       if (link) {
         window.open(link, "_blank", "noopener,noreferrer");
       } else {
-        toast.info("Meeting link is not available yet.");
+        toast.info("Google Meet link is not available yet.");
       }
       if (result?.status) {
         toast.success(`Marked ${result.status}`);
@@ -278,10 +326,20 @@ export default function LiveClassReminder() {
         <div className="popup-time-meta">
           <BiTimeFive aria-hidden="true" />
           <span>
-            {isToday(classInfo.nextClassAt) ? "Today" : new Date(classInfo.nextClassAt).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}
+            {isToday(classInfo.nextClassAt)
+              ? "Today"
+              : new Date(classInfo.nextClassAt).toLocaleDateString("en-IN", {
+                  timeZone: CLASS_TZ,
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                })}
             {" at "}
-            {formatTimeOnly(classInfo.nextClassAt)}
-            {classInfo.classTiming?.endTime ? ` - ${classInfo.classTiming.endTime}` : ""}
+            {formatClassClock(classInfo.nextClassAt)}
+            {classInfo.classTiming?.endTime
+              ? ` – ${formatScheduleHm(classInfo.classTiming.endTime)}`
+              : ""}{" "}
+            IST
           </span>
         </div>
 
@@ -334,7 +392,6 @@ export default function LiveClassReminder() {
                   ? "Ready to Join"
                   : "Join Class"}
           </span>
-          <BiLinkExternal className="join-btn-ext" />
         </button>
 
         {classInfo.meetLink && (
@@ -342,7 +399,7 @@ export default function LiveClassReminder() {
             type="button"
             className="popup-btn-copy"
             onClick={handleCopyLink}
-            title="Copy Google Meet Link"
+            title="Copy Google Meet link"
             aria-label="Copy Google Meet link"
           >
             {copied ? <BiCheck className="copy-ok" /> : <BiCopy />}

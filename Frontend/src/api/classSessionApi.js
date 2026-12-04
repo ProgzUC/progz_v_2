@@ -4,7 +4,7 @@ import axiosInstance from './axiosInstance';
 export const startClass = (batchId) =>
     axiosInstance.post("/class-session/start", { batchId }).then(res => res.data);
 
-// Join class (records join time; trainer auto-starts; student auto-attendance)
+// Join class (records join time; trainer auto-starts; returns Google Meet link)
 export const joinClass = (batchId) =>
     axiosInstance.post("/class-session/join", { batchId }).then(res => res.data);
 

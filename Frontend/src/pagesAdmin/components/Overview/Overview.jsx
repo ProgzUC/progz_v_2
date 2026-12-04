@@ -338,20 +338,12 @@ const Overview = () => {
     );
   }
 
-  const peakDay = sparkPoints.length ? Math.max(...sparkPoints) : 0;
-
   const topCards = [
     { key: "courses", label: "Courses", value: numbers.courses, icon: "bi-book", tone: "amber", trend: null },
     { key: "instructors", label: "Instructors joined", value: numbers.instructors, icon: "bi-person-video3", tone: "sky", trend: null },
     { key: "students", label: "Students joined", value: numbers.students, icon: "bi-mortarboard", tone: "emerald", trend: enrollTrend },
     { key: "batches", label: "Batches", value: numbers.batches, icon: "bi-layers", tone: "primary", trend: null },
-  ];
-
-  const bottomCards = [
-    { key: "enroll-week", label: "Enrollments", value: weeklyEnrollments, icon: "bi-graph-up-arrow", tone: "emerald", trend: enrollTrend },
-    { key: "enroll-peak", label: "Peak day enrollments", value: peakDay, icon: "bi-people", tone: "primary", trend: null },
     { key: "pending", label: "Pending Approvals", value: numbers.pending, icon: "bi-hourglass-split", tone: "rose", trend: null, to: "/admin/approve-users" },
-    { key: "users", label: "Users joined", value: numbers.users, icon: "bi-person-check", tone: "sky", trend: null },
   ];
 
   const renderStatCard = (card, i) => {
@@ -543,17 +535,6 @@ const Overview = () => {
             </span>
           </Link>
         ))}
-        <Link to="/admin/approve-users" className="quick-action quick-action-pending">
-          <span className="icon-box rose" aria-hidden="true">
-            <i className="bi bi-hourglass-split" />
-          </span>
-          <span>
-            <span className="quick-action-label">Pending Approvals</span>
-            <span className="quick-action-hint">
-              {numbers.pending} waiting for review
-            </span>
-          </span>
-        </Link>
       </section>
 
       <div className="stats-row">{topCards.map(renderStatCard)}</div>
@@ -604,8 +585,10 @@ const Overview = () => {
                   <strong>{dailyReport?.totals?.rate ?? 0}%</strong>
                 </div>
                 <div className="today-kpi">
-                  <span>Pending</span>
-                  <strong>{dailyReport?.pendingApprovals ?? numbers.pending}</strong>
+                  <span>Present / Late</span>
+                  <strong>
+                    {dailyReport?.totals?.present ?? 0} / {dailyReport?.totals?.late ?? 0}
+                  </strong>
                 </div>
               </div>
               {todaySessions.length > 0 ? (
@@ -741,7 +724,7 @@ const Overview = () => {
                   coursesList.slice(0, 5).map((c, idx) => {
                     const title = c.course || c.courseName || "Untitled";
                     const status = courseStatus(c);
-                    const count = c.studentsList?.length || c.students || 0;
+                    const count = Number(c.students ?? c.studentsList?.length ?? 0);
                     return (
                       <tr key={c.id || c._id || title}>
                         <td>
@@ -826,8 +809,6 @@ const Overview = () => {
           </div>
         </div>
       </div>
-
-      <div className="stats-row">{bottomCards.map((card, i) => renderStatCard(card, i + 4))}</div>
 
       {studentPopup && (
         <StudentListModal

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./TrainerDailyReport.css";
 import { useTrainerDailyReport } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
@@ -11,6 +12,22 @@ function todayIST() {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
+}
+
+function formatWeekday(dateKey) {
+  if (!dateKey) return "";
+  try {
+    const d = new Date(`${dateKey}T12:00:00+05:30`);
+    return new Intl.DateTimeFormat("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }).format(d);
+  } catch {
+    return dateKey;
+  }
 }
 
 function formatTime(value) {
@@ -27,8 +44,19 @@ function formatTime(value) {
 }
 
 export default function TrainerDailyReport() {
+  const navigate = useNavigate();
   const [date, setDate] = useState(todayIST);
   const { data, isLoading, isError, refetch, isFetching } = useTrainerDailyReport(date);
+
+  const openClassroom = (batchId) => {
+    if (!batchId) return;
+    navigate(`/trainer-dashboard/batches/${batchId}/classroom`);
+  };
+
+  const weekdayLabel = useMemo(
+    () => formatWeekday(data?.dateKey || date),
+    [data?.dateKey, date]
+  );
 
   const kpis = useMemo(() => {
     if (!data) return [];
@@ -49,7 +77,11 @@ export default function TrainerDailyReport() {
         <div>
           <p className="tdr-kicker">Reports</p>
           <h1>Daily attendance</h1>
-          <p>Your batches for the selected day — schedule and session attendance.</p>
+          <p>
+            {weekdayLabel
+              ? `Showing ${weekdayLabel}. Join class opens classroom with topics.`
+              : "Your batches for the selected day — schedule and session attendance."}
+          </p>
         </div>
         <label className="tdr-date">
           <span>Date</span>
@@ -87,11 +119,20 @@ export default function TrainerDailyReport() {
               {!data.scheduledBatches?.length ? (
                 <EmptyState title="No classes scheduled" message="Nothing on this weekday." />
               ) : (
-                <ul>
+                <ul className="tdr-scheduled-list">
                   {data.scheduledBatches.map((batch) => (
                     <li key={String(batch.batchId)}>
-                      <strong>{batch.batchName}</strong>
-                      <span>{batch.timing || "Timing not set"}</span>
+                      <div className="tdr-scheduled-copy">
+                        <strong>{batch.batchName}</strong>
+                        <span>{batch.timing || "Timing not set"}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="tdr-join-btn"
+                        onClick={() => openClassroom(batch.batchId)}
+                      >
+                        Join class
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -103,7 +144,7 @@ export default function TrainerDailyReport() {
               {!data.sessions?.length ? (
                 <EmptyState
                   title="No sessions yet"
-                  message="Start or join class to create today's session."
+                  message="Join class from Scheduled today to open classroom with topics."
                 />
               ) : (
                 <div className="tdr-table-wrap">
@@ -114,6 +155,7 @@ export default function TrainerDailyReport() {
                         <th scope="col">Time</th>
                         <th scope="col">Attendance</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Class</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -131,6 +173,19 @@ export default function TrainerDailyReport() {
                             >
                               {session.isLive ? "Live" : "Ended"}
                             </span>
+                          </td>
+                          <td>
+                            {session.batchId ? (
+                              <button
+                                type="button"
+                                className="tdr-join-btn tdr-join-btn--sm"
+                                onClick={() => openClassroom(session.batchId)}
+                              >
+                                {session.isLive ? "Open classroom" : "Topics"}
+                              </button>
+                            ) : (
+                              <span className="tdr-muted">—</span>
+                            )}
                           </td>
                         </tr>
                       ))}

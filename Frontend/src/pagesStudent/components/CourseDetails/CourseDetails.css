@@ -210,3 +210,30 @@
     font-size: 26px;
   }
 }
+
+@media (max-width: 640px) {
+  .course-details-page,
+  .course-details {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .course-details-image {
+    height: 180px;
+  }
+
+  .course-details-title {
+    font-size: 22px;
+  }
+
+  .course-details-actions,
+  .course-details-cta {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .course-details-actions > *,
+  .course-details-cta > * {
+    width: 100%;
+  }
+}

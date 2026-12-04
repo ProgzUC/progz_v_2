@@ -461,17 +461,17 @@
   border-radius: var(--radius-full);
 }
 
-/* ── Form Focus ── */
-input:focus,
-select:focus,
-textarea:focus {
+/* ── Form Focus (scoped to app root — avoid fighting third-party / portal widgets) ── */
+#root input:focus,
+#root select:focus,
+#root textarea:focus {
   border-color: var(--color-primary) !important;
   box-shadow: 0 0 0 3px var(--color-focus-ring) !important;
   outline: none;
 }
 
-/* ── Card Aliases ── */
-.card,
+/* ── Card Aliases (role-prefixed + Bootstrap .card under #root only) ── */
+#root .card,
 .student-card,
 .trainer-card {
   border-radius: var(--radius-xl) !important;
@@ -481,7 +481,7 @@ textarea:focus {
   transition: transform var(--transition-base), box-shadow var(--transition-base) !important;
 }
 
-.card:hover,
+#root .card:hover,
 .student-card:hover,
 .trainer-card:hover {
   box-shadow: var(--shadow-md) !important;

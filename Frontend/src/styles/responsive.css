@@ -1,0 +1,150 @@
+/* ================================================================
+   PROGZ — Project-wide responsive foundation
+   Imported from index.css after theme + components.
+   ================================================================ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+iframe {
+  max-width: 100%;
+}
+
+/* Generic scrollable table shells used across Admin / Trainer / Student */
+.table-responsive,
+.table-card,
+.table-scroll,
+.table-wrapper,
+.data-table-wrap,
+.report-table-wrap,
+.attendance-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Wide tables stay usable on phones (parent must scroll — do not break table display) */
+@media (max-width: 900px) {
+  .data-table,
+  .course-table,
+  .report-table,
+  .monitor-table,
+  .or-table,
+  .attendance-table,
+  .students-table,
+  .attendance-history-table {
+    width: max-content;
+    min-width: 100%;
+  }
+}
+
+/* Shared page shells */
+.admin-page-body,
+.student-main-content,
+.trainer-app .main-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Toolbars / filter rows */
+@media (max-width: 768px) {
+  .search-actions,
+  .page-toolbar,
+  .filters-row,
+  .list-toolbar,
+  .dashboard-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .search-actions .search-box,
+  .search-actions .status-filter,
+  .search-actions .create-btn,
+  .page-toolbar > *,
+  .filters-row > * {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .admin-page-body > section,
+  .admin-page-body > div {
+    max-width: 100%;
+  }
+
+  /* Avoid iOS input zoom */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-action-group {
+    flex-wrap: wrap !important;
+  }
+
+  .Toastify__toast-container--top-right {
+    top: 12px !important;
+    right: 12px !important;
+    left: 12px !important;
+    width: auto !important;
+  }
+
+  .Toastify__toast-container .Toastify__toast {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-title,
+  .dashboard-title,
+  h1.page-title {
+    font-size: clamp(1.25rem, 6vw, 1.6rem) !important;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .create-btn,
+  .primary-btn,
+  .ds-btn {
+    min-height: 44px;
+  }
+}
+
+/* Prefer dynamic viewport on mobile browsers with chrome UI */
+@supports (height: 100dvh) {
+  .auth-page-layout,
+  .layout,
+  .student-app-layout,
+  .trainer-app {
+    min-height: 100dvh;
+  }
+}
