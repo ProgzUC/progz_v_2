@@ -18,9 +18,9 @@ import {
 } from "react-icons/bi";
 import {
   CLASS_TZ,
-  formatClassClock,
-  formatScheduleHm,
+  formatClassScheduleLabel,
   getClassWindowEndMs,
+  resolveClassInstant,
 } from "../../../pagesStudent/utils/formatNextClass";
 
 function getTimeRemaining(targetDate) {
@@ -39,16 +39,18 @@ function getTimeRemaining(targetDate) {
   };
 }
 
-function isToday(dateString) {
-  if (!dateString) return false;
+function isToday(value) {
+  if (!value) return false;
   try {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return false;
     const fmt = new Intl.DateTimeFormat("en-CA", {
       timeZone: CLASS_TZ,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
     });
-    return fmt.format(new Date(dateString)) === fmt.format(new Date());
+    return fmt.format(date) === fmt.format(new Date());
   } catch {
     return false;
   }
@@ -93,6 +95,16 @@ export default function TrainerLiveClassReminder() {
     return upcoming[0] || null;
   }, [data]);
 
+  const classStartAt = useMemo(
+    () =>
+      resolveClassInstant(
+        classInfo?.nextClassAt,
+        classInfo?.classTiming,
+        classInfo?.daysOfWeek
+      ),
+    [classInfo?.nextClassAt, classInfo?.classTiming, classInfo?.daysOfWeek]
+  );
+
   const [isMinimized, setIsMinimized] = useState(
     () => sessionStorage.getItem(MINIMIZED_KEY) === "true"
   );
@@ -120,12 +132,12 @@ export default function TrainerLiveClassReminder() {
   }, [classInfo?.batchId, classInfo?.nextClassAt]);
 
   useEffect(() => {
-    if (!classInfo?.nextClassAt) return;
-    const tick = () => setTimeLeft(getTimeRemaining(classInfo.nextClassAt));
+    if (!classStartAt) return;
+    const tick = () => setTimeLeft(getTimeRemaining(classStartAt));
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [classInfo?.nextClassAt]);
+  }, [classStartAt]);
 
   if (
     !classInfo ||
@@ -139,7 +151,9 @@ export default function TrainerLiveClassReminder() {
   const windowEndMs = getClassWindowEndMs(
     classInfo.nextClassAt,
     classInfo.classTiming?.endTime,
-    classInfo.classTiming?.timezone || CLASS_TZ
+    CLASS_TZ,
+    classInfo.classTiming,
+    classInfo.daysOfWeek
   );
   const endMs = windowEndMs != null ? windowEndMs - Date.now() : null;
 
@@ -151,7 +165,7 @@ export default function TrainerLiveClassReminder() {
   const isLiveNow =
     hasActiveSession &&
     !pastScheduleEnd &&
-    (isToday(classInfo.nextClassAt) ||
+    (isToday(classStartAt) ||
       isToday(classInfo.liveSessionStartedAt) ||
       !classInfo.nextClassAt);
 
@@ -304,20 +318,17 @@ export default function TrainerLiveClassReminder() {
         <div className="popup-time-meta">
           <BiTimeFive aria-hidden="true" />
           <span>
-            {isToday(classInfo.nextClassAt)
-              ? "Today"
-              : new Date(classInfo.nextClassAt).toLocaleDateString("en-IN", {
-                  timeZone: CLASS_TZ,
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                })}
-            {" at "}
-            {formatClassClock(classInfo.nextClassAt)}
-            {classInfo.classTiming?.endTime
-              ? ` – ${formatScheduleHm(classInfo.classTiming.endTime)}`
-              : ""}{" "}
-            IST
+            {(() => {
+              const label = formatClassScheduleLabel(
+                classInfo.nextClassAt,
+                classInfo.classTiming,
+                classInfo.daysOfWeek
+              );
+              if (isToday(classStartAt) && label) {
+                return label.replace(/^.*? at /, "Today at ");
+              }
+              return label;
+            })()}
           </span>
         </div>
 

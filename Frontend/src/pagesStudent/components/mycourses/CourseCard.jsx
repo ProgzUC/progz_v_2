@@ -130,7 +130,12 @@ function LargeCourseCard({ course, onContinue }) {
                 {course.nextClassAt ? (
                     <p className="large-class-meta large-next-class">
                         <i className="bi bi-calendar-event" aria-hidden="true"></i>
-                        Next class: {formatNextClass(course.nextClassAt)}
+                        Next class:{" "}
+                        {formatNextClass(
+                          course.nextClassAt,
+                          course.classTiming,
+                          course.daysOfWeek
+                        )}
                     </p>
                 ) : null}
 

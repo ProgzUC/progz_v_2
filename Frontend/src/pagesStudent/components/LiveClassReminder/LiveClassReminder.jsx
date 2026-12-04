@@ -18,9 +18,9 @@ import {
 } from "react-icons/bi";
 import {
   CLASS_TZ,
-  formatClassClock,
-  formatScheduleHm,
+  formatClassScheduleLabel,
   getClassWindowEndMs,
+  resolveClassInstant,
 } from "../../utils/formatNextClass";
 
 // Helper: Calculate diff and format components
@@ -41,16 +41,18 @@ function getTimeRemaining(targetDate) {
 }
 
 // Helper: Check if date is today in Asia/Kolkata
-function isToday(dateString) {
-  if (!dateString) return false;
+function isToday(value) {
+  if (!value) return false;
   try {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return false;
     const fmt = new Intl.DateTimeFormat("en-CA", {
       timeZone: CLASS_TZ,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
     });
-    return fmt.format(new Date(dateString)) === fmt.format(new Date());
+    return fmt.format(date) === fmt.format(new Date());
   } catch {
     return false;
   }
@@ -87,6 +89,16 @@ export default function LiveClassReminder() {
     return null;
   }, [data]);
 
+  const classStartAt = useMemo(
+    () =>
+      resolveClassInstant(
+        classInfo?.nextClassAt,
+        classInfo?.classTiming,
+        classInfo?.daysOfWeek
+      ),
+    [classInfo?.nextClassAt, classInfo?.classTiming, classInfo?.daysOfWeek]
+  );
+
   // UI state
   const [isMinimized, setIsMinimized] = useState(() => {
     return sessionStorage.getItem("progz_live_minimized") === "true";
@@ -110,18 +122,18 @@ export default function LiveClassReminder() {
     setIsDismissed(false);
   }, [classInfo?.batchId, classInfo?.nextClassAt]);
 
-  // Update countdown every second
+  // Update countdown every second (IST schedule instant, not raw API UTC wall-clock)
   useEffect(() => {
-    if (!classInfo?.nextClassAt) return;
+    if (!classStartAt) return;
 
     const tick = () => {
-      setTimeLeft(getTimeRemaining(classInfo.nextClassAt));
+      setTimeLeft(getTimeRemaining(classStartAt));
     };
 
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [classInfo?.nextClassAt]);
+  }, [classStartAt]);
 
   if (!classInfo || (!classInfo.nextClassAt && !classInfo.isLiveSession) || isDismissed || onClassroomPage) {
     return null;
@@ -130,7 +142,9 @@ export default function LiveClassReminder() {
   const windowEndMs = getClassWindowEndMs(
     classInfo.nextClassAt,
     classInfo.classTiming?.endTime,
-    classInfo.classTiming?.timezone || CLASS_TZ
+    CLASS_TZ,
+    classInfo.classTiming,
+    classInfo.daysOfWeek
   );
   const endMs = windowEndMs != null ? windowEndMs - Date.now() : null;
 
@@ -143,7 +157,7 @@ export default function LiveClassReminder() {
     hasActiveSession &&
     !pastScheduleEnd &&
     timeLeft.total <= 0 &&
-    (isToday(classInfo.nextClassAt) || isToday(classInfo.liveSessionStartedAt));
+    (isToday(classStartAt) || isToday(classInfo.liveSessionStartedAt));
 
   // Starting soon: within next 30 minutes of the next class
   const isStartingSoon =
@@ -326,20 +340,17 @@ export default function LiveClassReminder() {
         <div className="popup-time-meta">
           <BiTimeFive aria-hidden="true" />
           <span>
-            {isToday(classInfo.nextClassAt)
-              ? "Today"
-              : new Date(classInfo.nextClassAt).toLocaleDateString("en-IN", {
-                  timeZone: CLASS_TZ,
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                })}
-            {" at "}
-            {formatClassClock(classInfo.nextClassAt)}
-            {classInfo.classTiming?.endTime
-              ? ` – ${formatScheduleHm(classInfo.classTiming.endTime)}`
-              : ""}{" "}
-            IST
+            {(() => {
+              const label = formatClassScheduleLabel(
+                classInfo.nextClassAt,
+                classInfo.classTiming,
+                classInfo.daysOfWeek
+              );
+              if (isToday(classStartAt) && label) {
+                return label.replace(/^.*? at /, "Today at ");
+              }
+              return label;
+            })()}
           </span>
         </div>
 

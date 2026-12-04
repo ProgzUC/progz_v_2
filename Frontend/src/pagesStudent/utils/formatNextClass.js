@@ -1,152 +1,292 @@
 const CLASS_TZ = "Asia/Kolkata";
 
-/** Format a class start instant in India time (e.g. "Fri, 4 Dec, 5:56 pm IST"). */
-export function formatNextClass(iso) {
-    if (!iso) return "";
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return "";
-    return `${date.toLocaleString("en-IN", {
+const DAY_INDEX = {
+  Sunday: 0,
+  Monday: 1,
+  Tuesday: 2,
+  Wednesday: 3,
+  Thursday: 4,
+  Friday: 5,
+  Saturday: 6,
+};
+
+const zonedParts = (date, timeZone = CLASS_TZ) => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    weekday: "long",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const map = {};
+  for (const part of parts) {
+    if (part.type !== "literal") map[part.type] = part.value;
+  }
+  return map;
+};
+
+/** Build a Date for yyyy-mm-dd + HH:mm as Asia/Kolkata wall clock → UTC instant */
+const zonedDateTimeToUtc = (year, month, day, hour, minute, timeZone = CLASS_TZ) => {
+  let guess = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
+  for (let i = 0; i < 3; i++) {
+    const parts = zonedParts(guess, timeZone);
+    const asUtc = Date.UTC(
+      Number(parts.year),
+      Number(parts.month) - 1,
+      Number(parts.day),
+      Number(parts.hour),
+      Number(parts.minute),
+      Number(parts.second || 0)
+    );
+    const wanted = Date.UTC(year, month - 1, day, hour, minute, 0);
+    guess = new Date(guess.getTime() + (wanted - asUtc));
+  }
+  return guess;
+};
+
+const parseHm = (value) => {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+
+  const ampm = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (ampm) {
+    let hour = Number(ampm[1]);
+    const minute = Number(ampm[2]);
+    const mer = ampm[3].toUpperCase();
+    if (mer === "PM" && hour !== 12) hour += 12;
+    if (mer === "AM" && hour === 12) hour = 0;
+    if (hour > 23 || minute > 59) return null;
+    return { hour, minute };
+  }
+
+  const match = /^(\d{1,2}):(\d{2})$/.exec(raw);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour > 23 || minute > 59) return null;
+  return { hour, minute };
+};
+
+/**
+ * Re-align an API nextClassAt instant to the batch's IST start HH:mm
+ * on the same India calendar day (fixes 10:00 stored as UTC → 3:30 pm IST).
+ */
+export function alignNextClassToSchedule(iso, classTiming) {
+  if (!iso) return null;
+  const start = parseHm(classTiming?.startTime);
+  if (!start) {
+    const fallback = new Date(iso);
+    return Number.isNaN(fallback.getTime()) ? null : fallback;
+  }
+  const base = new Date(iso);
+  if (Number.isNaN(base.getTime())) return null;
+  const parts = zonedParts(base, CLASS_TZ);
+  return zonedDateTimeToUtc(
+    Number(parts.year),
+    Number(parts.month),
+    Number(parts.day),
+    start.hour,
+    start.minute,
+    CLASS_TZ
+  );
+}
+
+/** Compute next/live class instant from days + classTiming (IST). */
+export function getNextClassAtFromSchedule(daysOfWeek, classTiming) {
+  const days = Array.isArray(daysOfWeek) ? daysOfWeek : [];
+  const start = parseHm(classTiming?.startTime);
+  if (!days.length || !start) return null;
+
+  const end = parseHm(classTiming?.endTime);
+  const now = new Date();
+  const nowParts = zonedParts(now, CLASS_TZ);
+  const todayIndex = DAY_INDEX[nowParts.weekday];
+
+  for (let i = 0; i <= 7; i++) {
+    const dayIndex = (todayIndex + i) % 7;
+    const dayName = Object.keys(DAY_INDEX).find((key) => DAY_INDEX[key] === dayIndex);
+    if (!days.includes(dayName)) continue;
+
+    const baseParts =
+      i === 0
+        ? nowParts
+        : zonedParts(new Date(now.getTime() + i * 24 * 60 * 60 * 1000), CLASS_TZ);
+
+    const startAt = zonedDateTimeToUtc(
+      Number(baseParts.year),
+      Number(baseParts.month),
+      Number(baseParts.day),
+      start.hour,
+      start.minute,
+      CLASS_TZ
+    );
+
+    let liveUntil;
+    if (end) {
+      liveUntil = zonedDateTimeToUtc(
+        Number(baseParts.year),
+        Number(baseParts.month),
+        Number(baseParts.day),
+        end.hour,
+        end.minute,
+        CLASS_TZ
+      );
+      if (liveUntil <= startAt) {
+        liveUntil = new Date(liveUntil.getTime() + 24 * 60 * 60 * 1000);
+      }
+    } else {
+      liveUntil = new Date(startAt.getTime() + 90 * 60 * 1000);
+    }
+
+    if (now < liveUntil) return startAt;
+  }
+
+  return null;
+}
+
+/**
+ * Prefer schedule-based IST instant; fall back to aligning API nextClassAt.
+ */
+export function resolveClassInstant(nextClassAt, classTiming, daysOfWeek) {
+  const fromSchedule = getNextClassAtFromSchedule(daysOfWeek, classTiming);
+  if (fromSchedule) return fromSchedule;
+
+  const aligned = alignNextClassToSchedule(nextClassAt, classTiming);
+  if (aligned) return aligned;
+
+  if (!nextClassAt) return null;
+  const raw = new Date(nextClassAt);
+  return Number.isNaN(raw.getTime()) ? null : raw;
+}
+
+/** Format a class start instant in India time (e.g. "Fri, 4 Dec, 10:00 am IST"). */
+export function formatNextClass(iso, classTiming, daysOfWeek) {
+  const instant = resolveClassInstant(iso, classTiming, daysOfWeek);
+  if (!instant) return "";
+
+  if (classTiming?.startTime) {
+    const datePart = instant.toLocaleDateString("en-IN", {
+      timeZone: CLASS_TZ,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+    return `${datePart}, ${formatScheduleHm(classTiming.startTime)} IST`;
+  }
+
+  return `${instant.toLocaleString("en-IN", {
+    timeZone: CLASS_TZ,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  })} IST`;
+}
+
+/** Format an ISO instant as clock time in India (e.g. "10:00 am"). */
+export function formatClassClock(iso, classTiming) {
+  if (classTiming?.startTime) return formatScheduleHm(classTiming.startTime);
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString("en-IN", {
+    timeZone: CLASS_TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+/**
+ * Popup label: "Sat, 5 Dec at 10:00 am – 11:00 am IST"
+ * Times always come from classTiming (IST wall clock).
+ */
+export function formatClassScheduleLabel(nextClassAt, classTiming, daysOfWeek) {
+  const instant = resolveClassInstant(nextClassAt, classTiming, daysOfWeek);
+  if (!instant && !classTiming?.startTime) return "";
+
+  const when = instant
+    ? instant.toLocaleDateString("en-IN", {
         timeZone: CLASS_TZ,
         weekday: "short",
-        day: "numeric",
         month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-    })} IST`;
-}
+        day: "numeric",
+      })
+    : "";
 
-/** Format an ISO instant as clock time in India (e.g. "5:56 pm"). */
-export function formatClassClock(iso) {
-    if (!iso) return "";
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return "";
-    return date.toLocaleTimeString("en-IN", {
-        timeZone: CLASS_TZ,
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-    });
+  const startLabel = classTiming?.startTime
+    ? formatScheduleHm(classTiming.startTime)
+    : formatClassClock(nextClassAt);
+  const endLabel = classTiming?.endTime ? formatScheduleHm(classTiming.endTime) : "";
+
+  const range = endLabel ? `${startLabel} – ${endLabel}` : startLabel;
+  return when ? `${when} at ${range} IST` : `${range} IST`;
 }
 
 /**
- * Format HH:mm or "h:mm AM/PM" schedule strings for display (12h, Asia/Kolkata label).
- * Does not convert zones — batch classTiming is already stored as IST wall clock.
+ * Format HH:mm or "h:mm AM/PM" schedule strings for display (12h).
+ * Batch classTiming is stored as IST wall clock — no zone conversion.
  */
 export function formatScheduleHm(value) {
-    if (!value) return "";
-    const raw = String(value).trim();
-    const ampm = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-    if (ampm) {
-        const hour = Number(ampm[1]);
-        const minute = ampm[2];
-        const mer = ampm[3].toUpperCase();
-        return `${hour}:${minute} ${mer === "AM" ? "am" : "pm"}`;
-    }
-    const match = /^(\d{1,2}):(\d{2})$/.exec(raw);
-    if (!match) return raw;
-    let hour = Number(match[1]);
-    const minute = match[2];
-    const mer = hour >= 12 ? "pm" : "am";
-    const hour12 = hour % 12 || 12;
-    return `${hour12}:${minute} ${mer}`;
+  if (!value) return "";
+  const raw = String(value).trim();
+  const ampm = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (ampm) {
+    const hour = Number(ampm[1]);
+    const minute = ampm[2];
+    const mer = ampm[3].toUpperCase();
+    return `${hour}:${minute} ${mer === "AM" ? "am" : "pm"}`;
+  }
+  const match = /^(\d{1,2}):(\d{2})$/.exec(raw);
+  if (!match) return raw;
+  const hour = Number(match[1]);
+  const minute = match[2];
+  const mer = hour >= 12 ? "pm" : "am";
+  const hour12 = hour % 12 || 12;
+  return `${hour12}:${minute} ${mer}`;
 }
 
 /**
- * End of today's class window from nextClassAt + classTiming.endTime (Asia/Kolkata).
+ * End of class window from schedule (Asia/Kolkata).
  * Returns epoch ms, or null if unknown.
  */
-export function getClassWindowEndMs(nextClassAt, endTimeHm, timeZone = CLASS_TZ) {
-    if (!nextClassAt || !endTimeHm) return null;
-    try {
-        const start = new Date(nextClassAt);
-        if (Number.isNaN(start.getTime())) return null;
+export function getClassWindowEndMs(nextClassAt, endTimeHm, timeZone = CLASS_TZ, classTiming, daysOfWeek) {
+  const startInstant = resolveClassInstant(
+    nextClassAt,
+    classTiming || (endTimeHm ? { endTime: endTimeHm } : null),
+    daysOfWeek
+  );
+  if (!startInstant) return null;
 
-        const raw = String(endTimeHm).trim();
-        let hour;
-        let minute;
-        const ampm = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-        if (ampm) {
-            hour = Number(ampm[1]);
-            minute = Number(ampm[2]);
-            const mer = ampm[3].toUpperCase();
-            if (mer === "PM" && hour !== 12) hour += 12;
-            if (mer === "AM" && hour === 12) hour = 0;
-        } else {
-            const match = /^(\d{1,2}):(\d{2})$/.exec(raw);
-            if (!match) return null;
-            hour = Number(match[1]);
-            minute = Number(match[2]);
-        }
-        if (hour > 23 || minute > 59) return null;
+  const endHm = endTimeHm || classTiming?.endTime;
+  if (!endHm) return null;
 
-        // Interpret end HH:mm on the same calendar day as start, in class TZ
-        const startParts = new Intl.DateTimeFormat("en-GB", {
-            timeZone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: false,
-        }).formatToParts(start);
-        const map = {};
-        for (const p of startParts) {
-            if (p.type !== "literal") map[p.type] = p.value;
-        }
+  try {
+    const end = parseHm(endHm);
+    if (!end) return null;
 
-        // Build UTC guess then correct against Intl (same approach as backend)
-        let guess = new Date(
-            Date.UTC(
-                Number(map.year),
-                Number(map.month) - 1,
-                Number(map.day),
-                hour,
-                minute,
-                0
-            )
-        );
-        for (let i = 0; i < 3; i++) {
-            const parts = new Intl.DateTimeFormat("en-GB", {
-                timeZone,
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: false,
-            }).formatToParts(guess);
-            const pm = {};
-            for (const p of parts) {
-                if (p.type !== "literal") pm[p.type] = p.value;
-            }
-            const asUtc = Date.UTC(
-                Number(pm.year),
-                Number(pm.month) - 1,
-                Number(pm.day),
-                Number(pm.hour),
-                Number(pm.minute),
-                Number(pm.second || 0)
-            );
-            const wanted = Date.UTC(
-                Number(map.year),
-                Number(map.month) - 1,
-                Number(map.day),
-                hour,
-                minute,
-                0
-            );
-            guess = new Date(guess.getTime() + (wanted - asUtc));
-        }
+    const map = zonedParts(startInstant, timeZone);
+    let guess = zonedDateTimeToUtc(
+      Number(map.year),
+      Number(map.month),
+      Number(map.day),
+      end.hour,
+      end.minute,
+      timeZone
+    );
 
-        if (guess.getTime() <= start.getTime()) {
-            guess = new Date(guess.getTime() + 24 * 60 * 60 * 1000);
-        }
-        return guess.getTime();
-    } catch {
-        return null;
+    if (guess.getTime() <= startInstant.getTime()) {
+      guess = new Date(guess.getTime() + 24 * 60 * 60 * 1000);
     }
+    return guess.getTime();
+  } catch {
+    return null;
+  }
 }
 
 export { CLASS_TZ };

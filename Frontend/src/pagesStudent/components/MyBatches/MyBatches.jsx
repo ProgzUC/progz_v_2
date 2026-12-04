@@ -114,7 +114,11 @@ export default function MyBatches() {
 
   const BatchCard = ({ batch }) => {
     const pct = Number(batch.completionPercentage) || 0;
-    const nextLabel = formatNextClass(batch.nextClassAt);
+    const nextLabel = formatNextClass(
+      batch.nextClassAt,
+      batch.classTiming,
+      batch.daysOfWeek
+    );
     const dateRange = [formatDate(batch.startDate), formatDate(batch.endDate)]
       .filter(Boolean)
       .join(" – ");

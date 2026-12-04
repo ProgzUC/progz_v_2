@@ -110,7 +110,11 @@ export default function CourseDetails() {
                 <div>
                   <strong>Next class</strong>
                   <p>
-                    {formatNextClass(nextClassAt)}
+                    {formatNextClass(
+                      nextClassAt,
+                      enrollment?.classTiming || course.classTiming,
+                      enrollment?.daysOfWeek || course.daysOfWeek
+                    )}
                     {course.batchName || enrollment?.batchName ? ` · ${course.batchName || enrollment.batchName}` : ""}
                   </p>
                   {continueLesson?.title ? <p>Continue from {continueLesson.title}</p> : null}

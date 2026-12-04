@@ -733,7 +733,11 @@ const CourseGrid = ({ courses, profileName }) => {
                                                 }}
                                             >
                                                 {c.nextClassAt
-                                                    ? `Next class ${formatNextClass(c.nextClassAt)}`
+                                                    ? `Next class ${formatNextClass(
+                                                        c.nextClassAt,
+                                                        c.classTiming,
+                                                        c.daysOfWeek
+                                                      )}`
                                                     : "Continue learning"}
                                             </button>
                                         )}
