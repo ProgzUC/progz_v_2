@@ -72,16 +72,23 @@ export const updateBatch = async (batchId, batchData) => {
 
 export const fetchTrainerBatches = async () => {
     try {
-        // Use the existing trainer-summary endpoint which returns activeBatches and completedBatches
+        // Same trainer-summary payload the popup needs (batches + upcoming/next class)
         const response = await axiosInstance.get("/trainer/trainer-summary");
         return {
             activeBatches: response.data.activeBatches || [],
-            completedBatches: response.data.completedBatches || []
+            completedBatches: response.data.completedBatches || [],
+            upcomingClasses: response.data.upcomingClasses || [],
+            nextClass: response.data.nextClass || null,
         };
     } catch (error) {
         if (error.status === 404 || error.response?.status === 404) {
             console.warn("Trainer summary endpoint returned 404, returning empty list.");
-            return { activeBatches: [], completedBatches: [] };
+            return {
+                activeBatches: [],
+                completedBatches: [],
+                upcomingClasses: [],
+                nextClass: null,
+            };
         }
         throw error;
     }

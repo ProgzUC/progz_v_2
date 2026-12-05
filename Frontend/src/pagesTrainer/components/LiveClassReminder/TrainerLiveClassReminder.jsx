@@ -26,19 +26,18 @@ import {
   resolveClassInstant,
 } from "../../../pagesStudent/utils/formatNextClass";
 
+const MINIMIZED_KEY = "progz_trainer_live_minimized_v3";
+const DISMISS_PREFIX = "progz_trainer_live_dismissed_v3:";
+const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+
 function getTimeRemaining(targetDate) {
   const total = new Date(targetDate).getTime() - Date.now();
-  const seconds = Math.floor((total / 1000) % 60);
-  const minutes = Math.floor((total / 1000 / 60) % 60);
-  const hours = Math.floor((total / (1000 * 60 * 60)) % 24);
-  const days = Math.floor(total / (1000 * 60 * 60 * 24));
-
   return {
     total,
-    days: Math.max(0, days),
-    hours: Math.max(0, hours),
-    minutes: Math.max(0, minutes),
-    seconds: Math.max(0, seconds),
+    days: Math.max(0, Math.floor(total / (1000 * 60 * 60 * 24))),
+    hours: Math.max(0, Math.floor((total / (1000 * 60 * 60)) % 24)),
+    minutes: Math.max(0, Math.floor((total / (1000 * 60)) % 60)),
+    seconds: Math.max(0, Math.floor((total / 1000) % 60)),
   };
 }
 
@@ -59,9 +58,6 @@ function isToday(value) {
   }
 }
 
-const MINIMIZED_KEY = "progz_trainer_live_minimized";
-const DISMISS_PREFIX = "progz_trainer_live_dismissed:";
-
 function istDayKey(value) {
   if (!value) return "";
   try {
@@ -78,79 +74,51 @@ function istDayKey(value) {
   }
 }
 
+function normalizeBatch(raw) {
+  if (!raw) return null;
+  const batchId = raw.batchId || raw._id || raw.id;
+  if (!batchId) return null;
+  const classTiming = ensureClassTiming(raw.classTiming, raw.timing);
+  const start = resolveClassInstant(
+    raw.nextClassAt,
+    classTiming,
+    raw.daysOfWeek,
+    raw.timing
+  );
+  if (!start) return null;
+  return {
+    ...raw,
+    batchId,
+    classTiming,
+    daysOfWeek: Array.isArray(raw.daysOfWeek) ? raw.daysOfWeek : [],
+    nextClassAt: start.toISOString(),
+    _resolvedStartMs: start.getTime(),
+  };
+}
+
 export default function TrainerLiveClassReminder() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { data } = useTrainerBootstrap();
-  const { data: batchesData } = useTrainerBatches();
+  const { data, isSuccess: bootstrapOk } = useTrainerBootstrap();
+  const { data: batchesData, isSuccess: batchesOk } = useTrainerBatches();
   const onClassroomPage = /\/classroom\/?$|\/classroom\//.test(location.pathname);
 
   const classInfo = useMemo(() => {
-    const withTiming = (c) => {
-      if (!c) return null;
-      const classTiming = ensureClassTiming(c.classTiming, c.timing);
-      return { ...c, classTiming };
-    };
-
-    // Always rank by IST schedule instant — never trust raw nextClassAt alone for "today"
-    const resolvedStart = (c) =>
-      resolveClassInstant(
-        c?.nextClassAt,
-        c?.classTiming,
-        c?.daysOfWeek,
-        c?.timing
-      );
-
-    const startMs = (c) => {
-      const instant = resolvedStart(c);
-      return instant ? instant.getTime() : Number.POSITIVE_INFINITY;
-    };
-
-    const windowEndMsFor = (c) =>
-      getClassWindowEndMs(
-        c?.nextClassAt,
-        c?.classTiming?.endTime,
-        CLASS_TZ,
-        ensureClassTiming(c?.classTiming, c?.timing),
-        c?.daysOfWeek
-      );
-
-    // LIVE only when resolved schedule start is today (IST) and still in window
-    const isTrulyLiveToday = (c) => {
-      if (!c) return false;
-      const start = resolvedStart(c);
-      if (!start || !isToday(start)) return false;
-      const endMs = windowEndMsFor(c);
-      if (endMs != null && Date.now() > endMs) return false;
-      if (c.isLiveSession) return true;
-      return start.getTime() <= Date.now();
-    };
-
-    const withResolved = (c) => {
-      const timed = withTiming(c);
-      if (!timed) return null;
-      const start = resolvedStart(timed);
-      if (!start) return null;
-      return {
-        ...timed,
-        // Always pin to IST schedule instant — never keep a raw/API ISO that
-        // was stored as IST-wall-with-Z (shows 5:56pm as 11:26pm).
-        nextClassAt: start.toISOString(),
-        _resolvedStartMs: start.getTime(),
-      };
-    };
-
-    // Bootstrap + My Batches list (same API, different query cache)
     const byId = new Map();
-    for (const raw of [
+    const sources = [
       ...(data?.upcomingClasses || []),
+      ...(batchesData?.upcomingClasses || []),
       ...(data?.activeBatches || []),
       ...(batchesData?.activeBatches || []),
       data?.nextClass,
-    ]) {
-      if (!raw?.batchId) continue;
-      const id = String(raw.batchId);
+      batchesData?.nextClass,
+    ];
+
+    for (const raw of sources) {
+      if (!raw) continue;
+      const id = String(raw.batchId || raw._id || raw.id || "");
+      if (!id) continue;
       const prev = byId.get(id);
       if (!prev) {
         byId.set(id, raw);
@@ -170,55 +138,49 @@ export default function TrainerLiveClassReminder() {
       });
     }
 
-    const list = [...byId.values()].map(withResolved).filter(Boolean);
+    const list = [...byId.values()].map(normalizeBatch).filter(Boolean);
+    if (!list.length) return null;
 
-    const liveFirst = list
-      .filter(isTrulyLiveToday)
+    const now = Date.now();
+    const live = list
+      .filter((c) => {
+        if (!isToday(c._resolvedStartMs)) return false;
+        const endMs = getClassWindowEndMs(
+          c.nextClassAt,
+          c.classTiming?.endTime,
+          CLASS_TZ,
+          c.classTiming,
+          c.daysOfWeek
+        );
+        if (endMs != null && now > endMs) return false;
+        return c.isLiveSession || c._resolvedStartMs <= now;
+      })
+      .sort((a, b) => a._resolvedStartMs - b._resolvedStartMs);
+    if (live[0]) return live[0];
+
+    return list
       .slice()
-      .sort((a, b) => startMs(a) - startMs(b));
-    if (liveFirst[0]) return liveFirst[0];
-
-    // Soonest upcoming by resolved IST schedule (Sun 6 Dec before Fri 11 Dec)
-    const upcoming = list.slice().sort((a, b) => startMs(a) - startMs(b));
-    return upcoming[0] || null;
+      .sort((a, b) => a._resolvedStartMs - b._resolvedStartMs)[0];
   }, [data, batchesData]);
 
-  // Prefer the already-resolved schedule ms so countdown matches the label
   const classStartAt = useMemo(() => {
-    if (classInfo?._resolvedStartMs) return new Date(classInfo._resolvedStartMs);
-    return resolveClassInstant(
-      classInfo?.nextClassAt,
-      classInfo?.classTiming,
-      classInfo?.daysOfWeek,
-      classInfo?.timing
-    );
-  }, [
-    classInfo?._resolvedStartMs,
-    classInfo?.nextClassAt,
-    classInfo?.classTiming,
-    classInfo?.daysOfWeek,
-    classInfo?.timing,
-  ]);
+    if (!classInfo?._resolvedStartMs) return null;
+    return new Date(classInfo._resolvedStartMs);
+  }, [classInfo?._resolvedStartMs]);
 
   const classTargetKey = useMemo(() => {
     if (!classInfo?.batchId || !classStartAt) return null;
     const day = istDayKey(classStartAt);
-    return day ? `${classInfo.batchId}:${day}` : null;
+    return day ? `${String(classInfo.batchId)}:${day}` : null;
   }, [classInfo?.batchId, classStartAt]);
 
-  const [isMinimized, setIsMinimized] = useState(
-    () => sessionStorage.getItem(MINIMIZED_KEY) === "true"
-  );
+  const [isMinimized, setIsMinimized] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [timeLeft, setTimeLeft] = useState(() =>
-    classStartAt ? getTimeRemaining(classStartAt) : {
-      total: Number.POSITIVE_INFINITY,
-      days: 0,
-      hours: 0,
-      minutes: 0,
-      seconds: 0,
-    }
+    classStartAt
+      ? getTimeRemaining(classStartAt)
+      : { total: Number.POSITIVE_INFINITY, days: 0, hours: 0, minutes: 0, seconds: 0 }
   );
 
   useEffect(() => {
@@ -231,19 +193,19 @@ export default function TrainerLiveClassReminder() {
     return () => clearInterval(timer);
   }, [queryClient]);
 
-  // Only re-open when the scheduled class target changes — not on every route/refetch
   useEffect(() => {
     if (!classTargetKey) {
       setIsDismissed(false);
+      setIsMinimized(false);
       return;
     }
+    // Only honor dismiss for this exact class day; ignore old v1/v2 keys
     const dismissed =
       sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
     setIsDismissed(dismissed);
-    if (!dismissed) {
-      setIsMinimized(false);
-      sessionStorage.setItem(MINIMIZED_KEY, "false");
-    }
+    setIsMinimized(
+      !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === "true"
+    );
   }, [classTargetKey]);
 
   useEffect(() => {
@@ -263,51 +225,44 @@ export default function TrainerLiveClassReminder() {
     return () => clearInterval(timer);
   }, [classStartAt]);
 
-  // Need a resolvable schedule instant — do not require API nextClassAt alone
-  if (!classInfo || !classStartAt || isDismissed || onClassroomPage) {
+  // Wait until at least one query resolved so we don't flash-hide on empty cache
+  const dataReady = bootstrapOk || batchesOk;
+  if (!dataReady || !classInfo || !classStartAt || isDismissed || onClassroomPage) {
     return null;
   }
 
-  // Prefer live countdown state; fall back to schedule instant so first paint
-  // after data load is not gated on Infinity from the empty initial state.
-  const remaining = Number.isFinite(timeLeft.total)
-    ? timeLeft
-    : getTimeRemaining(classStartAt);
-  const msUntilStart = remaining.total;
+  const msUntilStart = Number.isFinite(timeLeft.total)
+    ? timeLeft.total
+    : classStartAt.getTime() - Date.now();
 
   const windowEndMs = getClassWindowEndMs(
     classInfo.nextClassAt,
     classInfo.classTiming?.endTime,
     CLASS_TZ,
-    ensureClassTiming(classInfo.classTiming, classInfo.timing),
+    classInfo.classTiming,
     classInfo.daysOfWeek
   );
-  const endMs = windowEndMs != null ? windowEndMs - Date.now() : null;
-
-  const hasActiveSession = Boolean(classInfo.isLiveSession);
   const pastScheduleEnd =
-    endMs != null ? endMs < 0 : msUntilStart < -90 * 60 * 1000;
+    windowEndMs != null
+      ? Date.now() > windowEndMs
+      : msUntilStart < -90 * 60 * 1000;
   const scheduleIsToday = isToday(classStartAt);
-
-  // LIVE only on today's schedule window (IST). Never mark tomorrow's class live early.
   const isLiveNow =
     scheduleIsToday &&
     !pastScheduleEnd &&
-    (hasActiveSession || msUntilStart <= 0);
-
+    (Boolean(classInfo.isLiveSession) || msUntilStart <= 0);
   const isStartingSoon =
     !isLiveNow && msUntilStart > 0 && msUntilStart <= 30 * 60 * 1000;
 
-  const isEnded = pastScheduleEnd && msUntilStart < 0;
+  // Hide only after this class window fully ended
+  if (pastScheduleEnd && msUntilStart < 0) return null;
 
-  if (isEnded) return null;
+  // Show upcoming classes up to 14 days out
+  if (!isLiveNow && msUntilStart > UPCOMING_WINDOW_MS) return null;
 
-  // Show next class up to 7 days ahead
-  if (!isLiveNow && !isStartingSoon && msUntilStart > 7 * 24 * 60 * 60 * 1000) {
-    return null;
-  }
-
-  const displayTime = Number.isFinite(timeLeft.total) ? timeLeft : remaining;
+  const displayTime = Number.isFinite(timeLeft.total)
+    ? timeLeft
+    : getTimeRemaining(classStartAt);
 
   const handleMinimize = (e) => {
     e.stopPropagation();
@@ -354,37 +309,49 @@ export default function TrainerLiveClassReminder() {
     navigate(`/trainer-dashboard/batches/${classInfo.batchId}/classroom`);
   };
 
+  const scheduleLabel = (() => {
+    const label = formatClassScheduleLabel(
+      classInfo.nextClassAt,
+      classInfo.classTiming,
+      classInfo.daysOfWeek,
+      classInfo.timing
+    );
+    if (scheduleIsToday && label) return label.replace(/^.*? at /, "Today at ");
+    return label || "Scheduled class";
+  })();
+
   const popup = isMinimized ? (
-      <aside
-        className={`live-reminder-pill trainer-live-reminder ${isLiveNow ? "is-live" : isStartingSoon ? "is-soon" : ""}`}
-        onClick={handleMinimize}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => e.key === "Enter" && handleMinimize(e)}
-        aria-label="Expand live class reminder"
-      >
-        <span className="reminder-pill-dot" />
-        <span className="reminder-pill-title">
-          {isLiveNow ? (
-            <strong>LIVE NOW</strong>
-          ) : isStartingSoon ? (
-            <>
-              Starts in{" "}
-              <strong>
-                {String(displayTime.minutes).padStart(2, "0")}:
-                {String(displayTime.seconds).padStart(2, "0")}
-              </strong>
-            </>
-          ) : (
-            <>
-              Next Class: <strong>{classInfo.courseName || classInfo.batchName || "Batch"}</strong>
-            </>
-          )}
-        </span>
-        <button type="button" className="pill-expand-btn" aria-label="Expand reminder">
-          <BiChevronUp />
-        </button>
-      </aside>
+    <aside
+      className={`live-reminder-pill trainer-live-reminder ${isLiveNow ? "is-live" : isStartingSoon ? "is-soon" : ""}`}
+      onClick={handleMinimize}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === "Enter" && handleMinimize(e)}
+      aria-label="Expand live class reminder"
+    >
+      <span className="reminder-pill-dot" />
+      <span className="reminder-pill-title">
+        {isLiveNow ? (
+          <strong>LIVE NOW</strong>
+        ) : isStartingSoon ? (
+          <>
+            Starts in{" "}
+            <strong>
+              {String(displayTime.minutes).padStart(2, "0")}:
+              {String(displayTime.seconds).padStart(2, "0")}
+            </strong>
+          </>
+        ) : (
+          <>
+            Next Class:{" "}
+            <strong>{classInfo.batchName || classInfo.courseName || "Batch"}</strong>
+          </>
+        )}
+      </span>
+      <button type="button" className="pill-expand-btn" aria-label="Expand reminder">
+        <BiChevronUp />
+      </button>
+    </aside>
   ) : (
     <aside
       className={`live-class-popup-card trainer-live-reminder ${isLiveNow ? "card-live-now" : isStartingSoon ? "card-starting-soon" : "card-upcoming"}`}
@@ -446,20 +413,7 @@ export default function TrainerLiveClassReminder() {
 
         <div className="popup-time-meta">
           <BiTimeFive aria-hidden="true" />
-          <span>
-            {(() => {
-              const label = formatClassScheduleLabel(
-                classInfo.nextClassAt,
-                classInfo.classTiming,
-                classInfo.daysOfWeek,
-                classInfo.timing
-              );
-              if (isToday(classStartAt) && label) {
-                return label.replace(/^.*? at /, "Today at ");
-              }
-              return label;
-            })()}
-          </span>
+          <span>{scheduleLabel}</span>
         </div>
 
         {!isLiveNow ? (
@@ -514,12 +468,12 @@ export default function TrainerLiveClassReminder() {
               ? "Join Class Now"
               : isStartingSoon
                 ? "Ready to Join"
-                : "Join Class"}
+                : "Open Classroom"}
           </span>
           <BiLinkExternal className="join-btn-ext" aria-hidden="true" />
         </button>
 
-        {classInfo.meetLink && (
+        {classInfo.meetLink ? (
           <button
             type="button"
             className="popup-btn-copy"
@@ -529,7 +483,7 @@ export default function TrainerLiveClassReminder() {
           >
             {copied ? <BiCheck className="copy-ok" /> : <BiCopy />}
           </button>
-        )}
+        ) : null}
       </div>
     </aside>
   );
