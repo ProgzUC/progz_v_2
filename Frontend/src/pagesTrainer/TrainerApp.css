@@ -35,6 +35,12 @@
   overflow-x: hidden;
 }
 
+/* Live classroom: full viewport, no top navbar chrome */
+.trainer-app--classroom .main-content--classroom {
+  padding-top: 0;
+  min-height: 100vh;
+}
+
 .trainer-app .trainer-tasks-page,
 .trainer-app .trainer-daily-page {
   padding-top: calc(var(--navbar-height, 70px) + 28px);

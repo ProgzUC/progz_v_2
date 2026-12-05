@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import "./TrainerAttendancePanel.css";
-import { useStartClass, useMarkAttendance, useEndClass, useClassSessions } from "../../../hooks/useClassSession";
-import Loader from "../../../components/common/Loader/Loader";
+import { useMarkAttendance, useEndClass, useClassSessions } from "../../../hooks/useClassSession";
 import { confirmAction } from "../../../utils/confirmAction";
 import { showError, showSuccess } from "../../../utils/toast";
 
@@ -24,21 +23,6 @@ const mapSessionAttendance = (session) =>
         })
         .filter(Boolean);
 
-const formatDaysLabel = (days) => {
-    if (!days?.length) return "No schedule set";
-    const short = days.map((d) => String(d).substring(0, 3));
-    if (days.length === 7) return `${short[0]} - ${short[6]}`;
-    return short.join(", ");
-};
-
-const formatTimingLabel = (batch) => {
-    if (batch?.timing) return batch.timing;
-    if (batch?.classTiming?.startTime || batch?.classTiming?.endTime) {
-        return `${batch.classTiming.startTime || ""} - ${batch.classTiming.endTime || ""}`.trim();
-    }
-    return "Not scheduled";
-};
-
 const formatClockTime = (value) => {
     if (!value) return "—";
     return new Date(value).toLocaleTimeString("en-IN", {
@@ -48,7 +32,7 @@ const formatClockTime = (value) => {
     });
 };
 
-export default function TrainerAttendancePanel({ batch, onViewStudents, onViewSchedule }) {
+export default function TrainerAttendancePanel({ batch }) {
     const [sessionOverride, setSessionOverride] = useState(null);
     const [attendanceOverride, setAttendanceOverride] = useState(null);
     const [notesOverride, setNotesOverride] = useState(null);
@@ -57,7 +41,6 @@ export default function TrainerAttendancePanel({ batch, onViewStudents, onViewSc
 
     const batchIdToUse = batch?._id || batch?.batchId;
 
-    const startClassMutation = useStartClass();
     const markAttendanceMutation = useMarkAttendance();
     const endClassMutation = useEndClass();
 
@@ -94,26 +77,6 @@ export default function TrainerAttendancePanel({ batch, onViewStudents, onViewSc
         const mins = Math.floor((seconds % 3600) / 60);
         const secs = seconds % 60;
         return `${hrs.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-    };
-
-    const handleStartClass = async () => {
-        const id = batch?._id || batch?.batchId;
-
-        if (!batch || !id) {
-            showError("Batch information is not available. Please refresh the page.");
-            return;
-        }
-
-        try {
-            const session = await startClassMutation.mutateAsync(id);
-            setSessionOverride(session);
-            setAttendanceOverride(mapSessionAttendance(session));
-            setNotesOverride(session.notes || "");
-
-            showSuccess("Class started. Good luck with today's session.");
-        } catch (error) {
-            showError(error.response?.data?.message || error.message || "Failed to start class");
-        }
     };
 
     const handleAttendanceChange = async (studentId, newStatus) => {
@@ -195,88 +158,8 @@ export default function TrainerAttendancePanel({ batch, onViewStudents, onViewSc
             .includes(searchQuery.toLowerCase())
     );
 
-    const studentCount = batch.students?.length || 0;
-    const timingLabel = formatTimingLabel(batch);
-    const daysLabel = formatDaysLabel(batch.daysOfWeek);
-
-    if (startClassMutation.isPending) {
-        return <Loader message="Starting class session..." />;
-    }
-
     if (!activeSession) {
-        return (
-            <div className="attendance-panel-container">
-                <div className="attendance-dashboard-grid">
-                    <div className="todays-class-card">
-                        <div className="todays-class-card__header">
-                            <div className="todays-class-card__icon">
-                                <i className="bi bi-easel2"></i>
-                            </div>
-                            <div>
-                                <h3 className="todays-class-card__title">Today&apos;s Class</h3>
-                                <p className="todays-class-card__meta">
-                                    {studentCount} Student{studentCount === 1 ? "" : "s"} Enrolled
-                                </p>
-                            </div>
-                        </div>
-
-                        <button type="button" className="start-class-btn" onClick={handleStartClass}>
-                            <i className="bi bi-play-fill"></i>
-                            Start Class
-                        </button>
-
-                        <div className="todays-class-card__footer">
-                            <div className="todays-class-meta-item">
-                                <i className="bi bi-clock"></i>
-                                <div>
-                                    <span className="todays-class-meta-label">Time</span>
-                                    <span className="todays-class-meta-value">{timingLabel}</span>
-                                </div>
-                            </div>
-                            <div className="todays-class-meta-item">
-                                <i className="bi bi-calendar3"></i>
-                                <div>
-                                    <span className="todays-class-meta-label">Days</span>
-                                    <span className="todays-class-meta-value">{daysLabel}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="quick-actions-card">
-                        <h3 className="quick-actions-card__title">Quick Actions</h3>
-                        <button
-                            type="button"
-                            className="quick-action-row"
-                            onClick={onViewStudents}
-                        >
-                            <span className="quick-action-row__icon">
-                                <i className="bi bi-people"></i>
-                            </span>
-                            <span className="quick-action-row__text">
-                                <strong>View Students</strong>
-                                <span>See enrolled students</span>
-                            </span>
-                            <i className="bi bi-chevron-right quick-action-row__chevron"></i>
-                        </button>
-                        <button
-                            type="button"
-                            className="quick-action-row"
-                            onClick={onViewSchedule}
-                        >
-                            <span className="quick-action-row__icon">
-                                <i className="bi bi-calendar2-week"></i>
-                            </span>
-                            <span className="quick-action-row__text">
-                                <strong>View Schedule</strong>
-                                <span>Check full timetable</span>
-                            </span>
-                            <i className="bi bi-chevron-right quick-action-row__chevron"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        );
+        return null;
     }
 
     const isEnded = !!activeSession.endTime;

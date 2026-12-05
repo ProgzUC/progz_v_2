@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import "./Batches.css";
 import { LuUserPlus, LuEye, LuPencil, LuTrash2 } from "react-icons/lu";
@@ -26,6 +26,7 @@ const Batches = () => {
   const { mutate: deleteBatchMutation } = useDeleteBatch();
   const { data: coursesData } = useCourses();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
 
   const batches = batchesData || [];
@@ -65,6 +66,18 @@ const Batches = () => {
     setSelectedIds(new Set());
     setSelectMode(false);
   }, [searchTerm, filterStatus]);
+
+  useEffect(() => {
+    const editId = searchParams.get("edit");
+    if (!editId || !batches.length) return;
+    const match = batches.find((b) => String(getBatchId(b)) === String(editId));
+    if (!match) return;
+    setSelectedBatchForEdit(match);
+    setShowEditModal(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("edit");
+    setSearchParams(next, { replace: true });
+  }, [batches, searchParams, setSearchParams]);
 
   const totalPages = Math.ceil(filteredBatches.length / rowsPerPage);
   const paginatedBatches = filteredBatches.slice(

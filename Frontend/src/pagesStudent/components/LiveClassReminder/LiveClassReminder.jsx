@@ -66,11 +66,15 @@ export default function LiveClassReminder() {
   const joinClassMutation = useJoinClass();
   const onClassroomPage = /\/classroom\//.test(location.pathname);
 
-  // Prefer a session the backend still marks live; else nearest upcoming class
+  // Prefer a session that is live TODAY (IST); else nearest upcoming class
   const classInfo = useMemo(() => {
     const courses = data?.enrolledCourses || [];
+    const scheduleIsToday = (c) => {
+      const start = resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
+      return isToday(start) || isToday(c?.nextClassAt);
+    };
     const liveCourses = courses
-      .filter((c) => c.isLiveSession)
+      .filter((c) => c.isLiveSession && scheduleIsToday(c))
       .sort(
         (a, b) =>
           new Date(b.liveSessionStartedAt || b.nextClassAt || 0) -
@@ -78,10 +82,12 @@ export default function LiveClassReminder() {
       );
 
     if (liveCourses[0]) return liveCourses[0];
-    if (data?.nextClass?.isLiveSession) return data.nextClass;
+    if (data?.nextClass?.isLiveSession && scheduleIsToday(data.nextClass)) {
+      return data.nextClass;
+    }
 
     const upcoming = courses
-      .filter((c) => c.nextClassAt && !c.isLiveSession)
+      .filter((c) => c.nextClassAt)
       .sort((a, b) => new Date(a.nextClassAt) - new Date(b.nextClassAt));
 
     if (upcoming[0]) return upcoming[0];
@@ -151,26 +157,25 @@ export default function LiveClassReminder() {
   const hasActiveSession = Boolean(classInfo.isLiveSession);
   const pastScheduleEnd =
     endMs != null ? endMs < 0 : timeLeft.total < -90 * 60 * 1000;
+  const scheduleIsToday = isToday(classStartAt) || isToday(classInfo.nextClassAt);
 
-  // LIVE only during an open session that is still inside today's class window
+  // LIVE only on the scheduled class day (IST) — never mark Sunday live on Saturday
   const isLiveNow =
-    hasActiveSession &&
+    scheduleIsToday &&
     !pastScheduleEnd &&
-    timeLeft.total <= 0 &&
-    (isToday(classStartAt) || isToday(classInfo.liveSessionStartedAt));
+    (hasActiveSession || timeLeft.total <= 0);
 
   // Starting soon: within next 30 minutes of the next class
   const isStartingSoon =
     !isLiveNow && timeLeft.total > 0 && timeLeft.total <= 30 * 60 * 1000;
 
   // Hide after class end — even if a stale session was left open
-  const isEnded = pastScheduleEnd && timeLeft.total < 0;
+  const isEnded = pastScheduleEnd && !hasActiveSession && timeLeft.total < 0;
 
-  // Don't show a "LIVE" card for classes days away
   if (isEnded) return null;
-  if (!isLiveNow && !isStartingSoon && timeLeft.total > 30 * 60 * 1000) {
-    // Still show upcoming countdown only when class is within 24h
-    if (timeLeft.total > 24 * 60 * 60 * 1000) return null;
+  // Always show while a live session is open; otherwise only within 24h
+  if (!isLiveNow && !isStartingSoon && timeLeft.total > 24 * 60 * 60 * 1000) {
+    return null;
   }
 
   const handleMinimize = (e) => {

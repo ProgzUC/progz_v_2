@@ -291,6 +291,47 @@ function CourseCurriculum({ modules, setViewLesson }) {
                                 }}
                             >
                                 <div className="module-lessons-list">
+                                    {(() => {
+                                        const moduleVideos = module.videos || module.videoReferences || [];
+                                        const moduleUnlocked = module.moduleUnlocked === true
+                                            || (module.sections || []).some((s) => s.isCompleted === true);
+                                        const moduleLocked = Boolean(module.recordingsLocked);
+
+                                        if (!moduleUnlocked || (moduleVideos.length === 0 && !moduleLocked)) {
+                                            return null;
+                                        }
+
+                                        return (
+                                            <div className="module-videos-block">
+                                                <p className="module-videos-label">Module videos</p>
+                                                {moduleLocked ? (
+                                                    <p className="module-videos-locked">
+                                                        Recordings are locked. Ask admin to enable recording access.
+                                                    </p>
+                                                ) : (
+                                                    <ul className="module-videos-list">
+                                                        {moduleVideos.map((url, vIdx) => {
+                                                            const href = typeof url === "string" ? url : url?.url;
+                                                            if (!href) return null;
+                                                            return (
+                                                                <li key={`${mIdx}-mv-${vIdx}`}>
+                                                                    <a
+                                                                        href={href}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        className="module-video-link"
+                                                                    >
+                                                                        <i className="bi bi-play-circle" aria-hidden="true"></i>
+                                                                        Video {vIdx + 1}
+                                                                    </a>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                )}
+                                            </div>
+                                        );
+                                    })()}
                                     {module.sections?.map((section, sIdx) => {
                                         const sectionTitle = section.sectionName || section.title;
                                         const isReleased = section.isCompleted === true;

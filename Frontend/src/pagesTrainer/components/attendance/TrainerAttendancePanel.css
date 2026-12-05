@@ -83,6 +83,61 @@
     margin: var(--trainer-spacing-md) 0;
 }
 
+.attendance-panel-container--idle {
+    padding-top: 8px;
+    padding-bottom: 4px;
+}
+
+.start-class-btn--slim {
+    width: auto;
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    min-height: 36px;
+}
+
+.todays-class-card--compact {
+    max-width: 560px;
+    padding: 14px 16px;
+}
+
+.todays-class-card--compact .todays-class-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.todays-class-card--compact .todays-class-card__title {
+    margin: 0 0 4px;
+    font-size: 1rem;
+}
+
+.todays-class-card--compact .todays-class-card__meta {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--trainer-text-muted);
+}
+
+.todays-class-card--compact .start-class-btn {
+    width: auto;
+    margin: 0;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .todays-class-card--compact .todays-class-card__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .todays-class-card--compact .start-class-btn {
+        width: 100%;
+    }
+}
+
 /* Pre-class dashboard */
 .attendance-dashboard-grid {
     display: grid;

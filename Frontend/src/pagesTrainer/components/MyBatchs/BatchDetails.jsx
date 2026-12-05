@@ -1,15 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
+import { BiPencil, BiVideo } from 'react-icons/bi';
 import './BatchDetails.css';
-import { useTrainerBatchDetails, useToggleSectionCompletion } from '../../../hooks/useBatches';
+import { useTrainerBatchDetails, useToggleSectionCompletion, useAddTopicVideo } from '../../../hooks/useBatches';
 import Loader from '../../../components/common/Loader/Loader';
 import TrainerStatus from '../TrainerStatus';
 import TrainerAttendancePanel from '../attendance/TrainerAttendancePanel';
 import AttendanceHistory from '../attendance/AttendanceHistory';
 import TrainerAnnouncePanel from './TrainerAnnouncePanel';
 import AssignTaskModal from '../Tasks/AssignTaskModal';
-import { showError, showInfo } from "../../../utils/toast";
+import { showError, showSuccess } from "../../../utils/toast";
+import { promptInput } from "../../../utils/promptInput";
+import { isValidVideoUrl } from "../../../utils/videoUrl";
 
 const BATCH_TABS = ['students', 'sections', 'attendance', 'announce'];
 
@@ -18,6 +21,7 @@ const BatchDetails = () => {
     const navigate = useNavigate();
     const { data: batchDetails, isLoading, isError, refetch } = useTrainerBatchDetails(batchId);
     const { mutate: toggleSection, isPending: isToggling, variables: togglingVariables } = useToggleSectionCompletion();
+    const videoMutation = useAddTopicVideo();
     const backToBatches = () => navigate('/trainer-dashboard/batches');
 
     if (!batchId) {
@@ -57,6 +61,7 @@ const BatchDetails = () => {
             toggleSection={toggleSection}
             isToggling={isToggling}
             togglingVariables={togglingVariables}
+            videoMutation={videoMutation}
         />
     );
 };
@@ -68,6 +73,7 @@ const BatchDetailsContent = ({
     toggleSection,
     isToggling,
     togglingVariables,
+    videoMutation,
 }) => {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -80,7 +86,7 @@ const BatchDetailsContent = ({
     const assignedModules = batch.trainerAssignment?.assignedModules || [];
     const primaryCourseId = String(batch.primaryCourseId || "");
     const [selectedCourseId, setSelectedCourseId] = useState("");
-    const [expandedModuleKeys, setExpandedModuleKeys] = useState(() => new Set());
+    const [expandedModuleKey, setExpandedModuleKey] = useState("");
     const [assignOpen, setAssignOpen] = useState(false);
 
     const curricula = useMemo(() => {
@@ -163,6 +169,12 @@ const BatchDetailsContent = ({
     const sectionsByModule = useMemo(() => {
         const groups = [];
         const indexByModule = new Map();
+        const moduleVideoCount = (courseId, moduleIndex) => {
+            const course = curricula.find((c) => String(c.courseId || "") === String(courseId));
+            const mod = course?.modules?.[moduleIndex];
+            if (!mod) return 0;
+            return (mod.videoReferences || mod.videos || []).length;
+        };
 
         filteredSections.forEach((item) => {
             const key = `${item.courseId}-${item.moduleIndex}`;
@@ -170,7 +182,10 @@ const BatchDetailsContent = ({
                 indexByModule.set(key, groups.length);
                 groups.push({
                     key,
+                    courseId: item.courseId,
+                    moduleIndex: item.moduleIndex,
                     moduleTitle: item.moduleTitle,
+                    videoCount: moduleVideoCount(item.courseId, item.moduleIndex),
                     sections: [],
                 });
             }
@@ -178,25 +193,76 @@ const BatchDetailsContent = ({
         });
 
         return groups;
-    }, [filteredSections]);
+    }, [filteredSections, curricula]);
 
-    useEffect(() => {
-        setExpandedModuleKeys((prev) => {
-            if (!sectionsByModule.length) return new Set();
-            const validKeys = new Set(sectionsByModule.map((g) => g.key));
-            const stillOpen = [...prev].filter((key) => validKeys.has(key));
-            if (stillOpen.length) return new Set(stillOpen);
-            return new Set([sectionsByModule[0].key]);
+    const openCourseEdit = (courseId) => {
+        if (!courseId) return;
+        navigate(`/trainer-dashboard/courses/${courseId}/edit`);
+    };
+
+    const addModuleVideo = async (group) => {
+        if (!group?.courseId || videoMutation?.isPending) return;
+        const link = await promptInput({
+            title: `Add video — ${group.moduleTitle}`,
+            placeholder: "Paste YouTube or Google Drive URL",
+            confirmText: "Add video",
+            validate: (value) =>
+                isValidVideoUrl(value)
+                    ? undefined
+                    : "Please enter a valid YouTube or Google Drive URL",
         });
-    }, [selectedCourseId, sectionsByModule]);
+        if (!link) return;
+        try {
+            await videoMutation.mutateAsync({
+                batchId,
+                courseId: group.courseId,
+                moduleIndex: group.moduleIndex,
+                videoUrl: link,
+            });
+            showSuccess("Module video added");
+        } catch (err) {
+            showError(err.response?.data?.message || err.message || "Could not add video");
+        }
+    };
+
+    const addSectionVideo = async (item) => {
+        if (!item?.courseId || videoMutation?.isPending) return;
+        const link = await promptInput({
+            title: `Add video — ${item.title}`,
+            placeholder: "Paste YouTube or Google Drive URL",
+            confirmText: "Add video",
+            validate: (value) =>
+                isValidVideoUrl(value)
+                    ? undefined
+                    : "Please enter a valid YouTube or Google Drive URL",
+        });
+        if (!link) return;
+        try {
+            await videoMutation.mutateAsync({
+                batchId,
+                courseId: item.courseId,
+                moduleIndex: item.moduleIndex,
+                sectionIndex: item.sectionIndex,
+                videoUrl: link,
+            });
+            showSuccess("Lesson video added");
+        } catch (err) {
+            showError(err.response?.data?.message || err.message || "Could not add video");
+        }
+    };
+
+    // When course filter changes, open the first module once — do not force-reopen after user closes
+    useEffect(() => {
+        if (!sectionsByModule.length) {
+            setExpandedModuleKey("");
+            return;
+        }
+        setExpandedModuleKey(sectionsByModule[0].key);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only reset on course change / module list identity
+    }, [selectedCourseId, sectionsByModule.length, sectionsByModule[0]?.key]);
 
     const toggleModuleExpanded = (moduleKey) => {
-        setExpandedModuleKeys((prev) => {
-            const next = new Set(prev);
-            if (next.has(moduleKey)) next.delete(moduleKey);
-            else next.add(moduleKey);
-            return next;
-        });
+        setExpandedModuleKey((prev) => (prev === moduleKey ? "" : moduleKey));
     };
 
     const totalSections = filteredSections.length;
@@ -210,8 +276,17 @@ const BatchDetailsContent = ({
         return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     };
 
-    const handleJoinClass = (e) => {
-        e.preventDefault();
+    const classTimingLabel = batch.timing
+        || (batch.classTiming?.startTime || batch.classTiming?.endTime
+            ? `${batch.classTiming?.startTime || ""} - ${batch.classTiming?.endTime || ""}`.trim()
+            : "Not scheduled");
+    const classDaysLabel = batch.daysOfWeek?.length
+        ? (batch.daysOfWeek.length === 7
+            ? `${batch.daysOfWeek[0].substring(0, 3)} - ${batch.daysOfWeek[6].substring(0, 3)}`
+            : batch.daysOfWeek.map((d) => d.substring(0, 3)).join(", "))
+        : "No days set";
+
+    const openClassroom = () => {
         if (!batchId) return;
         navigate(`/trainer-dashboard/batches/${batchId}/classroom`);
     };
@@ -225,19 +300,23 @@ const BatchDetailsContent = ({
                 </button>
                 <div className="details-header-row">
                     <h1 className="header-title">{batch.batchName}</h1>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                        {batch.meetLink && (
+                    <div className="details-header-actions">
+                        <div className="today-class-chip">
+                            <div className="today-class-chip__text">
+                                <span className="today-class-chip__label">Today&apos;s Class</span>
+                                <span className="today-class-chip__meta">
+                                    {classTimingLabel} · {classDaysLabel} · {students.length} student{students.length === 1 ? "" : "s"}
+                                </span>
+                            </div>
                             <button
                                 type="button"
-                                className="join-class-btn"
-                                onClick={handleJoinClass}
+                                className="today-class-chip__btn"
+                                onClick={openClassroom}
                             >
-                                <span className="btn-icon-wrapper">
-                                    <i className="bi bi-camera-video-fill"></i>
-                                </span>
-                                Join Class
+                                <i className="bi bi-play-fill" aria-hidden="true"></i>
+                                Start
                             </button>
-                        )}
+                        </div>
                         <span className={`status-badge ${batch.status?.toLowerCase() || 'active'}`}>{batch.status || 'Active'}</span>
                     </div>
                 </div>
@@ -274,39 +353,41 @@ const BatchDetailsContent = ({
                 </button>
             </div>
 
-            <div className="stats-row">
-                <div className="stat-card">
-                    <div className="stat-icon-container date">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            {activeTab === 'students' ? (
+                <div className="stats-row">
+                    <div className="stat-card">
+                        <div className="stat-icon-container date">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        </div>
+                        <div className="stat-info">
+                            <span className="stat-label">Start Date</span>
+                            <span className="stat-value">{formatDate(batch.startDate)}</span>
+                        </div>
                     </div>
-                    <div className="stat-info">
-                        <span className="stat-label">Start Date</span>
-                        <span className="stat-value">{formatDate(batch.startDate)}</span>
+                    <div className="stat-card">
+                        <div className="stat-icon-container schedule">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <div className="stat-info">
+                            <span className="stat-label">Schedule</span>
+                            <div className="stat-value">
+                                {batch.daysOfWeek && batch.daysOfWeek.length > 0
+                                    ? batch.daysOfWeek.map(d => d.substring(0, 3)).join(', ')
+                                    : 'No schedule set'}
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div className="stat-card">
-                    <div className="stat-icon-container schedule">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    </div>
-                    <div className="stat-info">
-                        <span className="stat-label">Schedule</span>
-                        <div className="stat-value">
-                            {batch.daysOfWeek && batch.daysOfWeek.length > 0
-                                ? batch.daysOfWeek.map(d => d.substring(0, 3)).join(', ')
-                                : 'No schedule set'}
+                    <div className="stat-card">
+                        <div className="stat-icon-container students">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </div>
+                        <div className="stat-info">
+                            <span className="stat-label">Total Students</span>
+                            <span className="stat-value">{students.length} Enrolled</span>
                         </div>
                     </div>
                 </div>
-                <div className="stat-card">
-                    <div className="stat-icon-container students">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    </div>
-                    <div className="stat-info">
-                        <span className="stat-label">Total Students</span>
-                        <span className="stat-value">{students.length} Enrolled</span>
-                    </div>
-                </div>
-            </div>
+            ) : null}
 
             {activeTab === 'students' && (
                 <section className="students-section">
@@ -408,31 +489,57 @@ const BatchDetailsContent = ({
                             <div className="section-items-list">
                                 {sectionsByModule.length > 0 ? (
                                     sectionsByModule.map((group) => {
-                                        const isExpanded = expandedModuleKeys.has(group.key);
+                                        const isExpanded = expandedModuleKey === group.key;
                                         const unlockedCount = group.sections.filter((s) => s.completed).length;
                                         return (
                                             <div
                                                 key={group.key}
                                                 className={`section-module-group ${isExpanded ? 'is-expanded' : 'is-collapsed'}`}
                                             >
-                                                <button
-                                                    type="button"
-                                                    className="section-module-heading"
-                                                    onClick={() => toggleModuleExpanded(group.key)}
-                                                    aria-expanded={isExpanded}
-                                                >
-                                                    <span className="section-module-heading-main">
-                                                        <span className={`section-module-chevron ${isExpanded ? 'is-open' : ''}`} aria-hidden="true">
-                                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                                                <polyline points="6 9 12 15 18 9" />
-                                                            </svg>
+                                                <div className="section-module-heading-row">
+                                                    <button
+                                                        type="button"
+                                                        className="section-module-heading"
+                                                        onClick={() => toggleModuleExpanded(group.key)}
+                                                        aria-expanded={isExpanded}
+                                                    >
+                                                        <span className="section-module-heading-main">
+                                                            <span className={`section-module-chevron ${isExpanded ? 'is-open' : ''}`} aria-hidden="true">
+                                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                                    <polyline points="6 9 12 15 18 9" />
+                                                                </svg>
+                                                            </span>
+                                                            <span className="section-module-title-text">{group.moduleTitle}</span>
                                                         </span>
-                                                        <span className="section-module-title-text">{group.moduleTitle}</span>
-                                                    </span>
-                                                    <span className="section-module-count">
-                                                        {unlockedCount}/{group.sections.length}
-                                                    </span>
-                                                </button>
+                                                        <span className="section-module-count">
+                                                            {unlockedCount}/{group.sections.length}
+                                                        </span>
+                                                    </button>
+                                                    <div className="section-module-actions">
+                                                        <button
+                                                            type="button"
+                                                            className="section-module-action-btn"
+                                                            title="Edit course"
+                                                            aria-label={`Edit course for ${group.moduleTitle}`}
+                                                            onClick={() => openCourseEdit(group.courseId)}
+                                                        >
+                                                            <BiPencil />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="section-module-action-btn section-module-action-btn--video"
+                                                            title="Add module video"
+                                                            aria-label={`Add video to ${group.moduleTitle}`}
+                                                            disabled={videoMutation?.isPending}
+                                                            onClick={() => addModuleVideo(group)}
+                                                        >
+                                                            <BiVideo />
+                                                            {group.videoCount > 0 ? (
+                                                                <span className="section-module-video-count">{group.videoCount}</span>
+                                                            ) : null}
+                                                        </button>
+                                                    </div>
+                                                </div>
                                                 {isExpanded && (
                                                     <div className="section-module-lessons">
                                                         {group.sections.map((item) => {
@@ -485,6 +592,19 @@ const BatchDetailsContent = ({
                                                                             </span>
                                                                         </div>
                                                                     </div>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="section-item-video-btn"
+                                                                        title="Add lesson video"
+                                                                        aria-label={`Add video to ${item.title}`}
+                                                                        disabled={videoMutation?.isPending}
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            addSectionVideo(item);
+                                                                        }}
+                                                                    >
+                                                                        <BiVideo />
+                                                                    </button>
                                                                 </div>
                                                             );
                                                         })}
@@ -504,20 +624,7 @@ const BatchDetailsContent = ({
 
             {activeTab === 'attendance' && (
                 <div className="attendance-tab-content">
-                    <TrainerAttendancePanel
-                        batch={batch}
-                        onViewStudents={() => setActiveTab('students')}
-                        onViewSchedule={() => {
-                            const schedule = batch.daysOfWeek?.length
-                                ? batch.daysOfWeek.map((d) => d.substring(0, 3)).join(', ')
-                                : 'No schedule set';
-                            const timing = batch.timing
-                                || (batch.classTiming?.startTime || batch.classTiming?.endTime
-                                    ? `${batch.classTiming?.startTime || ''} - ${batch.classTiming?.endTime || ''}`.trim()
-                                    : 'Not scheduled');
-                            showInfo(`Class schedule — Days: ${schedule}. Time: ${timing}.`);
-                        }}
-                    />
+                    <TrainerAttendancePanel batch={batch} />
                     <AttendanceHistory batchId={batchId} />
                 </div>
             )}

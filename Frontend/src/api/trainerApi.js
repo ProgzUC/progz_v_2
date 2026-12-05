@@ -12,6 +12,9 @@ export const toggleSectionCompletion = payload =>
 export const updateTopicProgress = payload =>
     axiosInstance.post("/trainer/trainer-topic-progress", payload).then(res => res.data);
 
+export const addTopicVideo = payload =>
+    axiosInstance.post("/trainer/topic-video", payload).then(res => res.data);
+
 export const fetchTrainerProfile = () =>
     axiosInstance.get("/trainer/trainer-profile").then(res => res.data);
 

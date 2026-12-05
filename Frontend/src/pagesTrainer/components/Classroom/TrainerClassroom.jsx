@@ -2,13 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaArrowLeft, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { BiVideo, BiCopy, BiCheckCircle, BiXCircle, BiPlay, BiLinkExternal, BiBookOpen } from "react-icons/bi";
-import { useTrainerBatchDetails, useUpdateTopicProgress, useAddTopicVideo } from "../../../hooks/useBatches";
+import { useTrainerBatchDetails, useUpdateTopicProgress } from "../../../hooks/useBatches";
 import { useJoinClass, useEndClass, useClassSessions } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
 import TrainerStatus from '../TrainerStatus';
 import { showError, showSuccess } from "../../../utils/toast";
-import { promptInput } from "../../../utils/promptInput";
-import { isValidVideoUrl } from "../../../utils/videoUrl";
 import "./TrainerClassroom.css";
 
 function topicStatusOf(progress) {
@@ -39,7 +37,6 @@ export default function TrainerClassroom() {
   const joinClassMutation = useJoinClass();
   const endClassMutation = useEndClass();
   const topicMutation = useUpdateTopicProgress();
-  const videoMutation = useAddTopicVideo();
 
   const [topicsOpen, setTopicsOpen] = useState(true);
   const [syllabusOpen, setSyllabusOpen] = useState(true);
@@ -254,33 +251,6 @@ export default function TrainerClassroom() {
     }
   };
 
-  const addRecording = async (topic) => {
-    if (videoMutation.isPending) return;
-    const link = await promptInput({
-      title: "Add class recording",
-      placeholder: "Paste YouTube or Google Drive URL",
-      confirmText: "Add recording",
-      validate: (value) =>
-        isValidVideoUrl(value)
-          ? undefined
-          : "Please enter a valid YouTube or Google Drive URL",
-    });
-    if (!link) return;
-
-    try {
-      await videoMutation.mutateAsync({
-        batchId,
-        courseId: topic.courseId,
-        moduleIndex: topic.moduleIndex,
-        sectionIndex: topic.sectionIndex,
-        videoUrl: link,
-      });
-      showSuccess("Recording added to topic");
-    } catch (err) {
-      showError(err.response?.data?.message || err.message || "Could not add recording");
-    }
-  };
-
   const handleEndClass = async () => {
     if (!session?._id || endClassMutation.isPending) return;
     try {
@@ -312,43 +282,34 @@ export default function TrainerClassroom() {
             <span className="trainer-back-btn-circle">
               <FaArrowLeft />
             </span>
-            <span className="trainer-back-btn-label">Back to batch</span>
+            <span className="trainer-back-btn-label">Back</span>
           </button>
           <div className="tc-stage-title">
-            <p className="tc-kicker">Live classroom</p>
             <h1>{batch.batchName}</h1>
             <p>{batch.courseName}</p>
           </div>
           <span className={`tc-live-pill ${isLive ? "is-live" : joining ? "is-joining" : "is-idle"}`}>
-            {joining ? "Starting…" : isLive ? "Session live" : session?.endTime ? "Ended" : "Ready"}
+            {joining ? "Starting…" : isLive ? "Live" : session?.endTime ? "Ended" : "Ready"}
           </span>
         </header>
 
         <div className="tc-stage-body">
-          <div className="tc-session-meta">
-            <article>
-              <span>Session</span>
-              <strong>{joining ? "Starting…" : isLive ? "Live" : session?.endTime ? "Ended" : "Ready"}</strong>
-            </article>
-            <article>
-              <span>Attendance</span>
+          <div className="tc-session-meta" aria-live="polite">
+            <span>
+              Session <strong>{joining ? "Starting…" : isLive ? "Live" : session?.endTime ? "Ended" : "Ready"}</strong>
+            </span>
+            <span>
+              Attendance{" "}
               <strong>
                 {attendance.present + attendance.late}/{attendance.total || "—"}
               </strong>
-            </article>
-            <article>
-              <span>Topics done</span>
-              <strong>
-                {counts.completed}/{counts.total}
-              </strong>
-            </article>
-          </div>
-
-          <div className="tc-attendance-bar" aria-live="polite">
-            Attendance: {attendance.present + attendance.late} Present
-            {attendance.late ? ` (${attendance.late} late)` : ""} | {attendance.absent} Absent
-            <span className="tc-attendance-meta">
-              · Topics & Meet tools are in the right panel
+              <em>
+                ({attendance.present + attendance.late}P
+                {attendance.late ? ` · ${attendance.late}L` : ""} · {attendance.absent}A)
+              </em>
+            </span>
+            <span>
+              Topics <strong>{counts.completed}/{counts.total}</strong>
             </span>
           </div>
         </div>
@@ -370,7 +331,6 @@ export default function TrainerClassroom() {
       <aside className="tc-topics" aria-label="Class topics">
         <div className="tc-topics-head">
           <div>
-            <p className="tc-kicker">Live tools</p>
             <h2>Class panel</h2>
           </div>
           <button
@@ -513,16 +473,6 @@ export default function TrainerClassroom() {
                                             onClick={() => markTopic(topic, "incomplete")}
                                           >
                                             <BiXCircle /> Incomplete
-                                          </button>
-                                          <button
-                                            type="button"
-                                            className="tc-btn tc-btn-ghost"
-                                            disabled={videoMutation.isPending}
-                                            onClick={() => addRecording(topic)}
-                                            title="Add class recording"
-                                          >
-                                            <BiVideo />
-                                            {videoMutation.isPending ? "Adding…" : "Add recording"}
                                           </button>
                                         </div>
                                       </div>

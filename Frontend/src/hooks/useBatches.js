@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchBatches, createBatch, enrollStudent, bulkEnrollStudents, deleteBatch, updateBatch, getBatch, fetchTrainerBatches } from "../api/batchApi";
-import { fetchBatchDetails, toggleSectionCompletion, updateTopicProgress } from "../api/trainerApi";
+import { fetchBatchDetails, toggleSectionCompletion, updateTopicProgress, addTopicVideo } from "../api/trainerApi";
 import { getErrorMessage } from "../utils/apiError";
 
 import { showError, showSuccess } from "../utils/toast";
@@ -138,6 +138,24 @@ export const useUpdateTopicProgress = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
       queryClient.invalidateQueries({ queryKey: ["courseProgress"] });
+    },
+  });
+};
+
+export const useAddTopicVideo = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: addTopicVideo,
+    onSuccess: (_data, variables) => {
+      if (variables?.batchId) {
+        queryClient.invalidateQueries({
+          queryKey: ["trainerBatch", variables.batchId],
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
+      queryClient.invalidateQueries({ queryKey: ["courseProgress"] });
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
     },
   });
 };

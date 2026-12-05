@@ -850,6 +850,57 @@
     gap: 8px;
 }
 
+.student-mycourses-page .module-videos-block {
+    padding: 10px 14px;
+    margin-bottom: 4px;
+    border-radius: var(--radius-md);
+    background: #f1f5f9;
+    border: 1px dashed var(--color-primary-muted, #94a3b8);
+}
+
+.student-mycourses-page .module-videos-label {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-text-muted, #64748b);
+}
+
+.student-mycourses-page .module-videos-locked {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.student-mycourses-page .module-videos-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.student-mycourses-page .module-video-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    background: #fff;
+    border: 1px solid var(--color-primary, #0f766e);
+    color: var(--color-primary, #0f766e);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.student-mycourses-page .module-video-link:hover {
+    background: var(--color-primary, #0f766e);
+    color: #fff;
+}
+
 /* LESSON ROW */
 .student-mycourses-page .lesson-row {
     width: 100%;

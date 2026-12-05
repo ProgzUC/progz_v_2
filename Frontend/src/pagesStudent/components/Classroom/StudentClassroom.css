@@ -4,8 +4,9 @@
   --sc-line: #e7e0d5;
   --sc-accent: #0f766e;
 
-  min-height: calc(100vh - 70px);
-  margin-top: 70px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-top: 0;
   padding: 16px clamp(12px, 3vw, 28px) 28px;
   background:
     radial-gradient(ellipse 70% 40% at 0% 0%, rgba(15, 118, 110, 0.08), transparent 50%),

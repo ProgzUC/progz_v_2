@@ -1,5 +1,5 @@
 import React from 'react'
-import { Routes, Route, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Routes, Route, Navigate, useNavigate, useParams, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar/Navbar'
 import Home from './components/Home/Home'
 import Active from './components/Home/Batches'
@@ -96,13 +96,15 @@ function CreateCoursePage() {
 
 function TrainerApp() {
   useJoinClassDeepLink({ role: "trainer" });
+  const location = useLocation();
+  const hideChrome = /\/classroom\/?$|\/classroom\//.test(location.pathname);
 
   return (
-    <div className="trainer-app">
-      <Navbar />
-      <AnnouncementBanner source="trainer" />
+    <div className={`trainer-app${hideChrome ? " trainer-app--classroom" : ""}`}>
+      {!hideChrome ? <Navbar /> : null}
+      {!hideChrome ? <AnnouncementBanner source="trainer" /> : null}
       <TrainerLiveClassReminder />
-      <main className="main-content">
+      <main className={`main-content${hideChrome ? " main-content--classroom" : ""}`}>
         <Routes>
           <Route index element={<Dashboard />} />
           <Route path="batches" element={<MyBatchs />} />

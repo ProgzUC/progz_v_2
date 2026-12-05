@@ -83,6 +83,7 @@ export default function TrainerLiveClassReminder() {
       return instant ? instant.getTime() : Number.POSITIVE_INFINITY;
     };
 
+    // LIVE only when the scheduled class date is today (IST) — never tomorrow/Sunday early
     const isTrulyLiveToday = (c) => {
       if (!c?.isLiveSession) return false;
       const start = resolveClassInstant(
@@ -91,7 +92,7 @@ export default function TrainerLiveClassReminder() {
         c.daysOfWeek,
         c.timing
       );
-      return isToday(c.liveSessionStartedAt) || isToday(start) || isToday(c.nextClassAt);
+      return isToday(start) || isToday(c.nextClassAt);
     };
 
     if (data?.nextClass && isTrulyLiveToday(data.nextClass)) {
@@ -186,14 +187,13 @@ export default function TrainerLiveClassReminder() {
   const hasActiveSession = Boolean(classInfo.isLiveSession);
   const pastScheduleEnd =
     endMs != null ? endMs < 0 : timeLeft.total < -90 * 60 * 1000;
+  const scheduleIsToday = isToday(classStartAt) || isToday(classInfo.nextClassAt);
 
-  // LIVE only inside schedule window for today
+  // LIVE only on the scheduled class day (IST). Stale sessions must not mark Sunday live on Saturday.
   const isLiveNow =
-    hasActiveSession &&
+    scheduleIsToday &&
     !pastScheduleEnd &&
-    (isToday(classStartAt) ||
-      isToday(classInfo.liveSessionStartedAt) ||
-      !classInfo.nextClassAt);
+    (hasActiveSession || timeLeft.total <= 0);
 
   const isStartingSoon =
     !isLiveNow && timeLeft.total > 0 && timeLeft.total <= 30 * 60 * 1000;
