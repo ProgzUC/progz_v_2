@@ -44,6 +44,7 @@ export const hydrateCourseState = (data = {}) => {
     modules: withStableIds(
       (data.modules || []).map((mod) => ({
         title: mod.title,
+        videos: mod.videoReferences || mod.videos || [],
         sections: (mod.sections || []).map((sec) => ({
           title: sec.sectionName || sec.title || "",
           lessonType: sec.lessonType || "Theory",

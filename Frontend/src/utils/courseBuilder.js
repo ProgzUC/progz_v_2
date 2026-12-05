@@ -29,6 +29,7 @@ export const sectionHasTask = (section) => {
 export const createEmptyModule = (overrides = {}) => ({
   id: createId(),
   title: "",
+  videos: [],
   sections: [createEmptySection()],
   ...overrides,
 });

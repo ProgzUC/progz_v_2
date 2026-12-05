@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import "./CourseBuilder.css";
-import { BiX, BiTrash, BiChevronDown, BiGridVertical, BiPlus } from "react-icons/bi";
+import { BiX, BiTrash, BiChevronDown, BiGridVertical, BiPlus, BiVideo } from "react-icons/bi";
 import { useCreateCourse, useUpdateCourse, useCourse } from "../../hooks/useCourses";
 import { confirmDelete } from "../../utils/confirmDelete";
 import { promptInput } from "../../utils/promptInput";
@@ -244,6 +244,38 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
     setCourse({ ...course, modules: updated });
   };
 
+  const addModuleVideo = async (mIndex) => {
+    const link = await promptInput({
+      title: "Add Module Video",
+      placeholder: "Paste YouTube or Google Drive URL",
+      confirmText: "Add Video",
+      validate: (value) =>
+        isValidVideoUrl(value)
+          ? undefined
+          : "Please enter a valid YouTube or Google Drive URL",
+    });
+    if (!link) return;
+
+    setCourse((prev) => {
+      const updated = [...prev.modules];
+      const videos = [...(updated[mIndex].videos || [])];
+      videos.push(normalizeVideoUrlForStorage(link));
+      updated[mIndex] = { ...updated[mIndex], videos };
+      return { ...prev, modules: updated };
+    });
+  };
+
+  const removeModuleVideo = (mIndex, vIndex) => {
+    setCourse((prev) => {
+      const updated = [...prev.modules];
+      updated[mIndex] = {
+        ...updated[mIndex],
+        videos: (updated[mIndex].videos || []).filter((_, i) => i !== vIndex),
+      };
+      return { ...prev, modules: updated };
+    });
+  };
+
   const openLightbox = (type, src) => {
     setLightbox({ isOpen: true, type, src });
   };
@@ -361,6 +393,18 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
                       {mIndex === activeModuleIndex && (
                         <>
                           <i className="bi bi-pencil section-action-icon" onClick={() => setEditingField(`module-${mIndex}`)} title="Edit module" />
+                          <button
+                            type="button"
+                            className="section-action-icon module-video-action"
+                            onClick={() => addModuleVideo(mIndex)}
+                            title="Add module video"
+                            aria-label="Add module video"
+                          >
+                            <BiVideo />
+                            {(module.videos || []).length > 0 ? (
+                              <span className="module-video-count">{(module.videos || []).length}</span>
+                            ) : null}
+                          </button>
                           <BiTrash
                             className="section-action-icon section-action-delete"
                             onClick={() => removeModule(mIndex)}
@@ -709,12 +753,86 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
                                 </SortableItem>
                               ))}
                   </SortableList>
-                  <button type="button" className="add-chapter-btn" onClick={() => addSection(mIndex)}>
-                    <span className="add-chapter-icon" aria-hidden="true">
-                      <BiPlus />
-                    </span>
-                    <span className="add-chapter-label">Add more sections</span>
-                  </button>
+
+                  {(module.videos || []).length > 0 ? (
+                    <div className="module-video-block">
+                      <label className="module-video-label">Module videos</label>
+                      <div
+                        className="video-list-container"
+                        style={{ marginTop: "8px", display: "flex", flexWrap: "wrap", gap: "15px" }}
+                      >
+                        {(module.videos || []).map((v, i) => {
+                          const params = getYouTubeId(v);
+                          const drivePreview = toGoogleDrivePreviewUrl(v);
+                          const isHovered =
+                            hoveredVideo?.scope === "module" &&
+                            hoveredVideo?.mIndex === mIndex &&
+                            hoveredVideo?.vIndex === i;
+                          const lightboxSrc = params || drivePreview || null;
+
+                          return (
+                            <div
+                              key={`mod-vid-${i}`}
+                              className="video-item-wrapper"
+                              onMouseEnter={() =>
+                                setHoveredVideo({ scope: "module", mIndex, vIndex: i })
+                              }
+                              onMouseLeave={() => setHoveredVideo(null)}
+                              onClick={() => lightboxSrc && openLightbox("video", lightboxSrc)}
+                            >
+                              <span
+                                className="remove-video-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeModuleVideo(mIndex, i);
+                                }}
+                              >
+                                ×
+                              </span>
+                              {params ? (
+                                isHovered ? (
+                                  <iframe
+                                    className="video-preview-iframe"
+                                    src={`https://www.youtube.com/embed/${params}?autoplay=1&mute=1&controls=0&modestbranding=1`}
+                                    title="YouTube video player"
+                                    frameBorder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    style={{ pointerEvents: "none" }}
+                                  />
+                                ) : (
+                                  <img
+                                    src={`https://img.youtube.com/vi/${params}/mqdefault.jpg`}
+                                    alt="Video Thumbnail"
+                                    className="video-preview-thumb"
+                                  />
+                                )
+                              ) : drivePreview ? (
+                                <iframe
+                                  className="video-preview-iframe"
+                                  src={drivePreview}
+                                  title="Google Drive video"
+                                  frameBorder="0"
+                                  allow="autoplay; encrypted-media"
+                                  style={{ pointerEvents: "none" }}
+                                />
+                              ) : (
+                                <p className="video-item error-text">Invalid Video Link: {v}</p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="module-footer-actions">
+                    <button type="button" className="add-chapter-btn" onClick={() => addSection(mIndex)}>
+                      <span className="add-chapter-icon" aria-hidden="true">
+                        <BiPlus />
+                      </span>
+                      <span className="add-chapter-label">Add more sections</span>
+                    </button>
+                  </div>
                   </div>
                     </>
                   )}

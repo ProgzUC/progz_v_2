@@ -6,6 +6,15 @@
   box-sizing: border-box;
 }
 
+/* Admin: clear floating notify + account dock over Course Information */
+.layout .course-builder-page {
+  padding-top: 64px;
+}
+
+.layout .course-builder-page .step-header {
+  padding-right: 280px;
+}
+
 /* Trainer: clear fixed 70px navbar */
 .trainer-app .course-builder-page {
   padding: var(--page-top-offset) 2rem 2rem;
@@ -518,6 +527,14 @@
   .step-header,
   .step-content {
     padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .layout .course-builder-page {
+    padding-top: 24px;
+  }
+
+  .layout .course-builder-page .step-header {
     padding-right: 20px;
   }
 }

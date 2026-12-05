@@ -57,6 +57,7 @@ export const buildCoursePayload = async (course) => {
   const modules = await Promise.all(
     (course.modules || []).map(async (mod) => ({
       title: mod.title,
+      videoReferences: mod.videos || [],
       sections: await Promise.all((mod.sections || []).map(processSection)),
     }))
   );

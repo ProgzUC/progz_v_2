@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaArrowLeft, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { BiVideo, BiCopy, BiCheckCircle, BiXCircle, BiPlay, BiLinkExternal, BiBookOpen } from "react-icons/bi";
-import { useTrainerBatchDetails, useUpdateTopicProgress } from "../../../hooks/useBatches";
+import { useTrainerBatchDetails, useUpdateTopicProgress, useAddTopicVideo } from "../../../hooks/useBatches";
 import { useJoinClass, useEndClass, useClassSessions } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
 import TrainerStatus from '../TrainerStatus';
 import { showError, showSuccess } from "../../../utils/toast";
+import { promptInput } from "../../../utils/promptInput";
+import { isValidVideoUrl } from "../../../utils/videoUrl";
 import "./TrainerClassroom.css";
 
 function topicStatusOf(progress) {
@@ -37,6 +39,7 @@ export default function TrainerClassroom() {
   const joinClassMutation = useJoinClass();
   const endClassMutation = useEndClass();
   const topicMutation = useUpdateTopicProgress();
+  const videoMutation = useAddTopicVideo();
 
   const [topicsOpen, setTopicsOpen] = useState(true);
   const [syllabusOpen, setSyllabusOpen] = useState(true);
@@ -123,6 +126,7 @@ export default function TrainerClassroom() {
             return isPrimary;
           });
           const status = topicStatusOf(progress);
+          const videos = sec.videoReferences || sec.videos || [];
           rows.push({
             courseId,
             courseName: course.courseName || "",
@@ -133,6 +137,7 @@ export default function TrainerClassroom() {
             moduleTitle: mod.title || mod.moduleName || `Module ${modIdx + 1}`,
             status,
             comment: progress?.topicComment || "",
+            videos,
           });
         });
       });
@@ -246,6 +251,33 @@ export default function TrainerClassroom() {
       }
     } catch (err) {
       showError(err.response?.data?.message || err.message || "Could not update topic");
+    }
+  };
+
+  const addRecording = async (topic) => {
+    if (videoMutation.isPending) return;
+    const link = await promptInput({
+      title: "Add class recording",
+      placeholder: "Paste YouTube or Google Drive URL",
+      confirmText: "Add recording",
+      validate: (value) =>
+        isValidVideoUrl(value)
+          ? undefined
+          : "Please enter a valid YouTube or Google Drive URL",
+    });
+    if (!link) return;
+
+    try {
+      await videoMutation.mutateAsync({
+        batchId,
+        courseId: topic.courseId,
+        moduleIndex: topic.moduleIndex,
+        sectionIndex: topic.sectionIndex,
+        videoUrl: link,
+      });
+      showSuccess("Recording added to topic");
+    } catch (err) {
+      showError(err.response?.data?.message || err.message || "Could not add recording");
     }
   };
 
@@ -435,6 +467,9 @@ export default function TrainerClassroom() {
                                             : topic.status === "incomplete"
                                               ? "Incomplete — continue next class"
                                               : "Pending"}
+                                          {(topic.videos || []).length
+                                            ? ` · ${(topic.videos || []).length} recording(s)`
+                                            : ""}
                                         </em>
                                       </span>
                                     </button>
@@ -478,6 +513,16 @@ export default function TrainerClassroom() {
                                             onClick={() => markTopic(topic, "incomplete")}
                                           >
                                             <BiXCircle /> Incomplete
+                                          </button>
+                                          <button
+                                            type="button"
+                                            className="tc-btn tc-btn-ghost"
+                                            disabled={videoMutation.isPending}
+                                            onClick={() => addRecording(topic)}
+                                            title="Add class recording"
+                                          >
+                                            <BiVideo />
+                                            {videoMutation.isPending ? "Adding…" : "Add recording"}
                                           </button>
                                         </div>
                                       </div>

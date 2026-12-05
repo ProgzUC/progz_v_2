@@ -307,9 +307,33 @@
   order: 1;
 }
 
-.module-body .add-chapter-btn {
+.module-body .module-video-block {
   order: 2;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.module-body .module-video-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-muted, #64748b);
+}
+
+.module-body .module-footer-actions {
+  order: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 12px;
+}
+
+.module-body .module-footer-actions .add-chapter-btn {
+  flex: 1 1 200px;
+  margin-top: 0;
 }
 
 /* module delete now uses section-action-icon styles */
@@ -602,6 +626,43 @@
 .section-action-delete:hover {
   color: var(--color-error);
   background: var(--color-error-bg);
+}
+
+.section-actions .module-video-action {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: inherit;
+}
+
+.section-actions .module-video-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.section-actions .module-video-action:hover {
+  color: var(--color-primary-bright, #10a879);
+}
+
+.section-actions .module-video-count {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--color-primary-bright, #10a879);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
 }
 
 /* Edit/delete hidden until section is clicked/active; drag handle stays visible */
