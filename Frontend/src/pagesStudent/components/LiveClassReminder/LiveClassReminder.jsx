@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import "./LiveClassReminder.css";
-import { useStudentCourses } from "../../../hooks/useStudentCourses";
+import { useStudentCourses, useStudentBatches } from "../../../hooks/useStudentCourses";
 import { useJoinClass } from "../../../hooks/useClassSession";
 import { toast } from "react-toastify";
 import {
@@ -18,10 +19,15 @@ import {
 } from "react-icons/bi";
 import {
   CLASS_TZ,
+  ensureClassTiming,
   formatClassScheduleLabel,
   getClassWindowEndMs,
   resolveClassInstant,
 } from "../../utils/formatNextClass";
+
+const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+const MINIMIZED_KEY = "progz_live_minimized_v3";
+const DISMISS_PREFIX = "progz_live_dismissed_v3:";
 
 // Helper: Calculate diff and format components
 function getTimeRemaining(targetDate) {
@@ -62,66 +68,113 @@ export default function LiveClassReminder() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { data } = useStudentCourses();
+  const { data, isSuccess: coursesOk } = useStudentCourses();
+  const { data: batchesData, isSuccess: batchesOk } = useStudentBatches();
   const joinClassMutation = useJoinClass();
   const onClassroomPage = /\/classroom\//.test(location.pathname);
 
-  // Prefer a session that is live TODAY (IST); else nearest upcoming class
+  // Same as trainer: merge courses + my-batches, pick soonest IST schedule
   const classInfo = useMemo(() => {
-    const courses = [
+    const byId = new Map();
+    const sources = [
       ...(data?.enrolledCourses || []),
+      ...(batchesData?.activeBatches || []),
       data?.nextClass,
-    ].filter(Boolean);
+    ];
 
-    const resolvedStart = (c) =>
-      resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
-    const startMs = (c) => {
-      const start = resolvedStart(c);
-      return start ? start.getTime() : Number.POSITIVE_INFINITY;
-    };
-    // Only the resolved schedule day counts as "today" (ignore stale nextClassAt)
-    const withResolved = (c) => {
-      const start = resolvedStart(c);
-      if (!c || !start) return null;
+    for (const raw of sources) {
+      if (!raw) continue;
+      const id = String(raw.batchId || raw._id || raw.id || "");
+      if (!id) continue;
+      const prev = byId.get(id);
+      if (!prev) {
+        byId.set(id, raw);
+        continue;
+      }
+      byId.set(id, {
+        ...prev,
+        ...raw,
+        nextClassAt: raw.nextClassAt || prev.nextClassAt,
+        isLiveSession: Boolean(raw.isLiveSession || prev.isLiveSession),
+        meetLink: raw.meetLink || prev.meetLink,
+        classTiming: raw.classTiming || prev.classTiming,
+        daysOfWeek: raw.daysOfWeek?.length ? raw.daysOfWeek : prev.daysOfWeek,
+        timing: raw.timing || prev.timing,
+        batchName: raw.batchName || prev.batchName,
+        courseName:
+          raw.courseName ||
+          raw.courseNames?.[0] ||
+          prev.courseName ||
+          prev.courseNames?.[0],
+        courseId: raw.courseId || prev.courseId,
+      });
+    }
+
+    const normalize = (raw) => {
+      const batchId = raw.batchId || raw._id || raw.id;
+      if (!batchId) return null;
+      const classTiming = ensureClassTiming(raw.classTiming, raw.timing);
+      const daysOfWeek = Array.isArray(raw.daysOfWeek) ? raw.daysOfWeek : [];
+      const start = resolveClassInstant(
+        raw.nextClassAt,
+        classTiming,
+        daysOfWeek,
+        raw.timing
+      );
+      if (!start) return null;
       return {
-        ...c,
-        // Pin to IST schedule instant — never keep a bad API ISO (5:56→11:26 bug)
+        ...raw,
+        batchId,
+        classTiming,
+        daysOfWeek,
+        courseName:
+          raw.courseName ||
+          raw.courseNames?.[0] ||
+          raw.courses?.[0]?.courseName ||
+          null,
         nextClassAt: start.toISOString(),
         _resolvedStartMs: start.getTime(),
       };
     };
 
-    const isLiveToday = (c) => {
-      const startMsValue = c._resolvedStartMs ?? resolvedStart(c)?.getTime();
-      if (startMsValue == null) return false;
-      const start = new Date(startMsValue);
-      if (!isToday(start)) return false;
-      if (c.isLiveSession) return true;
-      return startMsValue <= Date.now();
-    };
+    const list = [...byId.values()].map(normalize).filter(Boolean);
+    if (!list.length) return null;
 
-    const resolved = courses.map(withResolved).filter(Boolean);
+    const now = Date.now();
+    const live = list
+      .filter((c) => {
+        if (!isToday(c._resolvedStartMs)) return false;
+        const endMs = getClassWindowEndMs(
+          c.nextClassAt,
+          c.classTiming?.endTime,
+          CLASS_TZ,
+          c.classTiming,
+          c.daysOfWeek
+        );
+        if (endMs != null && now > endMs) return false;
+        return c.isLiveSession || c._resolvedStartMs <= now;
+      })
+      .sort((a, b) => a._resolvedStartMs - b._resolvedStartMs);
+    if (live[0]) return live[0];
 
-    const liveCourses = resolved
-      .filter(isLiveToday)
-      .slice()
-      .sort((a, b) => (a._resolvedStartMs ?? startMs(a)) - (b._resolvedStartMs ?? startMs(b)));
-    if (liveCourses[0]) return liveCourses[0];
-
-    const upcoming = resolved
-      .slice()
-      .sort((a, b) => (a._resolvedStartMs ?? startMs(a)) - (b._resolvedStartMs ?? startMs(b)));
-    return upcoming[0] || null;
-  }, [data]);
+    return list.slice().sort((a, b) => a._resolvedStartMs - b._resolvedStartMs)[0];
+  }, [data, batchesData]);
 
   const classStartAt = useMemo(() => {
     if (classInfo?._resolvedStartMs) return new Date(classInfo._resolvedStartMs);
     return resolveClassInstant(
       classInfo?.nextClassAt,
       classInfo?.classTiming,
-      classInfo?.daysOfWeek
+      classInfo?.daysOfWeek,
+      classInfo?.timing
     );
-  }, [classInfo?._resolvedStartMs, classInfo?.nextClassAt, classInfo?.classTiming, classInfo?.daysOfWeek]);
+  }, [
+    classInfo?._resolvedStartMs,
+    classInfo?.nextClassAt,
+    classInfo?.classTiming,
+    classInfo?.daysOfWeek,
+    classInfo?.timing,
+  ]);
 
   const classTargetKey = useMemo(() => {
     if (!classInfo?.batchId || !classStartAt) return null;
@@ -139,9 +192,7 @@ export default function LiveClassReminder() {
   }, [classInfo?.batchId, classStartAt]);
 
   // UI state
-  const [isMinimized, setIsMinimized] = useState(() => {
-    return sessionStorage.getItem("progz_live_minimized") === "true";
-  });
+  const [isMinimized, setIsMinimized] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [timeLeft, setTimeLeft] = useState(() =>
@@ -150,24 +201,29 @@ export default function LiveClassReminder() {
       : { total: Number.POSITIVE_INFINITY, days: 0, hours: 0, minutes: 0, seconds: 0 }
   );
 
-  // Keep nextClassAt fresh so the popup appears when class becomes live
+  // Keep schedules fresh
   useEffect(() => {
     const refresh = () => {
       queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
+      queryClient.invalidateQueries({ queryKey: ["studentBatches"] });
     };
     refresh();
     const timer = setInterval(refresh, 30_000);
     return () => clearInterval(timer);
   }, [queryClient]);
 
-  // Persist dismiss per batch+class-day so X doesn't keep bouncing back
+  // Persist dismiss per batch+class-day (v3 keys — ignore old mistaken dismiss)
   useEffect(() => {
     if (!classTargetKey) {
       setIsDismissed(false);
+      setIsMinimized(false);
       return;
     }
-    setIsDismissed(
-      sessionStorage.getItem(`progz_live_dismissed:${classTargetKey}`) === "1"
+    const dismissed =
+      sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
+    setIsDismissed(dismissed);
+    setIsMinimized(
+      !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === "true"
     );
   }, [classTargetKey]);
 
@@ -193,7 +249,8 @@ export default function LiveClassReminder() {
     return () => clearInterval(timer);
   }, [classStartAt]);
 
-  if (!classInfo || !classStartAt || isDismissed || onClassroomPage) {
+  const dataReady = coursesOk || batchesOk;
+  if (!dataReady || !classInfo || !classStartAt || isDismissed || onClassroomPage) {
     return null;
   }
 
@@ -230,8 +287,8 @@ export default function LiveClassReminder() {
   const isEnded = pastScheduleEnd && msUntilStart < 0;
 
   if (isEnded) return null;
-  // Show next class up to 7 days ahead
-  if (!isLiveNow && !isStartingSoon && msUntilStart > 7 * 24 * 60 * 60 * 1000) {
+  // Show next class up to 14 days ahead (match trainer)
+  if (!isLiveNow && msUntilStart > UPCOMING_WINDOW_MS) {
     return null;
   }
 
@@ -241,14 +298,14 @@ export default function LiveClassReminder() {
     e.stopPropagation();
     const next = !isMinimized;
     setIsMinimized(next);
-    sessionStorage.setItem("progz_live_minimized", String(next));
+    sessionStorage.setItem(MINIMIZED_KEY, String(next));
   };
 
   const handleDismiss = (e) => {
     e.stopPropagation();
     setIsDismissed(true);
     if (classTargetKey) {
-      sessionStorage.setItem(`progz_live_dismissed:${classTargetKey}`, "1");
+      sessionStorage.setItem(`${DISMISS_PREFIX}${classTargetKey}`, "1");
     }
   };
 
@@ -309,9 +366,19 @@ export default function LiveClassReminder() {
     }
   };
 
+  const scheduleLabel = (() => {
+    const label = formatClassScheduleLabel(
+      classInfo.nextClassAt,
+      classInfo.classTiming,
+      classInfo.daysOfWeek,
+      classInfo.timing
+    );
+    if (scheduleIsToday && label) return label.replace(/^.*? at /, "Today at ");
+    return label;
+  })();
+
   // ── MINIMIZED DOCKED PILL VIEW ──
-  if (isMinimized) {
-    return (
+  const popup = isMinimized ? (
       <aside
         className={`live-reminder-pill ${isLiveNow ? "is-live" : isStartingSoon ? "is-soon" : ""}`}
         onClick={handleMinimize}
@@ -327,7 +394,7 @@ export default function LiveClassReminder() {
           ) : isStartingSoon ? (
             <>Starts in <strong>{String(displayTime.minutes).padStart(2, "0")}:{String(displayTime.seconds).padStart(2, "0")}</strong></>
           ) : (
-            <>Next Class: <strong>{classInfo.courseName || "Batch"}</strong></>
+            <>Next Class: <strong>{classInfo.batchName || classInfo.courseName || "Batch"}</strong></>
           )}
         </span>
         <button
@@ -338,11 +405,7 @@ export default function LiveClassReminder() {
           <BiChevronUp />
         </button>
       </aside>
-    );
-  }
-
-  // ── EXPANDED FLOATING REMINDER POPUP CARD ──
-  return (
+  ) : (
     <aside
       className={`live-class-popup-card ${isLiveNow ? "card-live-now" : isStartingSoon ? "card-starting-soon" : "card-upcoming"}`}
       role="region"
@@ -406,19 +469,7 @@ export default function LiveClassReminder() {
         {/* Schedule Timing Subtitle */}
         <div className="popup-time-meta">
           <BiTimeFive aria-hidden="true" />
-          <span>
-            {(() => {
-              const label = formatClassScheduleLabel(
-                classInfo.nextClassAt,
-                classInfo.classTiming,
-                classInfo.daysOfWeek
-              );
-              if (isToday(classStartAt) && label) {
-                return label.replace(/^.*? at /, "Today at ");
-              }
-              return label;
-            })()}
-          </span>
+          <span>{scheduleLabel}</span>
         </div>
 
         {/* Countdown Digits Grid */}
@@ -486,4 +537,7 @@ export default function LiveClassReminder() {
       </div>
     </aside>
   );
+
+  if (typeof document === "undefined") return popup;
+  return createPortal(popup, document.body);
 }
