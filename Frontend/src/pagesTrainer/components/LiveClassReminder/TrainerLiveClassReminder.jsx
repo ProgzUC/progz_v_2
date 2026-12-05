@@ -60,6 +60,23 @@ function isToday(value) {
 }
 
 const MINIMIZED_KEY = "progz_trainer_live_minimized";
+const DISMISS_PREFIX = "progz_trainer_live_dismissed:";
+
+function istDayKey(value) {
+  if (!value) return "";
+  try {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: CLASS_TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date);
+  } catch {
+    return "";
+  }
+}
 
 export default function TrainerLiveClassReminder() {
   const navigate = useNavigate();
@@ -117,8 +134,9 @@ export default function TrainerLiveClassReminder() {
       if (!start) return null;
       return {
         ...timed,
-        // Ensure popup gate always has an ISO even if API omitted nextClassAt
-        nextClassAt: timed.nextClassAt || start.toISOString(),
+        // Always pin to IST schedule instant — never keep a raw/API ISO that
+        // was stored as IST-wall-with-Z (shows 5:56pm as 11:26pm).
+        nextClassAt: start.toISOString(),
         _resolvedStartMs: start.getTime(),
       };
     };
@@ -165,21 +183,28 @@ export default function TrainerLiveClassReminder() {
     return upcoming[0] || null;
   }, [data, batchesData]);
 
-  const classStartAt = useMemo(
-    () =>
-      resolveClassInstant(
-        classInfo?.nextClassAt,
-        classInfo?.classTiming,
-        classInfo?.daysOfWeek,
-        classInfo?.timing
-      ),
-    [
+  // Prefer the already-resolved schedule ms so countdown matches the label
+  const classStartAt = useMemo(() => {
+    if (classInfo?._resolvedStartMs) return new Date(classInfo._resolvedStartMs);
+    return resolveClassInstant(
       classInfo?.nextClassAt,
       classInfo?.classTiming,
       classInfo?.daysOfWeek,
-      classInfo?.timing,
-    ]
-  );
+      classInfo?.timing
+    );
+  }, [
+    classInfo?._resolvedStartMs,
+    classInfo?.nextClassAt,
+    classInfo?.classTiming,
+    classInfo?.daysOfWeek,
+    classInfo?.timing,
+  ]);
+
+  const classTargetKey = useMemo(() => {
+    if (!classInfo?.batchId || !classStartAt) return null;
+    const day = istDayKey(classStartAt);
+    return day ? `${classInfo.batchId}:${day}` : null;
+  }, [classInfo?.batchId, classStartAt]);
 
   const [isMinimized, setIsMinimized] = useState(
     () => sessionStorage.getItem(MINIMIZED_KEY) === "true"
@@ -206,12 +231,20 @@ export default function TrainerLiveClassReminder() {
     return () => clearInterval(timer);
   }, [queryClient]);
 
+  // Only re-open when the scheduled class target changes — not on every route/refetch
   useEffect(() => {
-    setIsDismissed(false);
-    // New next-class target → show expanded card (don't stay stuck minimized)
-    setIsMinimized(false);
-    sessionStorage.setItem(MINIMIZED_KEY, "false");
-  }, [classInfo?.batchId, classInfo?.nextClassAt, location.pathname]);
+    if (!classTargetKey) {
+      setIsDismissed(false);
+      return;
+    }
+    const dismissed =
+      sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
+    setIsDismissed(dismissed);
+    if (!dismissed) {
+      setIsMinimized(false);
+      sessionStorage.setItem(MINIMIZED_KEY, "false");
+    }
+  }, [classTargetKey]);
 
   useEffect(() => {
     if (!classStartAt) {
@@ -286,6 +319,9 @@ export default function TrainerLiveClassReminder() {
   const handleDismiss = (e) => {
     e.stopPropagation();
     setIsDismissed(true);
+    if (classTargetKey) {
+      sessionStorage.setItem(`${DISMISS_PREFIX}${classTargetKey}`, "1");
+    }
   };
 
   const handleCopyLink = (e) => {

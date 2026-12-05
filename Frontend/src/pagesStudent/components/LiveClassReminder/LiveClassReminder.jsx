@@ -80,35 +80,63 @@ export default function LiveClassReminder() {
       return start ? start.getTime() : Number.POSITIVE_INFINITY;
     };
     // Only the resolved schedule day counts as "today" (ignore stale nextClassAt)
-    const isLiveToday = (c) => {
+    const withResolved = (c) => {
       const start = resolvedStart(c);
-      if (!start || !isToday(start)) return false;
-      if (c.isLiveSession) return true;
-      return start.getTime() <= Date.now();
+      if (!c || !start) return null;
+      return {
+        ...c,
+        // Pin to IST schedule instant — never keep a bad API ISO (5:56→11:26 bug)
+        nextClassAt: start.toISOString(),
+        _resolvedStartMs: start.getTime(),
+      };
     };
 
-    const liveCourses = courses
+    const isLiveToday = (c) => {
+      const startMsValue = c._resolvedStartMs ?? resolvedStart(c)?.getTime();
+      if (startMsValue == null) return false;
+      const start = new Date(startMsValue);
+      if (!isToday(start)) return false;
+      if (c.isLiveSession) return true;
+      return startMsValue <= Date.now();
+    };
+
+    const resolved = courses.map(withResolved).filter(Boolean);
+
+    const liveCourses = resolved
       .filter(isLiveToday)
       .slice()
-      .sort((a, b) => startMs(a) - startMs(b));
+      .sort((a, b) => (a._resolvedStartMs ?? startMs(a)) - (b._resolvedStartMs ?? startMs(b)));
     if (liveCourses[0]) return liveCourses[0];
 
-    const upcoming = courses
-      .filter((c) => resolvedStart(c))
+    const upcoming = resolved
       .slice()
-      .sort((a, b) => startMs(a) - startMs(b));
+      .sort((a, b) => (a._resolvedStartMs ?? startMs(a)) - (b._resolvedStartMs ?? startMs(b)));
     return upcoming[0] || null;
   }, [data]);
 
-  const classStartAt = useMemo(
-    () =>
-      resolveClassInstant(
-        classInfo?.nextClassAt,
-        classInfo?.classTiming,
-        classInfo?.daysOfWeek
-      ),
-    [classInfo?.nextClassAt, classInfo?.classTiming, classInfo?.daysOfWeek]
-  );
+  const classStartAt = useMemo(() => {
+    if (classInfo?._resolvedStartMs) return new Date(classInfo._resolvedStartMs);
+    return resolveClassInstant(
+      classInfo?.nextClassAt,
+      classInfo?.classTiming,
+      classInfo?.daysOfWeek
+    );
+  }, [classInfo?._resolvedStartMs, classInfo?.nextClassAt, classInfo?.classTiming, classInfo?.daysOfWeek]);
+
+  const classTargetKey = useMemo(() => {
+    if (!classInfo?.batchId || !classStartAt) return null;
+    try {
+      const day = new Intl.DateTimeFormat("en-CA", {
+        timeZone: CLASS_TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(classStartAt);
+      return `${classInfo.batchId}:${day}`;
+    } catch {
+      return null;
+    }
+  }, [classInfo?.batchId, classStartAt]);
 
   // UI state
   const [isMinimized, setIsMinimized] = useState(() => {
@@ -132,10 +160,16 @@ export default function LiveClassReminder() {
     return () => clearInterval(timer);
   }, [queryClient]);
 
-  // New class day / batch → allow popup again
+  // Persist dismiss per batch+class-day so X doesn't keep bouncing back
   useEffect(() => {
-    setIsDismissed(false);
-  }, [classInfo?.batchId, classInfo?.nextClassAt]);
+    if (!classTargetKey) {
+      setIsDismissed(false);
+      return;
+    }
+    setIsDismissed(
+      sessionStorage.getItem(`progz_live_dismissed:${classTargetKey}`) === "1"
+    );
+  }, [classTargetKey]);
 
   // Update countdown every second (IST schedule instant, not raw API UTC wall-clock)
   useEffect(() => {
@@ -159,9 +193,14 @@ export default function LiveClassReminder() {
     return () => clearInterval(timer);
   }, [classStartAt]);
 
-  if (!classInfo || (!classInfo.nextClassAt && !classInfo.isLiveSession) || isDismissed || onClassroomPage) {
+  if (!classInfo || !classStartAt || isDismissed || onClassroomPage) {
     return null;
   }
+
+  const remaining = Number.isFinite(timeLeft.total)
+    ? timeLeft
+    : getTimeRemaining(classStartAt);
+  const msUntilStart = remaining.total;
 
   const windowEndMs = getClassWindowEndMs(
     classInfo.nextClassAt,
@@ -174,34 +213,29 @@ export default function LiveClassReminder() {
 
   const hasActiveSession = Boolean(classInfo.isLiveSession);
   const pastScheduleEnd =
-    endMs != null ? endMs < 0 : timeLeft.total < -90 * 60 * 1000;
+    endMs != null ? endMs < 0 : msUntilStart < -90 * 60 * 1000;
   const scheduleIsToday = isToday(classStartAt);
 
   // LIVE only on the scheduled class day (IST) — never mark Sunday live on Saturday
   const isLiveNow =
     scheduleIsToday &&
     !pastScheduleEnd &&
-    (hasActiveSession || timeLeft.total <= 0);
+    (hasActiveSession || msUntilStart <= 0);
 
   // Starting soon: within next 30 minutes of the next class
   const isStartingSoon =
-    !isLiveNow &&
-    Number.isFinite(timeLeft.total) &&
-    timeLeft.total > 0 &&
-    timeLeft.total <= 30 * 60 * 1000;
+    !isLiveNow && msUntilStart > 0 && msUntilStart <= 30 * 60 * 1000;
 
   // Hide after class end — even if a stale session was left open
-  const isEnded = pastScheduleEnd && timeLeft.total < 0;
+  const isEnded = pastScheduleEnd && msUntilStart < 0;
 
   if (isEnded) return null;
   // Show next class up to 7 days ahead
-  if (
-    !isLiveNow &&
-    !isStartingSoon &&
-    (!Number.isFinite(timeLeft.total) || timeLeft.total > 7 * 24 * 60 * 60 * 1000)
-  ) {
+  if (!isLiveNow && !isStartingSoon && msUntilStart > 7 * 24 * 60 * 60 * 1000) {
     return null;
   }
+
+  const displayTime = Number.isFinite(timeLeft.total) ? timeLeft : remaining;
 
   const handleMinimize = (e) => {
     e.stopPropagation();
@@ -213,6 +247,9 @@ export default function LiveClassReminder() {
   const handleDismiss = (e) => {
     e.stopPropagation();
     setIsDismissed(true);
+    if (classTargetKey) {
+      sessionStorage.setItem(`progz_live_dismissed:${classTargetKey}`, "1");
+    }
   };
 
   const handleCopyLink = (e) => {
@@ -288,7 +325,7 @@ export default function LiveClassReminder() {
           {isLiveNow ? (
             <strong>LIVE NOW</strong>
           ) : isStartingSoon ? (
-            <>Starts in <strong>{String(timeLeft.minutes).padStart(2, "0")}:{String(timeLeft.seconds).padStart(2, "0")}</strong></>
+            <>Starts in <strong>{String(displayTime.minutes).padStart(2, "0")}:{String(displayTime.seconds).padStart(2, "0")}</strong></>
           ) : (
             <>Next Class: <strong>{classInfo.courseName || "Batch"}</strong></>
           )}
@@ -387,22 +424,22 @@ export default function LiveClassReminder() {
         {/* Countdown Digits Grid */}
         {!isLiveNow ? (
           <div className="popup-countdown-grid">
-            {timeLeft.days > 0 && (
+            {displayTime.days > 0 && (
               <div className="countdown-tile">
-                <span className="countdown-digit">{String(timeLeft.days).padStart(2, "0")}</span>
+                <span className="countdown-digit">{String(displayTime.days).padStart(2, "0")}</span>
                 <span className="countdown-unit">Days</span>
               </div>
             )}
             <div className="countdown-tile">
-              <span className="countdown-digit">{String(timeLeft.hours).padStart(2, "0")}</span>
+              <span className="countdown-digit">{String(displayTime.hours).padStart(2, "0")}</span>
               <span className="countdown-unit">Hours</span>
             </div>
             <div className="countdown-tile">
-              <span className="countdown-digit">{String(timeLeft.minutes).padStart(2, "0")}</span>
+              <span className="countdown-digit">{String(displayTime.minutes).padStart(2, "0")}</span>
               <span className="countdown-unit">Mins</span>
             </div>
             <div className="countdown-tile">
-              <span className="countdown-digit digit-active">{String(timeLeft.seconds).padStart(2, "0")}</span>
+              <span className="countdown-digit digit-active">{String(displayTime.seconds).padStart(2, "0")}</span>
               <span className="countdown-unit">Secs</span>
             </div>
           </div>
