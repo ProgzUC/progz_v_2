@@ -73,46 +73,52 @@ export default function LiveClassReminder() {
   const joinClassMutation = useJoinClass();
   const onClassroomPage = /\/classroom\//.test(location.pathname);
 
-  // Same as trainer: merge courses + my-batches, pick soonest IST schedule
+  // Popup only: pick soonest class from My Batches (same list as the cards),
+  // then enrich names/meet from enrolled courses. Do not trust courses-only nextClass.
   const classInfo = useMemo(() => {
+    const batchRows = batchesData?.activeBatches || [];
+    const courseRows = data?.enrolledCourses || [];
     const byId = new Map();
-    const sources = [
-      ...(data?.enrolledCourses || []),
-      ...(batchesData?.activeBatches || []),
-      data?.nextClass,
-    ];
 
-    for (const raw of sources) {
+    // 1) Primary source = my-batches (matches card "Next class" rows)
+    for (const raw of batchRows) {
+      const id = String(raw?.batchId || raw?._id || raw?.id || "");
+      if (!id) continue;
+      byId.set(id, { ...raw, batchId: id });
+    }
+
+    // 2) Enrich / fill gaps from enrolled courses + API nextClass
+    for (const raw of [...courseRows, data?.nextClass]) {
       if (!raw) continue;
       const id = String(raw.batchId || raw._id || raw.id || "");
       if (!id) continue;
       const prev = byId.get(id);
       if (!prev) {
-        byId.set(id, raw);
+        // Only add enrollment-only batches when my-batches hasn't loaded yet
+        if (!batchRows.length) byId.set(id, { ...raw, batchId: id });
         continue;
       }
       byId.set(id, {
         ...prev,
-        ...raw,
-        nextClassAt: raw.nextClassAt || prev.nextClassAt,
-        isLiveSession: Boolean(raw.isLiveSession || prev.isLiveSession),
-        meetLink: raw.meetLink || prev.meetLink,
-        classTiming: raw.classTiming || prev.classTiming,
-        daysOfWeek: raw.daysOfWeek?.length ? raw.daysOfWeek : prev.daysOfWeek,
-        timing: raw.timing || prev.timing,
-        batchName: raw.batchName || prev.batchName,
+        meetLink: prev.meetLink || raw.meetLink,
+        isLiveSession: Boolean(prev.isLiveSession || raw.isLiveSession),
         courseName:
-          raw.courseName ||
-          raw.courseNames?.[0] ||
           prev.courseName ||
-          prev.courseNames?.[0],
-        courseId: raw.courseId || prev.courseId,
+          prev.courseNames?.[0] ||
+          prev.courses?.[0]?.courseName ||
+          raw.courseName ||
+          null,
+        courseId: prev.courseId || raw.courseId,
+        // Prefer batch schedule fields already on prev (from my-batches)
+        classTiming: prev.classTiming || raw.classTiming,
+        daysOfWeek: prev.daysOfWeek?.length ? prev.daysOfWeek : raw.daysOfWeek,
+        timing: prev.timing || raw.timing,
+        nextClassAt: prev.nextClassAt || raw.nextClassAt,
       });
     }
 
-    const normalize = (raw) => {
-      const batchId = raw.batchId || raw._id || raw.id;
-      if (!batchId) return null;
+    const list = [];
+    for (const raw of byId.values()) {
       const classTiming = ensureClassTiming(raw.classTiming, raw.timing);
       const daysOfWeek = Array.isArray(raw.daysOfWeek) ? raw.daysOfWeek : [];
       const start = resolveClassInstant(
@@ -121,10 +127,10 @@ export default function LiveClassReminder() {
         daysOfWeek,
         raw.timing
       );
-      if (!start) return null;
-      return {
+      if (!start) continue;
+      list.push({
         ...raw,
-        batchId,
+        batchId: raw.batchId,
         classTiming,
         daysOfWeek,
         courseName:
@@ -134,10 +140,8 @@ export default function LiveClassReminder() {
           null,
         nextClassAt: start.toISOString(),
         _resolvedStartMs: start.getTime(),
-      };
-    };
-
-    const list = [...byId.values()].map(normalize).filter(Boolean);
+      });
+    }
     if (!list.length) return null;
 
     const now = Date.now();
@@ -157,7 +161,7 @@ export default function LiveClassReminder() {
       .sort((a, b) => a._resolvedStartMs - b._resolvedStartMs);
     if (live[0]) return live[0];
 
-    return list.slice().sort((a, b) => a._resolvedStartMs - b._resolvedStartMs)[0];
+    return list.sort((a, b) => a._resolvedStartMs - b._resolvedStartMs)[0];
   }, [data, batchesData]);
 
   const classStartAt = useMemo(() => {
@@ -249,7 +253,8 @@ export default function LiveClassReminder() {
     return () => clearInterval(timer);
   }, [classStartAt]);
 
-  const dataReady = coursesOk || batchesOk;
+  // Wait for my-batches when possible so popup matches the batch cards
+  const dataReady = batchesOk || coursesOk;
   if (!dataReady || !classInfo || !classStartAt || isDismissed || onClassroomPage) {
     return null;
   }
