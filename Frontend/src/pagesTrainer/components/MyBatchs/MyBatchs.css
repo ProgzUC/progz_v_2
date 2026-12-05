@@ -1,6 +1,7 @@
 .tb-page {
     min-height: 100vh;
-    padding: calc(var(--navbar-height) + 28px) 24px 72px;
+    /* Clear fixed trainer navbar so stats numbers are not clipped */
+    padding: calc(var(--navbar-height, 70px) + 24px) 24px 72px;
     background: var(--color-bg);
     box-sizing: border-box;
 }
@@ -71,7 +72,7 @@
 
 @media (max-width: 768px) {
     .tb-page {
-        padding: calc(var(--navbar-height) + 16px) 16px 48px;
+        padding: calc(var(--navbar-height, 70px) + 16px) 16px 48px;
     }
 
     .tb-hero {
