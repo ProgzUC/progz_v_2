@@ -99,11 +99,16 @@ export function alignNextClassToSchedule(iso, classTiming) {
   );
 }
 
+const ALL_WEEKDAYS = Object.keys(DAY_INDEX);
+
 /** Compute next/live class instant from days + classTiming (IST). */
 export function getNextClassAtFromSchedule(daysOfWeek, classTiming) {
-  const days = Array.isArray(daysOfWeek) ? daysOfWeek : [];
+  // Older APIs sometimes omit daysOfWeek — fall back to every day so we still
+  // advance past today's ended window instead of sticking on a stale ISO.
+  const days =
+    Array.isArray(daysOfWeek) && daysOfWeek.length ? daysOfWeek : ALL_WEEKDAYS;
   const start = parseHm(classTiming?.startTime);
-  if (!days.length || !start) return null;
+  if (!start) return null;
 
   const end = parseHm(classTiming?.endTime);
   const now = new Date();

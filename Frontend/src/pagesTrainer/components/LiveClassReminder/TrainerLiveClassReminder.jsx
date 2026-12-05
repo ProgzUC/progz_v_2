@@ -79,10 +79,13 @@ function normalizeBatch(raw) {
   const batchId = raw.batchId || raw._id || raw.id;
   if (!batchId) return null;
   const classTiming = ensureClassTiming(raw.classTiming, raw.timing);
+  const daysOfWeek = Array.isArray(raw.daysOfWeek) ? raw.daysOfWeek : [];
+  // Prefer schedule resolution (with empty-days → daily fallback in util).
+  // Ignore stale API nextClassAt alone when it points at an already-ended slot.
   const start = resolveClassInstant(
     raw.nextClassAt,
     classTiming,
-    raw.daysOfWeek,
+    daysOfWeek,
     raw.timing
   );
   if (!start) return null;
@@ -90,7 +93,7 @@ function normalizeBatch(raw) {
     ...raw,
     batchId,
     classTiming,
-    daysOfWeek: Array.isArray(raw.daysOfWeek) ? raw.daysOfWeek : [],
+    daysOfWeek,
     nextClassAt: start.toISOString(),
     _resolvedStartMs: start.getTime(),
   };
