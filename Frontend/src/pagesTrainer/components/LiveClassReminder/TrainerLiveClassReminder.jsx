@@ -73,30 +73,41 @@ export default function TrainerLiveClassReminder() {
       return { ...c, classTiming };
     };
 
-    const startMs = (c) => {
-      const instant = resolveClassInstant(
+    // Always rank by IST schedule instant — never trust raw nextClassAt alone for "today"
+    const resolvedStart = (c) =>
+      resolveClassInstant(
         c?.nextClassAt,
         c?.classTiming,
         c?.daysOfWeek,
         c?.timing
       );
+
+    const startMs = (c) => {
+      const instant = resolvedStart(c);
       return instant ? instant.getTime() : Number.POSITIVE_INFINITY;
     };
 
-    // LIVE only when the scheduled class date is today (IST) — never tomorrow early
+    const windowEndMsFor = (c) => {
+      const start = resolvedStart(c);
+      if (!start) return null;
+      return getClassWindowEndMs(
+        c.nextClassAt,
+        c.classTiming?.endTime,
+        CLASS_TZ,
+        ensureClassTiming(c.classTiming, c.timing),
+        c.daysOfWeek
+      );
+    };
+
+    // LIVE only when resolved schedule start is today (IST) and still in window
     const isTrulyLiveToday = (c) => {
       if (!c) return false;
-      const start = resolveClassInstant(
-        c.nextClassAt,
-        c.classTiming,
-        c.daysOfWeek,
-        c.timing
-      );
-      const onToday = isToday(start) || isToday(c.nextClassAt);
-      if (!onToday) return false;
+      const start = resolvedStart(c);
+      if (!start || !isToday(start)) return false;
+      const endMs = windowEndMsFor(c);
+      if (endMs != null && Date.now() > endMs) return false;
       if (c.isLiveSession) return true;
-      // Schedule-based live: class day today and start already reached
-      return Boolean(start && start.getTime() <= Date.now());
+      return start.getTime() <= Date.now();
     };
 
     // Prefer upcomingClasses; fall back to activeBatches so My Batches always feeds the popup
@@ -113,17 +124,21 @@ export default function TrainerLiveClassReminder() {
         byId.set(id, withTiming(raw));
         continue;
       }
-      // Keep richer live/nextClassAt fields
-      byId.set(id, withTiming({
-        ...prev,
-        ...raw,
-        nextClassAt: raw.nextClassAt || prev.nextClassAt,
-        isLiveSession: Boolean(raw.isLiveSession || prev.isLiveSession),
-        meetLink: raw.meetLink || prev.meetLink,
-        classTiming: raw.classTiming || prev.classTiming,
-        daysOfWeek: raw.daysOfWeek?.length ? raw.daysOfWeek : prev.daysOfWeek,
-        timing: raw.timing || prev.timing,
-      }));
+      byId.set(
+        id,
+        withTiming({
+          ...prev,
+          ...raw,
+          nextClassAt: raw.nextClassAt || prev.nextClassAt,
+          isLiveSession: Boolean(raw.isLiveSession || prev.isLiveSession),
+          meetLink: raw.meetLink || prev.meetLink,
+          classTiming: raw.classTiming || prev.classTiming,
+          daysOfWeek: raw.daysOfWeek?.length ? raw.daysOfWeek : prev.daysOfWeek,
+          timing: raw.timing || prev.timing,
+          batchName: raw.batchName || prev.batchName,
+          courseName: raw.courseName || prev.courseName,
+        })
+      );
     }
     const list = [...byId.values()].filter(Boolean);
 
@@ -133,8 +148,9 @@ export default function TrainerLiveClassReminder() {
       .sort((a, b) => startMs(a) - startMs(b));
     if (liveFirst[0]) return liveFirst[0];
 
+    // Soonest upcoming by resolved IST schedule (Sun 6 Dec before Fri 11 Dec)
     const upcoming = list
-      .filter((c) => c.nextClassAt)
+      .filter((c) => resolvedStart(c))
       .slice()
       .sort((a, b) => startMs(a) - startMs(b));
     return upcoming[0] || null;
@@ -222,7 +238,7 @@ export default function TrainerLiveClassReminder() {
   const hasActiveSession = Boolean(classInfo.isLiveSession);
   const pastScheduleEnd =
     endMs != null ? endMs < 0 : timeLeft.total < -90 * 60 * 1000;
-  const scheduleIsToday = isToday(classStartAt) || isToday(classInfo.nextClassAt);
+  const scheduleIsToday = isToday(classStartAt);
 
   // LIVE only on today's schedule window (IST). Never mark tomorrow's class live early.
   const isLiveNow =

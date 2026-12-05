@@ -73,19 +73,18 @@ export default function LiveClassReminder() {
       data?.nextClass,
     ].filter(Boolean);
 
+    const resolvedStart = (c) =>
+      resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
     const startMs = (c) => {
-      const start = resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
+      const start = resolvedStart(c);
       return start ? start.getTime() : Number.POSITIVE_INFINITY;
     };
-    const onToday = (c) => {
-      const start = resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
-      return isToday(start) || isToday(c?.nextClassAt);
-    };
+    // Only the resolved schedule day counts as "today" (ignore stale nextClassAt)
     const isLiveToday = (c) => {
-      if (!onToday(c)) return false;
+      const start = resolvedStart(c);
+      if (!start || !isToday(start)) return false;
       if (c.isLiveSession) return true;
-      const start = resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
-      return Boolean(start && start.getTime() <= Date.now());
+      return start.getTime() <= Date.now();
     };
 
     const liveCourses = courses
@@ -95,7 +94,7 @@ export default function LiveClassReminder() {
     if (liveCourses[0]) return liveCourses[0];
 
     const upcoming = courses
-      .filter((c) => c.nextClassAt)
+      .filter((c) => resolvedStart(c))
       .slice()
       .sort((a, b) => startMs(a) - startMs(b));
     return upcoming[0] || null;
@@ -176,7 +175,7 @@ export default function LiveClassReminder() {
   const hasActiveSession = Boolean(classInfo.isLiveSession);
   const pastScheduleEnd =
     endMs != null ? endMs < 0 : timeLeft.total < -90 * 60 * 1000;
-  const scheduleIsToday = isToday(classStartAt) || isToday(classInfo.nextClassAt);
+  const scheduleIsToday = isToday(classStartAt);
 
   // LIVE only on the scheduled class day (IST) — never mark Sunday live on Saturday
   const isLiveNow =
