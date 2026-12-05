@@ -83,34 +83,58 @@ export default function TrainerLiveClassReminder() {
       return instant ? instant.getTime() : Number.POSITIVE_INFINITY;
     };
 
-    // LIVE only when the scheduled class date is today (IST) — never tomorrow/Sunday early
+    // LIVE only when the scheduled class date is today (IST) — never tomorrow early
     const isTrulyLiveToday = (c) => {
-      if (!c?.isLiveSession) return false;
+      if (!c) return false;
       const start = resolveClassInstant(
         c.nextClassAt,
         c.classTiming,
         c.daysOfWeek,
         c.timing
       );
-      return isToday(start) || isToday(c.nextClassAt);
+      const onToday = isToday(start) || isToday(c.nextClassAt);
+      if (!onToday) return false;
+      if (c.isLiveSession) return true;
+      // Schedule-based live: class day today and start already reached
+      return Boolean(start && start.getTime() <= Date.now());
     };
 
-    if (data?.nextClass && isTrulyLiveToday(data.nextClass)) {
-      return withTiming(data.nextClass);
+    // Prefer upcomingClasses; fall back to activeBatches so My Batches always feeds the popup
+    const byId = new Map();
+    for (const raw of [
+      ...(data?.upcomingClasses || []),
+      ...(data?.activeBatches || []),
+      data?.nextClass,
+    ]) {
+      if (!raw?.batchId) continue;
+      const id = String(raw.batchId);
+      const prev = byId.get(id);
+      if (!prev) {
+        byId.set(id, withTiming(raw));
+        continue;
+      }
+      // Keep richer live/nextClassAt fields
+      byId.set(id, withTiming({
+        ...prev,
+        ...raw,
+        nextClassAt: raw.nextClassAt || prev.nextClassAt,
+        isLiveSession: Boolean(raw.isLiveSession || prev.isLiveSession),
+        meetLink: raw.meetLink || prev.meetLink,
+        classTiming: raw.classTiming || prev.classTiming,
+        daysOfWeek: raw.daysOfWeek?.length ? raw.daysOfWeek : prev.daysOfWeek,
+        timing: raw.timing || prev.timing,
+      }));
     }
-    const list = (data?.upcomingClasses || []).map(withTiming);
+    const list = [...byId.values()].filter(Boolean);
+
     const liveFirst = list
       .filter(isTrulyLiveToday)
       .slice()
       .sort((a, b) => startMs(a) - startMs(b));
     if (liveFirst[0]) return liveFirst[0];
 
-    if (data?.nextClass?.nextClassAt && !isTrulyLiveToday(data.nextClass)) {
-      return withTiming(data.nextClass);
-    }
-
     const upcoming = list
-      .filter((c) => c.nextClassAt && !isTrulyLiveToday(c))
+      .filter((c) => c.nextClassAt)
       .slice()
       .sort((a, b) => startMs(a) - startMs(b));
     return upcoming[0] || null;
@@ -137,13 +161,15 @@ export default function TrainerLiveClassReminder() {
   );
   const [isDismissed, setIsDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [timeLeft, setTimeLeft] = useState({
-    total: 0,
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  });
+  const [timeLeft, setTimeLeft] = useState(() =>
+    classStartAt ? getTimeRemaining(classStartAt) : {
+      total: Number.POSITIVE_INFINITY,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    }
+  );
 
   useEffect(() => {
     const refresh = () => {
@@ -159,7 +185,16 @@ export default function TrainerLiveClassReminder() {
   }, [classInfo?.batchId, classInfo?.nextClassAt]);
 
   useEffect(() => {
-    if (!classStartAt) return;
+    if (!classStartAt) {
+      setTimeLeft({
+        total: Number.POSITIVE_INFINITY,
+        days: 0,
+        hours: 0,
+        minutes: 0,
+        seconds: 0,
+      });
+      return;
+    }
     const tick = () => setTimeLeft(getTimeRemaining(classStartAt));
     tick();
     const timer = setInterval(tick, 1000);
@@ -189,19 +224,27 @@ export default function TrainerLiveClassReminder() {
     endMs != null ? endMs < 0 : timeLeft.total < -90 * 60 * 1000;
   const scheduleIsToday = isToday(classStartAt) || isToday(classInfo.nextClassAt);
 
-  // LIVE only on the scheduled class day (IST). Stale sessions must not mark Sunday live on Saturday.
+  // LIVE only on today's schedule window (IST). Never mark tomorrow's class live early.
   const isLiveNow =
     scheduleIsToday &&
     !pastScheduleEnd &&
     (hasActiveSession || timeLeft.total <= 0);
 
   const isStartingSoon =
-    !isLiveNow && timeLeft.total > 0 && timeLeft.total <= 30 * 60 * 1000;
+    !isLiveNow &&
+    Number.isFinite(timeLeft.total) &&
+    timeLeft.total > 0 &&
+    timeLeft.total <= 30 * 60 * 1000;
 
   const isEnded = pastScheduleEnd && timeLeft.total < 0;
 
   if (isEnded) return null;
-  if (!isLiveNow && !isStartingSoon && timeLeft.total > 24 * 60 * 60 * 1000) {
+  // Show next class up to 7 days ahead (24h was hiding valid upcoming popups)
+  if (
+    !isLiveNow &&
+    !isStartingSoon &&
+    (!Number.isFinite(timeLeft.total) || timeLeft.total > 7 * 24 * 60 * 60 * 1000)
+  ) {
     return null;
   }
 

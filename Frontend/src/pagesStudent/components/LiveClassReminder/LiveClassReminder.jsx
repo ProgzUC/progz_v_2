@@ -68,31 +68,37 @@ export default function LiveClassReminder() {
 
   // Prefer a session that is live TODAY (IST); else nearest upcoming class
   const classInfo = useMemo(() => {
-    const courses = data?.enrolledCourses || [];
-    const scheduleIsToday = (c) => {
+    const courses = [
+      ...(data?.enrolledCourses || []),
+      data?.nextClass,
+    ].filter(Boolean);
+
+    const startMs = (c) => {
+      const start = resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
+      return start ? start.getTime() : Number.POSITIVE_INFINITY;
+    };
+    const onToday = (c) => {
       const start = resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
       return isToday(start) || isToday(c?.nextClassAt);
     };
-    const liveCourses = courses
-      .filter((c) => c.isLiveSession && scheduleIsToday(c))
-      .sort(
-        (a, b) =>
-          new Date(b.liveSessionStartedAt || b.nextClassAt || 0) -
-          new Date(a.liveSessionStartedAt || a.nextClassAt || 0)
-      );
+    const isLiveToday = (c) => {
+      if (!onToday(c)) return false;
+      if (c.isLiveSession) return true;
+      const start = resolveClassInstant(c?.nextClassAt, c?.classTiming, c?.daysOfWeek);
+      return Boolean(start && start.getTime() <= Date.now());
+    };
 
+    const liveCourses = courses
+      .filter(isLiveToday)
+      .slice()
+      .sort((a, b) => startMs(a) - startMs(b));
     if (liveCourses[0]) return liveCourses[0];
-    if (data?.nextClass?.isLiveSession && scheduleIsToday(data.nextClass)) {
-      return data.nextClass;
-    }
 
     const upcoming = courses
       .filter((c) => c.nextClassAt)
-      .sort((a, b) => new Date(a.nextClassAt) - new Date(b.nextClassAt));
-
-    if (upcoming[0]) return upcoming[0];
-    if (data?.nextClass?.nextClassAt) return data.nextClass;
-    return null;
+      .slice()
+      .sort((a, b) => startMs(a) - startMs(b));
+    return upcoming[0] || null;
   }, [data]);
 
   const classStartAt = useMemo(
@@ -111,7 +117,11 @@ export default function LiveClassReminder() {
   });
   const [isDismissed, setIsDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [timeLeft, setTimeLeft] = useState({ total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [timeLeft, setTimeLeft] = useState(() =>
+    classStartAt
+      ? getTimeRemaining(classStartAt)
+      : { total: Number.POSITIVE_INFINITY, days: 0, hours: 0, minutes: 0, seconds: 0 }
+  );
 
   // Keep nextClassAt fresh so the popup appears when class becomes live
   useEffect(() => {
@@ -130,7 +140,16 @@ export default function LiveClassReminder() {
 
   // Update countdown every second (IST schedule instant, not raw API UTC wall-clock)
   useEffect(() => {
-    if (!classStartAt) return;
+    if (!classStartAt) {
+      setTimeLeft({
+        total: Number.POSITIVE_INFINITY,
+        days: 0,
+        hours: 0,
+        minutes: 0,
+        seconds: 0,
+      });
+      return;
+    }
 
     const tick = () => {
       setTimeLeft(getTimeRemaining(classStartAt));
@@ -167,14 +186,21 @@ export default function LiveClassReminder() {
 
   // Starting soon: within next 30 minutes of the next class
   const isStartingSoon =
-    !isLiveNow && timeLeft.total > 0 && timeLeft.total <= 30 * 60 * 1000;
+    !isLiveNow &&
+    Number.isFinite(timeLeft.total) &&
+    timeLeft.total > 0 &&
+    timeLeft.total <= 30 * 60 * 1000;
 
   // Hide after class end — even if a stale session was left open
-  const isEnded = pastScheduleEnd && !hasActiveSession && timeLeft.total < 0;
+  const isEnded = pastScheduleEnd && timeLeft.total < 0;
 
   if (isEnded) return null;
-  // Always show while a live session is open; otherwise only within 24h
-  if (!isLiveNow && !isStartingSoon && timeLeft.total > 24 * 60 * 60 * 1000) {
+  // Show next class up to 7 days ahead
+  if (
+    !isLiveNow &&
+    !isStartingSoon &&
+    (!Number.isFinite(timeLeft.total) || timeLeft.total > 7 * 24 * 60 * 60 * 1000)
+  ) {
     return null;
   }
 
