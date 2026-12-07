@@ -72,7 +72,8 @@ export default function MeetAddonSidePanel() {
   const [error, setError] = useState("");
   const [commentDraft, setCommentDraft] = useState({});
   const [savingTopic, setSavingTopic] = useState(null);
-  const [openModule, setOpenModule] = useState(null);
+  // undefined = not initialized yet; null = user collapsed all modules
+  const [openModule, setOpenModule] = useState(undefined);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
@@ -265,7 +266,8 @@ export default function MeetAddonSidePanel() {
   }, [topics]);
 
   useEffect(() => {
-    if (openModule !== null || !topicsByModule.length) return;
+    // Only auto-open first module once — do not reopen after user minimizes
+    if (openModule !== undefined || !topicsByModule.length) return;
     setOpenModule(topicsByModule[0].key);
   }, [topicsByModule, openModule]);
 
