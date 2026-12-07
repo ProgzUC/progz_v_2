@@ -5,6 +5,20 @@ import { getErrorMessage } from "../utils/apiError";
 
 import { showError, showSuccess } from "../utils/toast";
 
+/** Keep admin lists + trainer/student upcoming-class popups in sync after batch writes */
+const invalidateBatchScheduleQueries = (queryClient, batchId) => {
+    queryClient.invalidateQueries({ queryKey: ["batches"] });
+    queryClient.invalidateQueries({ queryKey: ["allUsers"] });
+    queryClient.invalidateQueries({ queryKey: ["trainerBatches"] });
+    queryClient.invalidateQueries({ queryKey: ["trainerBootstrap"] });
+    queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
+    queryClient.invalidateQueries({ queryKey: ["studentBatches"] });
+    if (batchId) {
+        queryClient.invalidateQueries({ queryKey: ["batch", batchId] });
+        queryClient.invalidateQueries({ queryKey: ["trainerBatch", batchId] });
+    }
+};
+
 export const useBatches = () =>
     useQuery({
         queryKey: ["batches"],
@@ -23,9 +37,8 @@ export const useCreateBatch = () => {
     return useMutation({
         mutationFn: createBatch,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["batches"] });
+            invalidateBatchScheduleQueries(queryClient);
             queryClient.invalidateQueries({ queryKey: ["courses"] });
-            queryClient.invalidateQueries({ queryKey: ["allUsers"] });
         },
     });
 };
@@ -35,8 +48,7 @@ export const useEnrollStudent = () => {
     return useMutation({
         mutationFn: enrollStudent,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["allUsers"] });
-            queryClient.invalidateQueries({ queryKey: ["batches"] });
+            invalidateBatchScheduleQueries(queryClient);
             queryClient.invalidateQueries({ queryKey: ["courses"] });
         },
     });
@@ -47,9 +59,8 @@ export const useBulkEnrollStudents = () => {
     return useMutation({
         mutationFn: bulkEnrollStudents,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["allUsers"] });
+            invalidateBatchScheduleQueries(queryClient);
             queryClient.invalidateQueries({ queryKey: ["pendingUsers"] });
-            queryClient.invalidateQueries({ queryKey: ["batches"] });
             queryClient.invalidateQueries({ queryKey: ["courses"] });
         },
     });
@@ -60,7 +71,7 @@ export const useDeleteBatch = () => {
     return useMutation({
         mutationFn: (batchId) => deleteBatch(batchId), // Import this!
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["batches"] });
+            invalidateBatchScheduleQueries(queryClient);
             queryClient.invalidateQueries({ queryKey: ["courses"] });
             showSuccess("Batch has been deleted.");
         },
@@ -75,14 +86,7 @@ export const useUpdateBatch = () => {
     return useMutation({
         mutationFn: ({ batchId, batchData }) => updateBatch(batchId, batchData),
         onSuccess: (_data, variables) => {
-            queryClient.invalidateQueries({ queryKey: ["batches"] });
-            queryClient.invalidateQueries({ queryKey: ["trainerBatches"] });
-            queryClient.invalidateQueries({ queryKey: ["allUsers"] });
-            queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
-            if (variables?.batchId) {
-                queryClient.invalidateQueries({ queryKey: ["batch", variables.batchId] });
-                queryClient.invalidateQueries({ queryKey: ["trainerBatch", variables.batchId] });
-            }
+            invalidateBatchScheduleQueries(queryClient, variables?.batchId);
         },
     });
 };
@@ -91,6 +95,9 @@ export const useTrainerBatches = () =>
     useQuery({
         queryKey: ["trainerBatches"],
         queryFn: fetchTrainerBatches,
+        staleTime: 0,
+        refetchOnMount: "always",
+        refetchOnWindowFocus: true,
     });
 
 export const useTrainerBatchDetails = (batchId) =>

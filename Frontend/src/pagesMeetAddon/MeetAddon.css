@@ -1,0 +1,234 @@
+.ma-root {
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  padding: 12px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: #1a2b2a;
+  background: #f4f7f6;
+}
+
+.ma-mainstage {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 8px;
+  background: #0f1f1c;
+  color: #e8f2ef;
+  min-height: 100vh;
+}
+
+.ma-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ma-head strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+.ma-head span,
+.ma-head em {
+  display: block;
+  font-style: normal;
+  color: #5a6f6c;
+  font-size: 12px;
+}
+
+.ma-banner {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff6e8;
+  color: #6a4b12;
+  font-size: 12px;
+}
+
+.ma-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ma-tabs button {
+  border: 1px solid #c5d4d0;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #334846;
+}
+
+.ma-tabs button.is-active {
+  background: #0f3d36;
+  border-color: #0f3d36;
+  color: #fff;
+}
+
+.ma-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ma-meta {
+  margin: 0;
+  color: #5a6f6c;
+  font-size: 12px;
+}
+
+.ma-msg {
+  margin: 8px 0;
+  color: #445c59;
+  line-height: 1.4;
+}
+
+.ma-link {
+  color: #0f3d36;
+  font-weight: 600;
+}
+
+.ma-module {
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #d7e3df;
+  overflow: hidden;
+}
+
+.ma-module-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  background: #eef5f3;
+  padding: 10px 12px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ma-topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ma-topic {
+  border: 1px solid #e1ebe8;
+  border-radius: 8px;
+  padding: 8px;
+  background: #fafcfb;
+}
+
+.ma-topic-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.ma-topic-status {
+  text-transform: capitalize;
+  color: #5a6f6c;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.ma-topic.status-completed {
+  border-color: #9fd6b4;
+}
+
+.ma-topic.status-incomplete {
+  border-color: #f0c48a;
+}
+
+.ma-comment {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cfdcd8;
+  border-radius: 6px;
+  padding: 6px 8px;
+  resize: vertical;
+  font: inherit;
+  margin-bottom: 6px;
+}
+
+.ma-topic-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.ma-btn {
+  border: 1px solid #0f3d36;
+  background: #0f3d36;
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ma-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ma-btn-ok {
+  background: #1f7a4d;
+  border-color: #1f7a4d;
+}
+
+.ma-btn-warn {
+  background: #c7771a;
+  border-color: #c7771a;
+}
+
+.ma-attend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ma-attend-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #d7e3df;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.ma-attend-list em {
+  font-style: normal;
+  font-weight: 650;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.ma-attend-list .status-present em {
+  color: #1f7a4d;
+}
+
+.ma-attend-list .status-late em {
+  color: #c7771a;
+}
+
+.ma-attend-list .status-absent em {
+  color: #9a4a4a;
+}

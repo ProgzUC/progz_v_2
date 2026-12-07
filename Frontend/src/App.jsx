@@ -15,6 +15,8 @@ import Loader from "./components/common/Loader/Loader";
 const TrainerApp = lazy(() => import("./pagesTrainer/TrainerApp"));
 const StudentApp = lazy(() => import("./pagesStudent/StudentApp"));
 const AdminApp = lazy(() => import("./pagesAdmin/AdminApp"));
+const MeetAddonSidePanel = lazy(() => import("./pagesMeetAddon/MeetAddonSidePanel"));
+const MeetAddonMainStage = lazy(() => import("./pagesMeetAddon/MeetAddonMainStage"));
 
 const CompilerRedirect = () => {
   const location = useLocation();
@@ -35,6 +37,10 @@ const App = () => {
             <Route path="/unauthorized" element={<Unauthorized />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/compiler" element={<CompilerRedirect />} />
+
+            {/* Google Meet Add-on iframes — auth handled inside panel (avoid login redirect in Meet) */}
+            <Route path="/meet-addon" element={<MeetAddonSidePanel />} />
+            <Route path="/meet-addon/mainstage" element={<MeetAddonMainStage />} />
 
             <Route
               path="/admin/*"

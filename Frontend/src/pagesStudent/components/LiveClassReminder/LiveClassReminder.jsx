@@ -4,7 +4,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import "./LiveClassReminder.css";
 import { useStudentCourses, useStudentBatches } from "../../../hooks/useStudentCourses";
-import { useJoinClass } from "../../../hooks/useClassSession";
 import { toast } from "react-toastify";
 import {
   BiVideo,
@@ -26,6 +25,8 @@ import {
 } from "../../utils/formatNextClass";
 
 const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+/** Trainer may open classroom a bit early — only then treat as LIVE before start */
+const EARLY_LIVE_MS = 15 * 60 * 1000;
 const MINIMIZED_KEY = "progz_live_minimized_v3";
 const DISMISS_PREFIX = "progz_live_dismissed_v3:";
 
@@ -70,7 +71,6 @@ export default function LiveClassReminder() {
   const queryClient = useQueryClient();
   const { data, isSuccess: coursesOk } = useStudentCourses();
   const { data: batchesData, isSuccess: batchesOk } = useStudentBatches();
-  const joinClassMutation = useJoinClass();
   const onClassroomPage = /\/classroom\//.test(location.pathname);
 
   // Popup only: pick soonest class from My Batches (same list as the cards),
@@ -109,8 +109,8 @@ export default function LiveClassReminder() {
           raw.courseName ||
           null,
         courseId: prev.courseId || raw.courseId,
-        // Prefer batch schedule fields already on prev (from my-batches)
-        classTiming: prev.classTiming || raw.classTiming,
+        // Prefer my-batches schedule; fill gaps from courses only
+        classTiming: prev.classTiming?.startTime ? prev.classTiming : (raw.classTiming || prev.classTiming),
         daysOfWeek: prev.daysOfWeek?.length ? prev.daysOfWeek : raw.daysOfWeek,
         timing: prev.timing || raw.timing,
         nextClassAt: prev.nextClassAt || raw.nextClassAt,
@@ -156,7 +156,10 @@ export default function LiveClassReminder() {
           c.daysOfWeek
         );
         if (endMs != null && now > endMs) return false;
-        return c.isLiveSession || c._resolvedStartMs <= now;
+        const untilStart = c._resolvedStartMs - now;
+        // LIVE only after start, or ≤15 min early when trainer already opened session
+        if (untilStart <= 0) return true;
+        return Boolean(c.isLiveSession) && untilStart <= EARLY_LIVE_MS;
       })
       .sort((a, b) => a._resolvedStartMs - b._resolvedStartMs);
     if (live[0]) return live[0];
@@ -189,11 +192,13 @@ export default function LiveClassReminder() {
         month: "2-digit",
         day: "2-digit",
       }).format(classStartAt);
-      return `${classInfo.batchId}:${day}`;
+      // Include start clock so a batch schedule update clears stale dismiss/minimize
+      const startHm = classInfo.classTiming?.startTime || String(classStartAt.getTime());
+      return `${classInfo.batchId}:${day}:${startHm}`;
     } catch {
       return null;
     }
-  }, [classInfo?.batchId, classStartAt]);
+  }, [classInfo?.batchId, classInfo?.classTiming?.startTime, classStartAt]);
 
   // UI state
   const [isMinimized, setIsMinimized] = useState(false);
@@ -205,15 +210,24 @@ export default function LiveClassReminder() {
       : { total: Number.POSITIVE_INFINITY, days: 0, hours: 0, minutes: 0, seconds: 0 }
   );
 
-  // Keep schedules fresh
+  // Keep schedules fresh (batch update from admin must show up here)
   useEffect(() => {
     const refresh = () => {
       queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
       queryClient.invalidateQueries({ queryKey: ["studentBatches"] });
     };
     refresh();
-    const timer = setInterval(refresh, 30_000);
-    return () => clearInterval(timer);
+    const timer = setInterval(refresh, 15_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", refresh);
+    };
   }, [queryClient]);
 
   // Persist dismiss per batch+class-day (v3 keys — ignore old mistaken dismiss)
@@ -278,11 +292,12 @@ export default function LiveClassReminder() {
     endMs != null ? endMs < 0 : msUntilStart < -90 * 60 * 1000;
   const scheduleIsToday = isToday(classStartAt);
 
-  // LIVE only on the scheduled class day (IST) — never mark Sunday live on Saturday
+  // LIVE only after scheduled start (or ≤15 min early if trainer already opened)
   const isLiveNow =
     scheduleIsToday &&
     !pastScheduleEnd &&
-    (hasActiveSession || msUntilStart <= 0);
+    (msUntilStart <= 0 ||
+      (hasActiveSession && msUntilStart <= EARLY_LIVE_MS));
 
   // Starting soon: within next 30 minutes of the next class
   const isStartingSoon =
@@ -350,25 +365,8 @@ export default function LiveClassReminder() {
       return;
     }
 
-    if (joinClassMutation.isPending) return;
-
-    try {
-      // Marks attendance via logged-in student JWT, then opens Google Meet
-      const result = await joinClassMutation.mutateAsync(classInfo.batchId);
-      const link = result?.meetLink || classInfo.meetLink;
-      if (link) {
-        window.open(link, "_blank", "noopener,noreferrer");
-      } else {
-        toast.info("Google Meet link is not available yet.");
-      }
-      if (result?.status) {
-        toast.success(`Marked ${result.status}`);
-      }
-    } catch (err) {
-      toast.error(
-        err.response?.data?.message || err.message || "Could not join class"
-      );
-    }
+    // Open in-app classroom (marks attendance + Meet). Don't wait on popup alone.
+    navigate(`/student-dashboard/classroom/${classInfo.batchId}`);
   };
 
   const scheduleLabel = (() => {
@@ -513,18 +511,15 @@ export default function LiveClassReminder() {
           type="button"
           className={`popup-btn-join ${isLiveNow ? "btn-glow-pulse" : ""}`}
           onClick={handleJoinClass}
-          disabled={joinClassMutation.isPending}
           aria-label={isLiveNow ? "Join live class now" : "Open class meeting"}
         >
           <BiVideo className="join-btn-icon" />
           <span>
-            {joinClassMutation.isPending
-              ? "Joining..."
-              : isLiveNow
-                ? "Join Class Now"
-                : isStartingSoon
-                  ? "Ready to Join"
-                  : "Join Class"}
+            {isLiveNow
+              ? "Join Class Now"
+              : isStartingSoon
+                ? "Ready to Join"
+                : "Join Class"}
           </span>
         </button>
 

@@ -29,6 +29,7 @@ import {
 const MINIMIZED_KEY = "progz_trainer_live_minimized_v3";
 const DISMISS_PREFIX = "progz_trainer_live_dismissed_v3:";
 const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+const EARLY_LIVE_MS = 15 * 60 * 1000;
 
 function getTimeRemaining(targetDate) {
   const total = new Date(targetDate).getTime() - Date.now();
@@ -127,13 +128,14 @@ export default function TrainerLiveClassReminder() {
         byId.set(id, raw);
         continue;
       }
+      // Later sources win for schedule fields so a fresh refetch beats stale cache
       byId.set(id, {
         ...prev,
         ...raw,
-        nextClassAt: raw.nextClassAt || prev.nextClassAt,
+        nextClassAt: raw.nextClassAt ?? prev.nextClassAt,
         isLiveSession: Boolean(raw.isLiveSession || prev.isLiveSession),
         meetLink: raw.meetLink || prev.meetLink,
-        classTiming: raw.classTiming || prev.classTiming,
+        classTiming: raw.classTiming?.startTime ? raw.classTiming : (prev.classTiming || raw.classTiming),
         daysOfWeek: raw.daysOfWeek?.length ? raw.daysOfWeek : prev.daysOfWeek,
         timing: raw.timing || prev.timing,
         batchName: raw.batchName || prev.batchName,
@@ -156,7 +158,9 @@ export default function TrainerLiveClassReminder() {
           c.daysOfWeek
         );
         if (endMs != null && now > endMs) return false;
-        return c.isLiveSession || c._resolvedStartMs <= now;
+        const untilStart = c._resolvedStartMs - now;
+        if (untilStart <= 0) return true;
+        return Boolean(c.isLiveSession) && untilStart <= EARLY_LIVE_MS;
       })
       .sort((a, b) => a._resolvedStartMs - b._resolvedStartMs);
     if (live[0]) return live[0];
@@ -174,8 +178,11 @@ export default function TrainerLiveClassReminder() {
   const classTargetKey = useMemo(() => {
     if (!classInfo?.batchId || !classStartAt) return null;
     const day = istDayKey(classStartAt);
-    return day ? `${String(classInfo.batchId)}:${day}` : null;
-  }, [classInfo?.batchId, classStartAt]);
+    if (!day) return null;
+    // Include start clock so a batch schedule update clears stale dismiss/minimize
+    const startHm = classInfo.classTiming?.startTime || String(classStartAt.getTime());
+    return `${String(classInfo.batchId)}:${day}:${startHm}`;
+  }, [classInfo?.batchId, classInfo?.classTiming?.startTime, classStartAt]);
 
   const [isMinimized, setIsMinimized] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
@@ -192,8 +199,17 @@ export default function TrainerLiveClassReminder() {
       queryClient.invalidateQueries({ queryKey: ["trainerBatches"] });
     };
     refresh();
-    const timer = setInterval(refresh, 30_000);
-    return () => clearInterval(timer);
+    const timer = setInterval(refresh, 15_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", refresh);
+    };
   }, [queryClient]);
 
   useEffect(() => {
@@ -253,7 +269,8 @@ export default function TrainerLiveClassReminder() {
   const isLiveNow =
     scheduleIsToday &&
     !pastScheduleEnd &&
-    (Boolean(classInfo.isLiveSession) || msUntilStart <= 0);
+    (msUntilStart <= 0 ||
+      (Boolean(classInfo.isLiveSession) && msUntilStart <= EARLY_LIVE_MS));
   const isStartingSoon =
     !isLiveNow && msUntilStart > 0 && msUntilStart <= 30 * 60 * 1000;
 

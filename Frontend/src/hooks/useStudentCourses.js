@@ -21,6 +21,9 @@ export const useStudentBatches = () =>
     useQuery({
         queryKey: ["studentBatches"],
         queryFn: fetchStudentBatches,
+        staleTime: 0,
+        refetchOnMount: "always",
+        refetchOnWindowFocus: true,
     });
 
 export const useStudentCatalog = () =>

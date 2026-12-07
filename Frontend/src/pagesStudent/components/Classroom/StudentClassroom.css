@@ -17,12 +17,14 @@
   gap: 14px;
 }
 
-.student-classroom--error {
+.student-classroom--error,
+.student-classroom--waiting {
   align-items: flex-start;
   gap: 10px;
 }
 
-.student-classroom--error h1 {
+.student-classroom--error h1,
+.student-classroom--waiting h1 {
   margin: 0;
   font-size: 1.4rem;
 }
@@ -30,6 +32,13 @@
 .student-classroom--error p {
   margin: 0;
   color: #b91c1c;
+}
+
+.student-classroom--waiting p {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--sc-muted);
+  line-height: 1.45;
 }
 
 .sc-head {

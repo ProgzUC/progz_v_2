@@ -6,6 +6,12 @@ export const fetchTrainerBootstrap = () =>
 export const fetchBatchDetails = batchId =>
     axiosInstance.get(`/trainer/trainer-batch-details/${batchId}`).then(res => res.data);
 
+/** Google Meet Add-on: batch + live session by meeting code / batchId */
+export const fetchMeetAddonContext = (params = {}) =>
+    axiosInstance
+        .get("/trainer/meet-addon/context", { params })
+        .then((res) => res.data);
+
 export const toggleSectionCompletion = payload =>
     axiosInstance.post("/trainer/trainer-section-complete", payload).then(res => res.data);
 

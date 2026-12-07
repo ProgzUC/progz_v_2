@@ -1,0 +1,20 @@
+{
+  "addOns": {
+    "common": {
+      "name": "Progz Classroom",
+      "logoUrl": "https://progz.urbancode.in/favicon.ico"
+    },
+    "meet": {
+      "web": {
+        "sidePanelUrl": "https://progz.urbancode.in/meet-addon",
+        "supportsScreenSharing": false,
+        "addOnOrigins": [
+          "https://progz.urbancode.in",
+          "https://www.progz.urbancode.in"
+        ],
+        "logoUrl": "https://progz.urbancode.in/favicon.ico",
+        "darkModeLogoUrl": "https://progz.urbancode.in/favicon.ico"
+      }
+    }
+  }
+}

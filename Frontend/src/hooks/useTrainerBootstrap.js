@@ -5,4 +5,7 @@ export const useTrainerBootstrap = () =>
   useQuery({
     queryKey: ["trainerBootstrap"],
     queryFn: fetchTrainerBootstrap,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaArrowLeft, FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { BiVideo, BiCopy, BiCheckCircle, BiXCircle, BiPlay, BiLinkExternal, BiBookOpen } from "react-icons/bi";
+import { FaArrowLeft, FaChevronRight } from "react-icons/fa";
+import { BiVideo, BiCopy, BiCheckCircle, BiXCircle, BiPlay, BiBookOpen, BiGroup } from "react-icons/bi";
 import { useTrainerBatchDetails, useUpdateTopicProgress } from "../../../hooks/useBatches";
 import { useJoinClass, useEndClass, useClassSessions } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
@@ -30,6 +30,20 @@ function attendanceSummary(session) {
   return { present, late, absent, total: rows.length };
 }
 
+function attendanceStudentName(row) {
+  const student = row?.student;
+  if (student && typeof student === "object") {
+    return student.name || student.email || "Student";
+  }
+  return "Student";
+}
+
+function attendanceStatusRank(status) {
+  if (status === "Present") return 0;
+  if (status === "Late") return 1;
+  return 2;
+}
+
 export default function TrainerClassroom() {
   const { batchId } = useParams();
   const navigate = useNavigate();
@@ -38,9 +52,27 @@ export default function TrainerClassroom() {
   const endClassMutation = useEndClass();
   const topicMutation = useUpdateTopicProgress();
 
-  const [topicsOpen, setTopicsOpen] = useState(true);
+  /** Extension-style dock: which floating panel is open (Meet stays outside Progz) */
+  const [dockPanel, setDockPanel] = useState("topics"); // topics | attendance | meet | null
   const [syllabusOpen, setSyllabusOpen] = useState(true);
-  const [meetOpen, setMeetOpen] = useState(false);
+  const topicsOpen = dockPanel === "topics";
+  const attendanceOpen = dockPanel === "attendance";
+  const meetOpen = dockPanel === "meet";
+  const setTopicsOpen = (open) => setDockPanel(open ? "topics" : null);
+  const setAttendanceOpen = (open) => {
+    if (typeof open === "function") {
+      setDockPanel((prev) => (open(prev === "attendance") ? "attendance" : null));
+    } else {
+      setDockPanel(open ? "attendance" : null);
+    }
+  };
+  const setMeetOpen = (open) => {
+    if (typeof open === "function") {
+      setDockPanel((prev) => (open(prev === "meet") ? "meet" : null));
+    } else {
+      setDockPanel(open ? "meet" : null);
+    }
+  };
   const [openModules, setOpenModules] = useState(null);
   const [session, setSession] = useState(null);
   const [meetLink, setMeetLink] = useState("");
@@ -48,6 +80,9 @@ export default function TrainerClassroom() {
   const [commentDraft, setCommentDraft] = useState({});
   const [activeTopicId, setActiveTopicId] = useState(null);
   const joinedRef = useRef(false);
+  const meetStageRef = useRef(null);
+  const meetPopupRef = useRef(null);
+  const [meetPopupOpen, setMeetPopupOpen] = useState(false);
 
   const isLive = Boolean(session && !session.endTime);
   const { data: sessionsData } = useClassSessions(
@@ -188,21 +223,130 @@ export default function TrainerClassroom() {
   }, [topics]);
 
   const attendance = useMemo(() => attendanceSummary(session), [session]);
+  const attendanceRoster = useMemo(() => {
+    const rows = Array.isArray(session?.attendance) ? session.attendance.slice() : [];
+    return rows
+      .map((row) => ({
+        id: String(row?.student?._id || row?.student || row?._id || Math.random()),
+        name: attendanceStudentName(row),
+        email: typeof row?.student === "object" ? row.student?.email || "" : "",
+        status: row?.status || "Absent",
+        joinedAt: row?.joinedAt || null,
+      }))
+      .sort((a, b) => {
+        const byStatus = attendanceStatusRank(a.status) - attendanceStatusRank(b.status);
+        if (byStatus !== 0) return byStatus;
+        return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      });
+  }, [session]);
   const link = meetLink || batch?.meetLink || "";
 
-  const openMeet = () => {
+  const toggleDock = (panel) =>
+    setDockPanel((prev) => (prev === panel ? null : panel));
+
+  /**
+   * Google blocks Meet iframes. Open a real popup (not a tab).
+   * Chrome turns near-fullscreen window.open into a tab — keep size under ~75% screen.
+   * Open about:blank first with features, then navigate (more reliable popup).
+   */
+  const openMeetInStage = () => {
     if (!link) {
       showError("No Google Meet link configured for this batch");
-      return;
+      return false;
     }
     if (/meet\.jit\.si/i.test(link)) {
       showError(
         "This batch still has a Jitsi link. Ask admin to set a Google Meet URL on the batch."
       );
-      return;
+      return false;
     }
-    window.open(link, "_blank", "noopener,noreferrer");
+
+    try {
+      if (meetPopupRef.current && !meetPopupRef.current.closed) {
+        meetPopupRef.current.focus();
+        setMeetPopupOpen(true);
+        return true;
+      }
+    } catch {
+      /* cross-origin */
+    }
+
+    const stage = meetStageRef.current?.getBoundingClientRect();
+    const availW = window.screen.availWidth || window.screen.width || 1280;
+    const availH = window.screen.availHeight || window.screen.height || 800;
+    // Must stay clearly smaller than the screen or Chrome opens a tab instead of a popup
+    const width = Math.min(
+      Math.max(640, Math.round((stage?.width || window.innerWidth * 0.55) * 0.92)),
+      Math.round(availW * 0.7)
+    );
+    const height = Math.min(
+      Math.max(420, Math.round((stage?.height || window.innerHeight * 0.55) * 0.92)),
+      Math.round(availH * 0.7)
+    );
+    const screenLeft = window.screenX ?? window.screenLeft ?? 0;
+    const screenTop = window.screenY ?? window.screenTop ?? 0;
+    const left = Math.min(
+      Math.max(0, Math.round(screenLeft + (stage?.left ?? 48))),
+      Math.max(0, availW - width - 16)
+    );
+    const top = Math.min(
+      Math.max(0, Math.round(screenTop + (stage?.top ?? 48))),
+      Math.max(0, availH - height - 16)
+    );
+
+    const features = [
+      `width=${width}`,
+      `height=${height}`,
+      `left=${left}`,
+      `top=${top}`,
+      "popup=yes",
+      "menubar=no",
+      "toolbar=no",
+      "location=no",
+      "status=no",
+      "resizable=yes",
+      "scrollbars=yes",
+    ].join(",");
+
+    // about:blank + features forces a popup chrome; then load Meet
+    const popup = window.open("about:blank", `progzMeet_${Date.now()}`, features);
+    if (!popup) {
+      showError("Popup blocked — allow popups for this site, then click Join Meet again");
+      return false;
+    }
+
+    try {
+      popup.resizeTo(width, height);
+      popup.moveTo(left, top);
+    } catch {
+      /* ignore */
+    }
+
+    try {
+      popup.opener = null;
+      popup.location.replace(link);
+    } catch {
+      popup.location.href = link;
+    }
+
+    meetPopupRef.current = popup;
+    setMeetPopupOpen(true);
+    showSuccess("Meet opened in a popup window");
+    return true;
   };
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const win = meetPopupRef.current;
+      if (win && win.closed) {
+        meetPopupRef.current = null;
+        setMeetPopupOpen(false);
+      }
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
 
   const copyMeet = async () => {
     if (!link) return;
@@ -275,7 +419,9 @@ export default function TrainerClassroom() {
   }
 
   return (
-    <div className={`trainer-classroom ${topicsOpen ? "topics-open" : "topics-collapsed"}`}>
+    <div
+      className={`trainer-classroom tc-ext-mode ${dockPanel ? "topics-open" : "topics-collapsed"}`}
+    >
       <section className="tc-stage">
         <header className="tc-stage-head">
           <button type="button" className="trainer-back-btn" onClick={back}>
@@ -293,58 +439,114 @@ export default function TrainerClassroom() {
           </span>
         </header>
 
-        <div className="tc-stage-body">
-          <div className="tc-session-meta" aria-live="polite">
-            <span>
-              Session <strong>{joining ? "Starting…" : isLive ? "Live" : session?.endTime ? "Ended" : "Ready"}</strong>
-            </span>
-            <span>
-              Attendance{" "}
-              <strong>
-                {attendance.present + attendance.late}/{attendance.total || "—"}
-              </strong>
-              <em>
-                ({attendance.present + attendance.late}P
-                {attendance.late ? ` · ${attendance.late}L` : ""} · {attendance.absent}A)
-              </em>
-            </span>
-            <span>
-              Topics <strong>{counts.completed}/{counts.total}</strong>
-            </span>
+        <div className="tc-stage-body tc-stage-body--embed" ref={meetStageRef}>
+          <div className={`tc-meet-stage ${meetPopupOpen ? "is-live-meet" : ""}`}>
+            <BiVideo className="tc-ext-launch-icon" aria-hidden="true" />
+            <h2>
+              {joining
+                ? "Starting class…"
+                : meetPopupOpen
+                  ? "Meet is open on this classroom area"
+                  : "Join Meet here"}
+            </h2>
+            <p className="tc-ext-hint">
+              Join opens Google Meet in a popup. Inside Meet, open Activities → Progz for Topics
+              and Attendance. You can also use the icons on the right here.
+            </p>
+            <button
+              type="button"
+              className="tc-btn tc-btn-primary tc-ext-launch-btn"
+              onClick={() => openMeetInStage()}
+              disabled={!link || joining}
+            >
+              <BiPlay />
+              {meetPopupOpen ? "Focus Meet window" : "Join Meet"}
+            </button>
+            {!link && !joining ? (
+              <p className="tc-empty">No Meet link on this batch yet.</p>
+            ) : null}
           </div>
         </div>
       </section>
 
-      {!topicsOpen ? (
+      {/* Extension-style icon dock (Meet stays outside) */}
+      <nav className="tc-ext-dock" aria-label="Classroom tools">
         <button
           type="button"
-          className="tc-topics-rail"
-          onClick={() => setTopicsOpen(true)}
-          aria-label="Show topics"
-          title="Show topics"
+          className={`tc-ext-icon ${dockPanel === "topics" ? "is-active" : ""}`}
+          onClick={() => toggleDock("topics")}
+          title="Topics"
+          aria-pressed={dockPanel === "topics"}
         >
-          <FaChevronLeft />
+          <BiBookOpen />
           <span>Topics</span>
+          <em>{counts.completed}/{counts.total}</em>
         </button>
-      ) : null}
+        <button
+          type="button"
+          className={`tc-ext-icon ${dockPanel === "attendance" ? "is-active" : ""}`}
+          onClick={() => toggleDock("attendance")}
+          title="Attendance"
+          aria-pressed={dockPanel === "attendance"}
+        >
+          <BiGroup />
+          <span>Attend</span>
+          <em>
+            {attendance.present + attendance.late}/{attendance.total || 0}
+          </em>
+        </button>
+        <button
+          type="button"
+          className={`tc-ext-icon ${dockPanel === "meet" ? "is-active" : ""}`}
+          onClick={() => toggleDock("meet")}
+          title="Meet controls"
+          aria-pressed={dockPanel === "meet"}
+        >
+          <BiVideo />
+          <span>Meet</span>
+          <em>{isLive ? "Live" : "Link"}</em>
+        </button>
+        <button
+          type="button"
+          className="tc-ext-icon tc-ext-icon--meet-open"
+          onClick={() => openMeetInStage()}
+          disabled={!link || joining}
+          title="Join Meet over classroom area"
+        >
+          <BiPlay />
+          <span>Join</span>
+        </button>
+      </nav>
 
-      <aside className="tc-topics" aria-label="Class topics">
+      <aside
+        className={`tc-topics tc-ext-panel ${dockPanel ? "is-visible" : ""}`}
+        aria-label="Class tools panel"
+        hidden={!dockPanel}
+      >
         <div className="tc-topics-head">
           <div>
-            <h2>Class panel</h2>
+            <h2>
+              {dockPanel === "attendance"
+                ? "Attendance"
+                : dockPanel === "meet"
+                  ? "Meet"
+                  : "Topics"}
+            </h2>
+            <p className="tc-topics-sub">Classroom tools</p>
           </div>
           <button
             type="button"
             className="tc-icon-btn"
-            onClick={() => setTopicsOpen(false)}
-            aria-label="Minimize panel"
-            title="Minimize panel"
+            onClick={() => setDockPanel(null)}
+            aria-label="Close panel"
+            title="Close panel"
           >
             <FaChevronRight />
           </button>
         </div>
 
         <div className="tc-panel-stack">
+          {dockPanel === "topics" ? (
           <div className={`tc-drop ${syllabusOpen ? "is-open" : ""}`}>
             <button
               type="button"
@@ -492,36 +694,65 @@ export default function TrainerClassroom() {
               </div>
             ) : null}
           </div>
+          ) : null}
 
-          <div className={`tc-drop ${meetOpen ? "is-open" : ""}`}>
-            <button
-              type="button"
-              className="tc-drop-toggle"
-              onClick={() => setMeetOpen((v) => !v)}
-              aria-expanded={meetOpen}
-            >
-              <span className="tc-drop-label">
-                <BiVideo />
-                <span>
-                  <strong>{session?.endTime ? "Class ended" : "Google Meet"}</strong>
-                  <em>{link ? "Meet link ready" : "No link set"}</em>
-                </span>
-              </span>
-              <FaChevronRight className={`tc-drop-chevron ${meetOpen ? "is-open" : ""}`} />
-            </button>
+          {dockPanel === "attendance" ? (
+          <div className="tc-drop is-open">
+              <div className="tc-drop-body tc-drop-body--attendance">
+                {!attendanceRoster.length ? (
+                  <p className="tc-empty">No students on this session roster yet.</p>
+                ) : (
+                  <ul className="tc-attendance-roster" aria-label="Who attended">
+                    {attendanceRoster.map((student) => (
+                      <li
+                        key={student.id}
+                        className={`tc-attendance-row status-${String(student.status).toLowerCase()}`}
+                      >
+                        <div className="tc-attendance-person">
+                          <span className="tc-attendance-avatar" aria-hidden="true">
+                            {student.name.slice(0, 1).toUpperCase()}
+                          </span>
+                          <div>
+                            <strong>{student.name}</strong>
+                            {student.email ? <em>{student.email}</em> : null}
+                            {student.joinedAt ? (
+                              <em>
+                                Joined{" "}
+                                {new Date(student.joinedAt).toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </em>
+                            ) : null}
+                          </div>
+                        </div>
+                        <span className={`tc-attendance-chip status-${String(student.status).toLowerCase()}`}>
+                          {student.status}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+          </div>
+          ) : null}
 
-            {meetOpen ? (
+          {dockPanel === "meet" ? (
+          <div className="tc-drop is-open">
               <div className="tc-drop-body">
+                <p className="tc-empty" style={{ marginBottom: "0.75rem" }}>
+                  Join opens Meet in a popup. Topics and Attendance: Meet Activities → Progz, or
+                  the side icons here.
+                </p>
                 <div className="tc-meet-actions">
                   <button
                     type="button"
                     className="tc-btn tc-btn-primary"
-                    onClick={openMeet}
+                    onClick={() => openMeetInStage()}
                     disabled={!link || joining}
                   >
                     <BiPlay />
-                    {isLive ? "Open Meet" : "Start Meet"}
-                    <BiLinkExternal />
+                    {meetPopupOpen ? "Focus Meet" : "Join Meet"}
                   </button>
                   <button type="button" className="tc-btn tc-btn-ghost" onClick={copyMeet} disabled={!link}>
                     <BiCopy />
@@ -546,8 +777,8 @@ export default function TrainerClassroom() {
                   <p className="tc-empty">Ask admin to add a Google Meet link on this batch.</p>
                 )}
               </div>
-            ) : null}
           </div>
+          ) : null}
         </div>
       </aside>
     </div>

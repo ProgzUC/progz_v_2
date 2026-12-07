@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
-import { BiLinkExternal, BiVideo } from "react-icons/bi";
+import { BiLinkExternal, BiVideo, BiRefresh } from "react-icons/bi";
 import { useJoinClass } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
 import { showError, showSuccess } from "../../../utils/toast";
@@ -16,43 +16,68 @@ export default function StudentClassroom() {
   const [batchName, setBatchName] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [waitingForTrainer, setWaitingForTrainer] = useState(false);
   const [joining, setJoining] = useState(true);
-  const joinedRef = useRef(false);
   const openedRef = useRef(false);
+  const successToastRef = useRef(false);
 
-  useEffect(() => {
-    if (!batchId || joinedRef.current || joinClassMutation.isPending) return;
-    joinedRef.current = true;
-    setJoining(true);
-    setError("");
+  const attemptJoin = useCallback(async ({ silent = false } = {}) => {
+    if (!batchId || joinClassMutation.isPending) return;
+    if (!silent) {
+      setJoining(true);
+      setError("");
+    }
 
-    (async () => {
-      try {
-        const result = await joinClassMutation.mutateAsync(batchId);
-        const link = result?.meetLink || "";
-        setMeetLink(link);
-        setBatchName(result?.session?.batch?.name || "");
-        setStatus(result?.status || "");
+    try {
+      const result = await joinClassMutation.mutateAsync(batchId);
+      const link = result?.meetLink || "";
+      setMeetLink(link);
+      setBatchName(result?.session?.batch?.name || "");
+      setStatus(result?.status || "");
+      setWaitingForTrainer(false);
+      setError("");
+      if (!successToastRef.current) {
+        successToastRef.current = true;
         showSuccess(
           result?.status
             ? `Attendance marked: ${result.status}`
             : "Joined class session"
         );
-        if (link && !openedRef.current) {
-          openedRef.current = true;
-          window.open(link, "_blank", "noopener,noreferrer");
-        }
-      } catch (err) {
-        joinedRef.current = false;
-        setError(
-          err.response?.data?.message || err.message || "Could not join class"
-        );
-      } finally {
-        setJoining(false);
       }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- join once on mount
+      if (link && !openedRef.current) {
+        openedRef.current = true;
+        window.open(link, "_blank", "noopener,noreferrer");
+      }
+    } catch (err) {
+      const message =
+        err.response?.data?.message || err.message || "Could not join class";
+      const waiting =
+        /has not started yet|wait for the trainer/i.test(String(message));
+      setWaitingForTrainer(waiting);
+      setError(message);
+      if (!waiting && !silent) {
+        showError(message);
+      }
+    } finally {
+      setJoining(false);
+    }
+  }, [batchId, joinClassMutation]);
+
+  useEffect(() => {
+    openedRef.current = false;
+    successToastRef.current = false;
+    attemptJoin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- join once per batch
   }, [batchId]);
+
+  // While waiting for trainer, keep checking so class opens when session starts
+  useEffect(() => {
+    if (!waitingForTrainer || !batchId) return undefined;
+    const timer = setInterval(() => {
+      attemptJoin({ silent: true });
+    }, 8_000);
+    return () => clearInterval(timer);
+  }, [waitingForTrainer, batchId, attemptJoin]);
 
   const openMeet = () => {
     if (!meetLink) {
@@ -62,10 +87,34 @@ export default function StudentClassroom() {
     window.open(meetLink, "_blank", "noopener,noreferrer");
   };
 
-  if (joining) {
+  if (joining && !waitingForTrainer) {
     return (
       <div className="student-classroom">
         <Loader message="Joining class & marking attendance…" />
+      </div>
+    );
+  }
+
+  if (waitingForTrainer) {
+    return (
+      <div className="student-classroom student-classroom--waiting">
+        <button type="button" className="sc-back" onClick={() => navigate(-1)}>
+          <FaArrowLeft /> Back
+        </button>
+        <h1>Waiting for trainer</h1>
+        <p>
+          Class session has not started yet. This page will update automatically
+          when your trainer opens the classroom.
+        </p>
+        <button
+          type="button"
+          className="sc-open-meet"
+          onClick={() => attemptJoin()}
+          disabled={joinClassMutation.isPending}
+        >
+          <BiRefresh />
+          {joinClassMutation.isPending ? "Checking…" : "Check again"}
+        </button>
       </div>
     );
   }
@@ -78,6 +127,14 @@ export default function StudentClassroom() {
         </button>
         <h1>Could not join class</h1>
         <p>{error}</p>
+        <button
+          type="button"
+          className="sc-open-meet"
+          onClick={() => attemptJoin()}
+          disabled={joinClassMutation.isPending}
+        >
+          <BiRefresh /> Try again
+        </button>
       </div>
     );
   }
