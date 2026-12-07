@@ -13,6 +13,10 @@ const GuestOnlyRoute = ({ children }) => {
   const { user, isAuthenticated } = getAuthData();
 
   if (isAuthenticated && user?.role) {
+    // Meet add-on iframe may land on /login — send back to add-on, not dashboard
+    if (window.self !== window.top) {
+      return <Navigate to="/meet-addon" replace />;
+    }
     return <Navigate to={roleHome(user.role)} replace />;
   }
 

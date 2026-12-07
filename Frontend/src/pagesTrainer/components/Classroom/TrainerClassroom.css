@@ -172,6 +172,18 @@
   gap: 8px;
 }
 
+.tc-stage--tools-only .tc-stage-body--tools {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  padding: 16px 20px 24px;
+}
+
+.tc-stage--tools-only .tc-ext-hint {
+  max-width: 36rem;
+  margin: 0;
+}
+
 .tc-session-meta--overlay {
   flex-shrink: 0;
 }

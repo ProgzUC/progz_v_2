@@ -94,10 +94,16 @@ axiosInstance.interceptors.response.use(
       } catch (refreshErr) {
         processQueue(refreshErr);
         clearAuthSession();
+        const path = window.location.pathname || '';
+        // Meet Add-on iframe: stay on /meet-addon (inline login) — never dump full /login page
+        if (path.startsWith('/meet-addon')) {
+          window.location.replace('/meet-addon' + (window.location.search || ''));
+          return Promise.reject(refreshErr);
+        }
         if (
-          window.location.pathname !== '/login' &&
-          window.location.pathname !== '/' &&
-          !window.location.pathname.startsWith('/magic-login')
+          path !== '/login' &&
+          path !== '/' &&
+          !path.startsWith('/magic-login')
         ) {
           window.location.href = '/login';
         }

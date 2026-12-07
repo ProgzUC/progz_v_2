@@ -422,7 +422,7 @@ export default function TrainerClassroom() {
     <div
       className={`trainer-classroom tc-ext-mode ${dockPanel ? "topics-open" : "topics-collapsed"}`}
     >
-      <section className="tc-stage">
+      <section className="tc-stage tc-stage--tools-only">
         <header className="tc-stage-head">
           <button type="button" className="trainer-back-btn" onClick={back}>
             <span className="trainer-back-btn-circle">
@@ -439,33 +439,12 @@ export default function TrainerClassroom() {
           </span>
         </header>
 
-        <div className="tc-stage-body tc-stage-body--embed" ref={meetStageRef}>
-          <div className={`tc-meet-stage ${meetPopupOpen ? "is-live-meet" : ""}`}>
-            <BiVideo className="tc-ext-launch-icon" aria-hidden="true" />
-            <h2>
-              {joining
-                ? "Starting class…"
-                : meetPopupOpen
-                  ? "Meet is open on this classroom area"
-                  : "Join Meet here"}
-            </h2>
-            <p className="tc-ext-hint">
-              Join opens Google Meet in a popup. Inside Meet, open Activities → Progz for Topics
-              and Attendance. You can also use the icons on the right here.
-            </p>
-            <button
-              type="button"
-              className="tc-btn tc-btn-primary tc-ext-launch-btn"
-              onClick={() => openMeetInStage()}
-              disabled={!link || joining}
-            >
-              <BiPlay />
-              {meetPopupOpen ? "Focus Meet window" : "Join Meet"}
-            </button>
-            {!link && !joining ? (
-              <p className="tc-empty">No Meet link on this batch yet.</p>
-            ) : null}
-          </div>
+        {/* Meet UI lives in Google Meet popup / Activities → Progz — no in-page join stage */}
+        <div className="tc-stage-body tc-stage-body--tools" ref={meetStageRef}>
+          <p className="tc-ext-hint">
+            Use <strong>Join</strong> on the right for Meet. Topics and Attendance: Meet → Activities →
+            Progz, or the icons here.
+          </p>
         </div>
       </section>
 

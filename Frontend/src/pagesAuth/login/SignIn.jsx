@@ -13,6 +13,9 @@ const safeNextPath = (value) => {
   return next;
 };
 
+const pathLooksLikeMeetAddon = (value) =>
+  typeof value === "string" && value.startsWith("/meet-addon");
+
 const homeForRole = (role) => {
   const normalized = String(role || "").toLowerCase();
   if (normalized === "admin") return "/admin";
@@ -79,9 +82,17 @@ const SignIn = () => {
       }
 
       const requested = safeNextPath(searchParams.get("next"));
-      const destination = requested?.startsWith(home.replace(/\/$/, "")) || requested === home
-        ? requested
-        : home;
+      const inMeetAddonFrame =
+        window.self !== window.top || pathLooksLikeMeetAddon(requested);
+      let destination = home;
+      if (inMeetAddonFrame || requested?.startsWith("/meet-addon")) {
+        destination = requested?.startsWith("/meet-addon") ? requested : "/meet-addon";
+      } else if (
+        requested?.startsWith(home.replace(/\/$/, "")) ||
+        requested === home
+      ) {
+        destination = requested;
+      }
 
       setFormError("");
       showSuccess("Logged in successfully");
