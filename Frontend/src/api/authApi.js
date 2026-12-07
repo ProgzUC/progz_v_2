@@ -39,6 +39,8 @@ export async function login(payload, rememberMe = false) {
     saveAuthSession({
         user,
         rememberMe,
+        accessToken: data.accessToken || null,
+        refreshToken: data.refreshToken || null,
     });
 
     return {

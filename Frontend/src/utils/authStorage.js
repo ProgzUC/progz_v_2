@@ -38,19 +38,36 @@ const clearAllStorage = () => {
   });
 };
 
-export const getAccessToken = () => null;
-export const getRefreshToken = () => null;
+const readToken = (key) =>
+  sessionStorage.getItem(key) || localStorage.getItem(key) || null;
+
+export const getAccessToken = () => readToken(TOKEN_KEY);
+export const getRefreshToken = () => readToken(REFRESH_TOKEN_KEY);
 
 export const getStoredUser = () =>
   parseUser(sessionStorage.getItem(USER_KEY)) ||
   parseUser(localStorage.getItem(USER_KEY));
 
-export const saveAuthSession = ({ user, rememberMe = false }) => {
+export const saveAuthSession = ({
+  user,
+  rememberMe = false,
+  accessToken = null,
+  refreshToken = null,
+}) => {
   clearAuthSession();
 
   const storage = getStorage(rememberMe);
   const safeUser = sanitizeUser(user);
   if (safeUser) storage.setItem(USER_KEY, JSON.stringify(safeUser));
+  if (accessToken) storage.setItem(TOKEN_KEY, String(accessToken));
+  if (refreshToken) storage.setItem(REFRESH_TOKEN_KEY, String(refreshToken));
+};
+
+export const setTokens = ({ accessToken, refreshToken, rememberMe } = {}) => {
+  const preferLocal = rememberMe === true || !!localStorage.getItem(USER_KEY);
+  const storage = preferLocal ? localStorage : sessionStorage;
+  if (accessToken) storage.setItem(TOKEN_KEY, String(accessToken));
+  if (refreshToken) storage.setItem(REFRESH_TOKEN_KEY, String(refreshToken));
 };
 
 export const clearAuthSession = () => {
@@ -65,5 +82,7 @@ export const getAuthData = () => {
   };
 };
 
-export const setAccessToken = () => {};
-export const setTokens = () => {};
+export const setAccessToken = (token) => {
+  if (!token) return;
+  setTokens({ accessToken: token });
+};

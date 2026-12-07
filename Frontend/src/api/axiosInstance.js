@@ -1,5 +1,10 @@
 import axios from 'axios';
-import { clearAuthSession } from '../utils/authStorage';
+import {
+  clearAuthSession,
+  getAccessToken,
+  getRefreshToken,
+  setTokens,
+} from '../utils/authStorage';
 
 /**
  * Resolve API base URL.
@@ -28,12 +33,19 @@ const axiosInstance = axios.create({
   timeout: 60000,
 });
 
-// Let the browser set multipart boundary for FormData (default JSON Content-Type breaks uploads)
+// Attach Bearer token (needed in Meet iframe where 3P cookies are blocked)
 axiosInstance.interceptors.request.use((config) => {
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
     if (config.headers) {
       delete config.headers['Content-Type'];
       delete config.headers['content-type'];
+    }
+  }
+  const token = getAccessToken();
+  if (token) {
+    config.headers = config.headers || {};
+    if (!config.headers.Authorization) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
   }
   return config;
@@ -83,11 +95,25 @@ axiosInstance.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await axios.post(
+        const storedRefresh = getRefreshToken();
+        const refreshRes = await axios.post(
           refreshUrl(),
-          {},
-          { withCredentials: true }
+          storedRefresh ? { refreshToken: storedRefresh } : {},
+          {
+            withCredentials: true,
+            headers: storedRefresh
+              ? { Authorization: `Bearer ${storedRefresh}` }
+              : undefined,
+          }
         );
+        const nextAccess = refreshRes.data?.accessToken;
+        const nextRefresh = refreshRes.data?.refreshToken;
+        if (nextAccess || nextRefresh) {
+          setTokens({
+            accessToken: nextAccess,
+            refreshToken: nextRefresh,
+          });
+        }
 
         processQueue(null);
         return axiosInstance(originalRequest);
