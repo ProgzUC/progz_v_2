@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { meet } from "@googleworkspace/meet-addons/meet.addons";
-import { fetchMeetAddonContext, updateTopicProgress } from "../api/trainerApi";
+import {
+  fetchMeetAddonContext,
+  fetchBatchDetails,
+  updateTopicProgress,
+} from "../api/trainerApi";
+import { fetchTrainerBatches } from "../api/batchApi";
 import { getClassSessions } from "../api/classSessionApi";
 import { login as loginApi } from "../api/authApi";
 import { getAuthData } from "../utils/authStorage";
@@ -109,14 +114,53 @@ export default function MeetAddonSidePanel() {
     };
   }, [meetingCodeParam]);
 
+  const loadContextViaExistingApis = useCallback(
+    async (code, batchHint) => {
+      let batchId = batchHint || "";
+      if (!batchId && code) {
+        const summary = await fetchTrainerBatches();
+        const pools = [
+          ...(summary.activeBatches || []),
+          ...(summary.upcomingClasses || []),
+        ];
+        const hit = pools.find((b) => {
+          const link = String(b.meetLink || "").toLowerCase();
+          const id = String(b.batchId || b._id || "");
+          return link.includes(code) || id === batchHint;
+        });
+        batchId = String(hit?.batchId || hit?._id || "");
+      }
+      if (!batchId && !code) {
+        const summary = await fetchTrainerBatches();
+        const live =
+          (summary.upcomingClasses || []).find((c) => c.isLiveSession) ||
+          (summary.activeBatches || []).find((b) => b.isLiveSession) ||
+          (summary.activeBatches || [])[0];
+        batchId = String(live?.batchId || live?._id || "");
+      }
+      if (!batchId) {
+        throw new Error(
+          "No batch found for this Meet. Open class from Progz classroom first, or check Meet link on the batch."
+        );
+      }
+
+      const details = await fetchBatchDetails(batchId);
+      let liveSession = null;
+      try {
+        const sessionsPayload = await getClassSessions(batchId, {});
+        const rows = sessionsPayload?.sessions || [];
+        liveSession = rows.find((s) => !s.endTime) || null;
+      } catch {
+        /* optional */
+      }
+      return { ...details, batchId: details.batchId || batchId, session: liveSession };
+    },
+    []
+  );
+
   const loadContext = useCallback(async () => {
     if (!isAuthenticated) {
-      setError("Sign in to Progz in this browser first, then reopen the add-on.");
-      setLoading(false);
-      return;
-    }
-    if (!batchIdParam && !meetingCode) {
-      setError("Waiting for Meet meeting code… Open this add-on from inside a live Meet.");
+      setError("Sign in to Progz as a trainer in this panel first.");
       setLoading(false);
       return;
     }
@@ -124,12 +168,26 @@ export default function MeetAddonSidePanel() {
     setLoading(true);
     setError("");
     try {
-      const data = await fetchMeetAddonContext({
-        ...(batchIdParam ? { batchId: batchIdParam } : {}),
-        ...(meetingCode ? { meetingCode } : {}),
-      });
+      let data = null;
+      try {
+        if (batchIdParam || meetingCode) {
+          data = await fetchMeetAddonContext({
+            ...(batchIdParam ? { batchId: batchIdParam } : {}),
+            ...(meetingCode ? { meetingCode } : {}),
+          });
+        }
+      } catch (err) {
+        // Live API may not have /meet-addon/context yet — fall back below
+        if (err.response?.status !== 404) throw err;
+      }
+
+      if (!data) {
+        data = await loadContextViaExistingApis(meetingCode, batchIdParam);
+      }
+
       setContext(data);
       setSession(data.session || null);
+      setTab("topics");
 
       if (data.batchId) {
         try {
@@ -142,21 +200,13 @@ export default function MeetAddonSidePanel() {
         }
       }
     } catch (err) {
-      const status = err.response?.status;
       const apiMsg = err.response?.data?.message || err.response?.data?.msg;
-      if (status === 404) {
-        setError(
-          apiMsg ||
-            "Topics API not found on server, or no batch linked to this Meet. Backend deploy/restart needed, then Retry."
-        );
-      } else {
-        setError(apiMsg || err.message || "Could not load class data");
-      }
+      setError(apiMsg || err.message || "Could not load class data");
       setContext(null);
     } finally {
       setLoading(false);
     }
-  }, [batchIdParam, meetingCode, isAuthenticated]);
+  }, [batchIdParam, meetingCode, isAuthenticated, loadContextViaExistingApis]);
 
   useEffect(() => {
     loadContext();
