@@ -405,8 +405,11 @@ export default function MeetAddonSidePanel() {
         <em>{user?.name || "Trainer"}</em>
       </header>
 
-      {(sdkError || !sdkReady) && CLOUD_PROJECT_NUMBER ? (
-        <p className="ma-banner">{sdkError || "Connecting to Meet…"}</p>
+      {sdkError && !/meet_sdk/i.test(sdkError) ? (
+        <p className="ma-banner">{sdkError}</p>
+      ) : null}
+      {!sdkReady && !sdkError && CLOUD_PROJECT_NUMBER ? (
+        <p className="ma-banner">Connecting to Meet…</p>
       ) : null}
       {!CLOUD_PROJECT_NUMBER ? (
         <p className="ma-banner">
