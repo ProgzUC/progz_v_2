@@ -7,8 +7,9 @@ import { getAuthData } from "../utils/authStorage";
 import { showError, showSuccess } from "../utils/toast";
 import "./MeetAddon.css";
 
+// Must match GCP project number or Meet stays on "Loading…" forever
 const CLOUD_PROJECT_NUMBER = String(
-  import.meta.env.VITE_MEET_ADDON_CLOUD_PROJECT_NUMBER || ""
+  import.meta.env.VITE_MEET_ADDON_CLOUD_PROJECT_NUMBER || "4751568202"
 ).trim();
 
 function topicStatusOf(progress) {

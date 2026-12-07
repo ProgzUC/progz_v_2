@@ -17,6 +17,15 @@
           "value": "*"
         }
       ]
+    },
+    {
+      "source": "/meet-addon(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors https://meet.google.com https://*.meet.google.com https://meetings.google.com;"
+        }
+      ]
     }
   ],
   "rewrites": [

@@ -3,7 +3,7 @@ import { meet } from "@googleworkspace/meet-addons/meet.addons";
 import "./MeetAddon.css";
 
 const CLOUD_PROJECT_NUMBER = String(
-  import.meta.env.VITE_MEET_ADDON_CLOUD_PROJECT_NUMBER || ""
+  import.meta.env.VITE_MEET_ADDON_CLOUD_PROJECT_NUMBER || "4751568202"
 ).trim();
 
 /**

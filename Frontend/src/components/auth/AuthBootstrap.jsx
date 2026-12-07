@@ -10,9 +10,13 @@ const roleHome = {
 };
 
 const redirectForRole = (role) => {
+  const path = window.location.pathname || "";
+  // Meet Add-on iframes must stay on /meet-addon (do not bounce to dashboard)
+  if (path.startsWith("/meet-addon")) return;
+
   const normalizedRole = String(role || "").trim().toLowerCase();
   const destination = roleHome[normalizedRole === "instructor" ? "trainer" : normalizedRole];
-  if (!destination || window.location.pathname.startsWith(destination)) return;
+  if (!destination || path.startsWith(destination)) return;
   window.location.replace(destination);
 };
 
