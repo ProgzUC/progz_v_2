@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import pattern from "../../assets/login/pattern.png";
 import "./Auth.css";
@@ -27,6 +27,13 @@ const homeForRole = (role) => {
 const SignIn = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  // Google Meet add-on iframe must never show the full marketing login page
+  useEffect(() => {
+    if (window.self !== window.top) {
+      navigate("/meet-addon", { replace: true });
+    }
+  }, [navigate]);
 
   // Views: 'login' | 'forgot'
   const [view, setView] = useState("login");
