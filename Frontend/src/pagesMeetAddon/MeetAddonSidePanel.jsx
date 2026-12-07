@@ -142,7 +142,16 @@ export default function MeetAddonSidePanel() {
         }
       }
     } catch (err) {
-      setError(err.response?.data?.message || err.message || "Could not load class data");
+      const status = err.response?.status;
+      const apiMsg = err.response?.data?.message || err.response?.data?.msg;
+      if (status === 404) {
+        setError(
+          apiMsg ||
+            "Topics API not found on server, or no batch linked to this Meet. Backend deploy/restart needed, then Retry."
+        );
+      } else {
+        setError(apiMsg || err.message || "Could not load class data");
+      }
       setContext(null);
     } finally {
       setLoading(false);
