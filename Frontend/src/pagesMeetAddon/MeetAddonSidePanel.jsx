@@ -3,9 +3,15 @@ import { useSearchParams } from "react-router-dom";
 import { meet } from "@googleworkspace/meet-addons/meet.addons";
 import { fetchMeetAddonContext, updateTopicProgress } from "../api/trainerApi";
 import { getClassSessions } from "../api/classSessionApi";
+import { login as loginApi } from "../api/authApi";
 import { getAuthData } from "../utils/authStorage";
 import { showError, showSuccess } from "../utils/toast";
 import "./MeetAddon.css";
+
+function normalizeRole(role) {
+  const value = String(role || "").trim().toLowerCase();
+  return value === "instructor" ? "trainer" : value;
+}
 
 // Must match GCP project number or Meet stays on "Loading…" forever
 const CLOUD_PROJECT_NUMBER = String(
@@ -48,7 +54,9 @@ export default function MeetAddonSidePanel() {
   const batchIdParam = searchParams.get("batchId") || "";
   const meetingCodeParam = searchParams.get("meetingCode") || "";
 
-  const { isAuthenticated, user } = getAuthData();
+  const initialAuth = getAuthData();
+  const [user, setUser] = useState(initialAuth.user);
+  const isAuthenticated = Boolean(user);
   const [tab, setTab] = useState("topics");
   const [sdkReady, setSdkReady] = useState(false);
   const [sdkError, setSdkError] = useState("");
@@ -60,6 +68,10 @@ export default function MeetAddonSidePanel() {
   const [commentDraft, setCommentDraft] = useState({});
   const [savingTopic, setSavingTopic] = useState(null);
   const [openModule, setOpenModule] = useState(null);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -229,6 +241,32 @@ export default function MeetAddonSidePanel() {
     return { present, late, total: attendanceRows.length };
   }, [attendanceRows]);
 
+  const handleInlineLogin = async (e) => {
+    e.preventDefault();
+    if (loginBusy) return;
+    setLoginBusy(true);
+    setLoginError("");
+    try {
+      const result = await loginApi(
+        { email: loginEmail, password: loginPassword },
+        true
+      );
+      const nextUser = result?.user || null;
+      const role = normalizeRole(nextUser?.role);
+      if (role !== "trainer") {
+        setLoginError("Trainer account only for Topics in Meet.");
+        return;
+      }
+      setUser(nextUser);
+      setTab("topics");
+      showSuccess("Signed in — loading topics");
+    } catch (err) {
+      setLoginError(err.response?.data?.message || err.message || "Login failed");
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
   const markTopic = async (topic, status) => {
     if (!context?.batchId || savingTopic) return;
     let topicComment = "";
@@ -263,14 +301,37 @@ export default function MeetAddonSidePanel() {
       <div className="ma-root">
         <header className="ma-head">
           <strong>Progz</strong>
-          <span>Meet classroom</span>
+          <span>Sign in to open Topics</span>
         </header>
         <p className="ma-msg">
-          Sign in to Progz as a trainer in this browser, then open Activities → Progz again.
+          Login here inside Meet — Topics and Attendance open in this panel.
         </p>
-        <a className="ma-link" href="/login" target="_blank" rel="noreferrer">
-          Open Progz login
-        </a>
+        <form className="ma-login" onSubmit={handleInlineLogin}>
+          <label>
+            Email
+            <input
+              type="email"
+              autoComplete="username"
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              required
+            />
+          </label>
+          {loginError ? <p className="ma-login-error">{loginError}</p> : null}
+          <button type="submit" className="ma-btn" disabled={loginBusy}>
+            {loginBusy ? "Signing in…" : "Sign in & open Topics"}
+          </button>
+        </form>
       </div>
     );
   }
