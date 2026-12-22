@@ -50,6 +50,15 @@
   font-size: 12px;
 }
 
+.ma-banner--topic {
+  background: #e7f5ef;
+  color: #0b3d2e;
+}
+
+.ma-banner--topic strong {
+  font-weight: 700;
+}
+
 .ma-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;

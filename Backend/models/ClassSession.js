@@ -103,6 +103,30 @@ const classSessionSchema = new mongoose.Schema(
             type: String,
             default: "",
         },
+
+        /** Topic the trainer is currently teaching in this live session */
+        currentTopic: {
+            courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null },
+            courseName: { type: String, default: "" },
+            moduleIndex: { type: Number, default: null },
+            sectionIndex: { type: Number, default: null },
+            moduleTitle: { type: String, default: "" },
+            topicTitle: { type: String, default: "" },
+            selectedAt: { type: Date, default: null },
+        },
+
+        /** Topics taught during this session (for End Class summary) */
+        topicsCovered: [
+            {
+                courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null },
+                courseName: { type: String, default: "" },
+                moduleIndex: { type: Number, default: null },
+                sectionIndex: { type: Number, default: null },
+                moduleTitle: { type: String, default: "" },
+                topicTitle: { type: String, default: "" },
+                startedAt: { type: Date, default: null },
+            },
+        ],
     },
     { timestamps: true }
 );

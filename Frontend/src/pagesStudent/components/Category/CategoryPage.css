@@ -11,19 +11,23 @@
 
 .student-catalog-page {
   width: 100%;
-  min-height: 100vh;
+  height: calc(100vh - var(--student-topbar-height, 72px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background-color: var(--color-bg, #f8fafc);
   color: var(--color-text, #073b32);
-  padding-bottom: 5rem;
+  padding-bottom: 0;
   box-sizing: border-box;
 }
 
 /* ── HERO HEADER BANNER ── */
 .catalog-header {
   position: relative;
+  flex-shrink: 0;
   background: linear-gradient(135deg, #072a20 0%, #0b3d2e 60%, #10a879 100%);
   color: #ffffff;
-  padding: calc(var(--navbar-height, 70px) + 2rem) 1.5rem 2.75rem;
+  padding: 1.25rem 1.5rem 1.35rem;
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(7, 42, 32, 0.12);
 }
@@ -96,14 +100,18 @@
 /* ── MAIN LAYOUT: SIDEBAR + CONTENT ── */
 /* Clean positive margin below hero: NO OVERLAP! */
 .catalog-main-container {
-  max-width: 1360px;
-  margin: 2rem auto 0;
-  padding: 0 1.5rem;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 1.25rem 1.5rem 0;
   display: grid;
-  grid-template-columns: 270px 1fr;
-  gap: 2rem;
-  align-items: start; /* Both columns align to the exact same top vertical baseline */
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
   position: relative;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
@@ -160,14 +168,11 @@
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--color-border, #e2e8f0);
   border-radius: 16px;
-  padding: 1.4rem 1.25rem;
+  padding: 1.25rem 1.15rem;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02);
-  position: sticky;
-  top: calc(var(--navbar-height, 70px) + 24px);
-  max-height: calc(100vh - var(--navbar-height, 70px) - 36px);
+  height: calc(100% - 1.25rem);
   overflow-y: auto;
-  scrollbar-width: none; /* Hide scrollbar Firefox */
-  -ms-overflow-style: none; /* Hide scrollbar IE/Edge */
+  scrollbar-width: thin;
   box-sizing: border-box;
 }
 
@@ -321,6 +326,30 @@
   gap: 1.25rem;
   width: 100%;
   min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 2rem;
+  box-sizing: border-box;
+}
+
+@media (max-width: 992px) {
+  .student-catalog-page {
+    height: auto;
+    min-height: calc(100vh - var(--student-topbar-height, 72px));
+    overflow: visible;
+    padding-bottom: 3rem;
+  }
+
+  .catalog-main-container {
+    overflow: visible;
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-content {
+    height: auto;
+    overflow-y: visible;
+  }
 }
 
 /* ── TOOLBAR ROW: SEARCH BAR + SORT DROPDOWN (Perfect Single Row Alignment) ── */

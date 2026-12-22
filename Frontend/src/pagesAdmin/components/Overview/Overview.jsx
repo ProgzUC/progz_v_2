@@ -217,9 +217,18 @@ const Overview = () => {
   } = useAdminDashboard({ startDate: range.startDate, endDate: range.endDate });
 
   const todayKey = useMemo(() => todayIST(), []);
-  const { data: dailyReport, isLoading: dailyLoading } = useDailyReport(todayKey);
-  const todayClasses = dailyReport?.scheduledBatches || [];
-  const todaySessions = dailyReport?.sessions || [];
+  const { data: dailyReport, isLoading: dailyLoading } = useDailyReport(todayKey, {
+    refetchInterval: 30000,
+  });
+  const todayTracker = dailyReport?.tracker || [];
+  const todaySummary = dailyReport?.trackerSummary || {
+    scheduled: dailyReport?.scheduledBatches?.length || 0,
+    live: todayTracker.filter((r) => r.status === "live").length,
+    completed: todayTracker.filter((r) => r.status === "completed").length,
+    upcoming: todayTracker.filter((r) => r.status === "upcoming").length,
+    missed: todayTracker.filter((r) => r.status === "missed").length,
+  };
+  const liveClassesNow = todayTracker.filter((r) => r.status === "live");
 
   const user = getStoredUser();
   const rawName = String(user?.name || "Admin").trim();
@@ -539,75 +548,129 @@ const Overview = () => {
 
       <div className="stats-row">{topCards.map(renderStatCard)}</div>
 
-      <section className="today-classes-card" aria-label="Today's classes">
+      <section className="today-classes-card" aria-label="Today's classes and live monitor">
         <div className="card-head today-classes-head">
           <div>
-            <h2 className="chart-title">Today&apos;s classes</h2>
+            <h2 className="chart-title">Live Classes &amp; Today&apos;s Tracker</h2>
             <span className="card-sub">
-              {dailyReport?.weekday || "Today"} · {dailyReport?.dateKey || todayKey} (IST)
+              {dailyReport?.weekday || "Today"} · {dailyReport?.dateKey || todayKey} (IST) · Auto-refreshes every 30s
             </span>
           </div>
           <Link to="/admin/reports/daily" className="today-classes-link">
-            Open daily report
+            Open full tracker
             <i className="bi bi-arrow-right" aria-hidden="true" />
           </Link>
         </div>
 
         {dailyLoading ? (
-          <p className="empty-note">Loading today&apos;s schedule…</p>
+          <p className="empty-note">Loading today&apos;s live status…</p>
         ) : (
-          <div className="today-classes-grid">
-            <div className="today-classes-col">
-              <h3 className="today-classes-label">Scheduled</h3>
-              {todayClasses.length === 0 ? (
-                <p className="empty-note">No classes scheduled for today.</p>
-              ) : (
-                <ul className="today-classes-list">
-                  {todayClasses.slice(0, 5).map((batch) => (
-                    <li key={String(batch.batchId)}>
-                      <strong>{batch.batchName}</strong>
-                      <span>{batch.timing || "Timing not set"}</span>
-                      <span>{batch.studentCount ?? 0} students</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+          <>
+            {/* Status summary pills */}
+            <div className="ov-tracker-summary">
+              <span className="ov-sum-pill">
+                Scheduled <strong>{todaySummary.scheduled}</strong>
+              </span>
+              <span className="ov-sum-pill tone-live">
+                <span className="ov-live-dot" /> Live Now <strong>{todaySummary.live}</strong>
+              </span>
+              <span className="ov-sum-pill tone-completed">
+                Completed <strong>{todaySummary.completed}</strong>
+              </span>
+              <span className="ov-sum-pill tone-upcoming">
+                Upcoming <strong>{todaySummary.upcoming}</strong>
+              </span>
+              <span className="ov-sum-pill tone-missed">
+                Missed <strong>{todaySummary.missed}</strong>
+              </span>
+              <span className="ov-sum-pill">
+                Attendance <strong>{dailyReport?.totals?.rate ?? 0}%</strong>
+              </span>
             </div>
-            <div className="today-classes-col">
-              <h3 className="today-classes-label">Sessions / attendance</h3>
-              <div className="today-kpi-row">
-                <div className="today-kpi">
-                  <span>Sessions</span>
-                  <strong>{dailyReport?.totals?.sessions ?? todaySessions.length}</strong>
-                </div>
-                <div className="today-kpi">
-                  <span>Attendance</span>
-                  <strong>{dailyReport?.totals?.rate ?? 0}%</strong>
-                </div>
-                <div className="today-kpi">
-                  <span>Present / Late</span>
-                  <strong>
-                    {dailyReport?.totals?.present ?? 0} / {dailyReport?.totals?.late ?? 0}
-                  </strong>
-                </div>
+
+            {/* Live Now Cards */}
+            {liveClassesNow.length > 0 ? (
+              <div className="ov-live-grid">
+                {liveClassesNow.map((item) => {
+                  const attended = item.attendance
+                    ? (item.attendance.present || 0) + (item.attendance.late || 0)
+                    : 0;
+                  const total = item.attendance?.total ?? item.studentCount ?? 0;
+                  return (
+                    <article key={item.rowId} className="ov-live-card">
+                      <div className="ov-live-card-top">
+                        <span className="ov-live-badge">
+                          <span className="ov-live-dot" /> LIVE NOW
+                        </span>
+                        <span className="ov-live-elapsed">
+                          {item.durationMinutes != null ? `${item.durationMinutes}m elapsed` : "Running"}
+                        </span>
+                      </div>
+                      <strong>{item.batchName}</strong>
+                      <p>
+                        Trainer: {item.trainerName} · {attended}/{total} joined ({item.attendance?.rate ?? 0}%)
+                      </p>
+                      <div className="ov-live-actions">
+                        {item.meetLink ? (
+                          <a
+                            href={item.meetLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ov-live-btn ov-live-btn--primary"
+                          >
+                            <i className="bi bi-camera-video-fill" aria-hidden="true" />
+                            Join Meet
+                          </a>
+                        ) : null}
+                        {item.batchId ? (
+                          <Link to={`/admin/batches/${item.batchId}`} className="ov-live-btn">
+                            View Batch
+                          </Link>
+                        ) : null}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
-              {todaySessions.length > 0 ? (
-                <ul className="today-classes-list today-sessions-list">
-                  {todaySessions.slice(0, 4).map((session) => (
-                    <li key={String(session.sessionId || session._id || session.batchName)}>
-                      <strong>{session.batchName || "Session"}</strong>
-                      <span>
-                        {session.isLive ? "Live" : "Ended"}
-                        {session.attendance?.rate != null ? ` · ${session.attendance.rate}%` : ""}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="empty-note">No sessions started yet today.</p>
-              )}
-            </div>
-          </div>
+            ) : (
+              <p className="ov-no-live-banner">
+                <i className="bi bi-info-circle" aria-hidden="true" />
+                No classes are live at this moment.
+              </p>
+            )}
+
+            {/* Compact Today's Schedule + Status List */}
+            {todayTracker.length === 0 ? (
+              <p className="empty-note">No classes scheduled or held today.</p>
+            ) : (
+              <ul className="ov-tracker-list">
+                {todayTracker.slice(0, 6).map((row) => (
+                  <li key={row.rowId}>
+                    <div className="ov-row-main">
+                      {row.batchId ? (
+                        <Link to={`/admin/batches/${row.batchId}`} className="ov-batch-link">
+                          {row.batchName}
+                        </Link>
+                      ) : (
+                        <strong>{row.batchName}</strong>
+                      )}
+                      <span>{row.trainerName}</span>
+                    </div>
+                    <span className="ov-row-time">{row.scheduledTiming}</span>
+                    <span className={`ov-status-pill is-${row.status}`}>
+                      {row.status === "live"
+                        ? "Live"
+                        : row.status === "completed"
+                          ? "Completed"
+                          : row.status === "missed"
+                            ? "Missed"
+                            : "Upcoming"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </section>
 

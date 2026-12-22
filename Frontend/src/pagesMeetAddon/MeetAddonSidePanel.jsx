@@ -407,6 +407,15 @@ export default function MeetAddonSidePanel() {
         <em>{user?.name || "Trainer"}</em>
       </header>
 
+      {session?.currentTopic?.topicTitle ? (
+        <p className="ma-banner ma-banner--topic">
+          Teaching now: <strong>{session.currentTopic.topicTitle}</strong>
+          {session.currentTopic.moduleTitle
+            ? ` · ${session.currentTopic.moduleTitle}`
+            : ""}
+        </p>
+      ) : null}
+
       {sdkError && !/meet_sdk/i.test(sdkError) ? (
         <p className="ma-banner">{sdkError}</p>
       ) : null}

@@ -5,7 +5,7 @@
   font-family: var(--font-family-base), sans-serif;
   background: #f8fafc;
   min-height: 100vh;
-  padding: var(--page-top-offset) 28px 56px;
+  padding: 24px 28px 56px;
   box-sizing: border-box;
 }
 

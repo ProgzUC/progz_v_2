@@ -23,6 +23,7 @@ import useJoinClassDeepLink from '../hooks/useJoinClassDeepLink'
 import TrainerDailyReport from './components/reports/TrainerDailyReport'
 import TrainerTasks from './components/Tasks/TrainerTasks'
 import TrainerTaskDetail from './components/Tasks/TrainerTaskDetail'
+import ClassStudio from './components/ClassStudio/ClassStudio'
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -102,27 +103,30 @@ function TrainerApp() {
   return (
     <div className={`trainer-app${hideChrome ? " trainer-app--classroom" : ""}`}>
       {!hideChrome ? <Navbar /> : null}
-      {!hideChrome ? <AnnouncementBanner source="trainer" /> : null}
-      <TrainerLiveClassReminder />
-      <main className={`main-content${hideChrome ? " main-content--classroom" : ""}`}>
-        <Routes>
-          <Route index element={<Dashboard />} />
-          <Route path="batches" element={<MyBatchs />} />
-          <Route path="batches/:batchId" element={<BatchDetails />} />
-          <Route path="batches/:batchId/classroom" element={<TrainerClassroom />} />
-          <Route path="tasks" element={<TrainerTasks />} />
-          <Route path="tasks/:taskId" element={<TrainerTaskDetail />} />
-          <Route path="daily-report" element={<TrainerDailyReport />} />
-          <Route path="courses" element={<MyCourses />} />
-          <Route path="courses/new" element={<CreateCoursePage />} />
-          <Route path="courses/:courseId/edit" element={<EditCoursePage />} />
-          <Route path="courses/:courseId" element={<CourseView />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="profile/edit" element={<EditProfile />} />
-          <Route path="settings" element={<Navigate to="/trainer-dashboard/profile?section=alerts" replace />} />
-          <Route path="*" element={<Navigate to="/trainer-dashboard" replace />} />
-        </Routes>
-      </main>
+      <div className={`trainer-shell${hideChrome ? " trainer-shell--classroom" : ""}`}>
+        {!hideChrome ? <AnnouncementBanner source="trainer" /> : null}
+        <TrainerLiveClassReminder />
+        <main className={`main-content${hideChrome ? " main-content--classroom" : ""}`}>
+          <Routes>
+            <Route index element={<Dashboard />} />
+            <Route path="batches" element={<MyBatchs />} />
+            <Route path="batches/:batchId" element={<BatchDetails />} />
+            <Route path="batches/:batchId/classroom" element={<TrainerClassroom />} />
+            <Route path="class-studio" element={<ClassStudio />} />
+            <Route path="tasks" element={<TrainerTasks />} />
+            <Route path="tasks/:taskId" element={<TrainerTaskDetail />} />
+            <Route path="daily-report" element={<TrainerDailyReport />} />
+            <Route path="courses" element={<MyCourses />} />
+            <Route path="courses/new" element={<CreateCoursePage />} />
+            <Route path="courses/:courseId/edit" element={<EditCoursePage />} />
+            <Route path="courses/:courseId" element={<CourseView />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="profile/edit" element={<EditProfile />} />
+            <Route path="settings" element={<Navigate to="/trainer-dashboard/profile?section=alerts" replace />} />
+            <Route path="*" element={<Navigate to="/trainer-dashboard" replace />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   );
 }

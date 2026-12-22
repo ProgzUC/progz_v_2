@@ -1,7 +1,9 @@
 .trainer-app {
+  --trainer-sidebar-width: 248px;
+  --trainer-topbar-height: 72px;
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   background-color: var(--trainer-page-bg);
   width: 100%;
   max-width: 100%;
@@ -13,6 +15,15 @@
   font-family: inherit;
 }
 
+.trainer-shell {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--trainer-sidebar-width);
+  padding-top: var(--trainer-topbar-height);
+  display: flex;
+  flex-direction: column;
+}
+
 .trainer-app .container {
   max-width: 1280px;
   margin: 0 auto;
@@ -21,7 +32,6 @@
   box-sizing: border-box;
 }
 
-/* Hide Scrollbar */
 ::-webkit-scrollbar {
   display: none;
 }
@@ -35,7 +45,15 @@
   overflow-x: hidden;
 }
 
-/* Live classroom: full viewport, no top navbar chrome */
+.trainer-app--classroom {
+  display: block;
+}
+
+.trainer-shell--classroom {
+  margin-left: 0;
+  padding-top: 0;
+}
+
 .trainer-app--classroom .main-content--classroom {
   padding-top: 0;
   min-height: 100vh;
@@ -43,14 +61,22 @@
 
 .trainer-app .trainer-tasks-page,
 .trainer-app .trainer-daily-page {
-  padding-top: calc(var(--navbar-height, 70px) + 28px);
+  padding-top: 24px;
 }
 
-/* Higher specificity than `.trainer-app .container` so top spacing is not wiped */
+.trainer-app .portal-announce {
+  top: calc(var(--trainer-topbar-height) + 12px);
+}
+
+.trainer-app .create-course-page,
+.trainer-app .course-builder-page {
+  padding-top: 24px;
+}
+
 .trainer-app .trainer-dashboard-batches-wrap.container {
   position: relative;
   z-index: 2;
-  margin-top: 28px;
+  margin-top: 8px;
   padding-top: 4px;
   padding-bottom: 80px;
 }
@@ -61,9 +87,9 @@
   }
 }
 
-@media (max-width: 1024px) {
-  .trainer-app .container {
-    padding: 0 var(--trainer-spacing-md);
+@media (max-width: 900px) {
+  .trainer-shell {
+    margin-left: 0;
   }
 }
 
@@ -77,7 +103,7 @@
   }
 
   .trainer-app .trainer-dashboard-batches-wrap.container {
-    margin-top: 24px;
+    margin-top: 8px;
     padding-top: 4px;
     padding-bottom: 56px;
   }

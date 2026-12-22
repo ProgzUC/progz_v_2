@@ -48,10 +48,11 @@ export const useBatchHealth = () => {
     });
 };
 
-export const useDailyReport = (date) => {
+export const useDailyReport = (date, options = {}) => {
     return useQuery({
         queryKey: ['dailyReport', date || 'today'],
         queryFn: () => fetchDailyReport(date),
         refetchOnWindowFocus: false,
+        ...options,
     });
 };

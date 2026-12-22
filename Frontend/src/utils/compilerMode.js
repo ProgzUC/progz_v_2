@@ -1,20 +1,14 @@
-const COMPILER_BASE_URL = import.meta.env.VITE_COMPILER_BASE_URL;
+const COMPILER_BASE_URL =
+  import.meta.env.VITE_COMPILER_BASE_URL || "https://uccompiler.urbancode.in";
 
 const buildCompilerUrl = (mode) => {
-  if (!COMPILER_BASE_URL) {
-    if (import.meta.env.DEV) {
-      console.warn("VITE_COMPILER_BASE_URL is not set.");
-    }
-    return null;
-  }
-
   const normalizedBase = COMPILER_BASE_URL.replace(/\/$/, "");
   return `${normalizedBase}/#/${mode}`;
 };
 
 export function getCompilerSrc(mode) {
-  const key = String(mode || "html").toLowerCase();
-  return buildCompilerUrl(key) || buildCompilerUrl("html") || "";
+  const key = String(mode || "python").toLowerCase();
+  return buildCompilerUrl(key);
 }
 
 export function getLessonCompilerMode(section = {}) {

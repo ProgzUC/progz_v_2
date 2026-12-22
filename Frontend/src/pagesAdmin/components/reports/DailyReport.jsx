@@ -20,6 +20,7 @@ function formatTime(value) {
     return new Date(value).toLocaleTimeString("en-IN", {
       hour: "2-digit",
       minute: "2-digit",
+      hour12: true,
       timeZone: "Asia/Kolkata",
     });
   } catch {
@@ -27,30 +28,85 @@ function formatTime(value) {
   }
 }
 
+function formatDuration(minutes, isLive = false) {
+  if (minutes == null || Number.isNaN(Number(minutes))) return "—";
+  const m = Math.max(0, Math.round(Number(minutes)));
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  const label = h > 0 ? `${h}h ${rem}m` : `${rem}m`;
+  return isLive ? `${label} running` : label;
+}
+
+const FILTERS = [
+  { key: "all", label: "All" },
+  { key: "live", label: "Live" },
+  { key: "completed", label: "Completed" },
+  { key: "upcoming", label: "Upcoming" },
+  { key: "missed", label: "Missed" },
+];
+
+const STATUS_META = {
+  live: { label: "Live", cls: "is-live", icon: "bi-broadcast" },
+  completed: { label: "Completed", cls: "is-completed", icon: "bi-check-circle-fill" },
+  upcoming: { label: "Upcoming", cls: "is-upcoming", icon: "bi-clock-fill" },
+  missed: { label: "Missed", cls: "is-missed", icon: "bi-x-circle-fill" },
+};
+
 export default function DailyReport() {
   const [date, setDate] = useState(todayIST);
-  const { data, isLoading, isError, refetch, isFetching } = useDailyReport(date);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [autoRefresh, setAutoRefresh] = useState(true);
 
-  const kpis = useMemo(() => {
-    if (!data) return [];
-    return [
-      { label: "Pending approvals", value: data.pendingApprovals ?? 0 },
-      { label: "Classes scheduled", value: data.scheduledBatches?.length ?? 0 },
-      { label: "Sessions held", value: data.totals?.sessions ?? 0 },
-      { label: "Attendance today", value: `${data.totals?.rate ?? 0}%` },
-    ];
-  }, [data]);
+  const isToday = date === todayIST();
+
+  const { data, isLoading, isError, refetch, isFetching } = useDailyReport(date, {
+    refetchInterval: autoRefresh && isToday ? 30000 : false,
+  });
+
+  const tracker = useMemo(() => data?.tracker || [], [data?.tracker]);
+
+  const summary = useMemo(() => {
+    if (data?.trackerSummary) return data.trackerSummary;
+    return {
+      total: tracker.length,
+      scheduled: data?.scheduledBatches?.length ?? 0,
+      live: tracker.filter((r) => r.status === "live").length,
+      completed: tracker.filter((r) => r.status === "completed").length,
+      upcoming: tracker.filter((r) => r.status === "upcoming").length,
+      missed: tracker.filter((r) => r.status === "missed").length,
+    };
+  }, [data, tracker]);
+
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return tracker.filter((row) => {
+      if (statusFilter !== "all" && row.status !== statusFilter) return false;
+      if (!q) return true;
+      const hay = `${row.batchName || ""} ${row.trainerName || ""} ${row.scheduledTiming || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [tracker, statusFilter, search]);
 
   return (
     <div className="admin-daily-page">
       <header className="page-hero">
-        <h1 className="page-title">Daily report</h1>
-        <p className="page-subtitle">
-          Today&apos;s schedule, live sessions, and attendance snapshot (IST).
-        </p>
-        <Link to="/admin/reports" className="back-link">
-          ← Reports &amp; analytics
-        </Link>
+        <h1 className="page-title">Daily Class Tracker</h1>
+        <div className="hero-sub-row">
+          <Link to="/admin/reports" className="back-link">
+            ← Reports &amp; analytics
+          </Link>
+          <div className="hero-meta-pills">
+            <span className="meta-pill">
+              <i className="bi bi-calendar-check" aria-hidden="true" />
+              Attendance: <strong>{data?.totals?.rate ?? 0}%</strong>
+            </span>
+            <span className="meta-pill">
+              <i className="bi bi-person-check" aria-hidden="true" />
+              Pending approvals: <strong>{data?.pendingApprovals ?? 0}</strong>
+            </span>
+          </div>
+        </div>
       </header>
 
       <section className="content-card">
@@ -59,20 +115,52 @@ export default function DailyReport() {
             <h2 className="card-title">
               {data?.weekday || "Day"} · {data?.dateKey || date}
             </h2>
-            <p className="card-hint">Email digest also goes to admins at 19:00 IST.</p>
+            <p className="card-hint">
+              {data?.generatedAt
+                ? `Last synced ${formatTime(data.generatedAt)} IST · Daily email digest sent at 19:00 IST.`
+                : "Email digest also goes to admins at 19:00 IST."}
+            </p>
           </div>
-          <label className="date-field">
-            <span>Date</span>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value || todayIST())}
-            />
-          </label>
+
+          <div className="toolbar-controls">
+            {isToday ? (
+              <button
+                type="button"
+                className={`auto-refresh-btn ${autoRefresh ? "is-on" : ""}`}
+                onClick={() => setAutoRefresh((v) => !v)}
+                title="Toggle 30-second live auto-refresh"
+              >
+                <span className="live-dot" />
+                Auto-refresh: {autoRefresh ? "ON (30s)" : "OFF"}
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              className="refresh-btn"
+              onClick={() => refetch()}
+              disabled={isFetching}
+            >
+              <i className={`bi bi-arrow-clockwise ${isFetching ? "spin" : ""}`} aria-hidden="true" />
+              {isFetching ? "Refreshing..." : "Refresh"}
+            </button>
+
+            <label className="date-field">
+              <span>Date</span>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => {
+                  setDate(e.target.value || todayIST());
+                  setStatusFilter("all");
+                }}
+              />
+            </label>
+          </div>
         </div>
 
         {isLoading ? (
-          <Loader message="Loading daily report..." inline />
+          <Loader message="Loading daily class tracker..." inline />
         ) : isError ? (
           <ErrorState
             title="Daily report could not be loaded"
@@ -81,84 +169,234 @@ export default function DailyReport() {
           />
         ) : (
           <>
-            {isFetching ? <p className="fetching-note">Updating…</p> : null}
-            <div className="kpi-row" role="list">
-              {kpis.map((kpi) => (
-                <article key={kpi.label} className="kpi" role="listitem">
-                  <span>{kpi.label}</span>
-                  <strong>{kpi.value}</strong>
-                </article>
-              ))}
+            {/* 5 Clickable KPI Summary Cards */}
+            <div className="tracker-kpi-grid" role="list">
+              <button
+                type="button"
+                className={`tracker-kpi ${statusFilter === "all" ? "is-active" : ""}`}
+                onClick={() => setStatusFilter("all")}
+              >
+                <span>Scheduled</span>
+                <strong>{summary.scheduled}</strong>
+              </button>
+              <button
+                type="button"
+                className={`tracker-kpi tone-live ${statusFilter === "live" ? "is-active" : ""}`}
+                onClick={() => setStatusFilter("live")}
+              >
+                <span>
+                  <i className="live-dot" /> Live Now
+                </span>
+                <strong>{summary.live}</strong>
+              </button>
+              <button
+                type="button"
+                className={`tracker-kpi tone-completed ${statusFilter === "completed" ? "is-active" : ""}`}
+                onClick={() => setStatusFilter("completed")}
+              >
+                <span>Completed</span>
+                <strong>{summary.completed}</strong>
+              </button>
+              <button
+                type="button"
+                className={`tracker-kpi tone-upcoming ${statusFilter === "upcoming" ? "is-active" : ""}`}
+                onClick={() => setStatusFilter("upcoming")}
+              >
+                <span>Upcoming</span>
+                <strong>{summary.upcoming}</strong>
+              </button>
+              <button
+                type="button"
+                className={`tracker-kpi tone-missed ${statusFilter === "missed" ? "is-active" : ""}`}
+                onClick={() => setStatusFilter("missed")}
+              >
+                <span>Missed</span>
+                <strong>{summary.missed}</strong>
+              </button>
             </div>
 
-            <div className="split">
-              <div>
-                <h3>Scheduled classes</h3>
-                {!data?.scheduledBatches?.length ? (
-                  <EmptyState
-                    title="No classes scheduled"
-                    message="No active batches meet on this day."
-                  />
-                ) : (
-                  <ul className="list">
-                    {data.scheduledBatches.map((batch) => (
-                      <li key={String(batch.batchId)}>
-                        <strong>{batch.batchName}</strong>
-                        <span>{batch.timing || "Timing not set"}</span>
-                        <span>{batch.studentCount} students</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+            {/* Filter Pills + Search */}
+            <div className="tracker-filter-bar">
+              <div className="filter-pills" role="tablist" aria-label="Filter classes by status">
+                {FILTERS.map((f) => {
+                  const count = f.key === "all" ? summary.total : summary[f.key] ?? 0;
+                  return (
+                    <button
+                      key={f.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={statusFilter === f.key}
+                      className={`filter-pill ${statusFilter === f.key ? "active" : ""}`}
+                      onClick={() => setStatusFilter(f.key)}
+                    >
+                      {f.label}
+                      <span>{count}</span>
+                    </button>
+                  );
+                })}
               </div>
 
-              <div>
-                <h3>Sessions</h3>
-                {!data?.sessions?.length ? (
-                  <EmptyState
-                    title="No sessions yet"
-                    message="Sessions appear after a class is started or auto-started."
-                  />
-                ) : (
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th scope="col">Batch</th>
-                          <th scope="col">Trainer</th>
-                          <th scope="col">Time</th>
-                          <th scope="col">Attendance</th>
-                          <th scope="col">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data.sessions.map((session) => (
-                          <tr key={String(session.sessionId)}>
-                            <td>{session.batchName}</td>
-                            <td>{session.trainerName}</td>
-                            <td>
-                              {formatTime(session.startTime)}
-                              {session.endTime ? ` – ${formatTime(session.endTime)}` : ""}
-                            </td>
-                            <td>
-                              {session.attendance.rate}% ({session.attendance.present}P /{" "}
-                              {session.attendance.late}L / {session.attendance.absent}A)
-                            </td>
-                            <td>
-                              <span
-                                className={`status-pill ${session.isLive ? "is-live" : "is-ended"}`}
-                              >
-                                {session.isLive ? "Live" : "Ended"}
+              <div className="tracker-search">
+                <i className="bi bi-search" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search batch or trainer..."
+                  aria-label="Search classes"
+                />
+              </div>
+            </div>
+
+            {/* Unified Class Tracker Table */}
+            {filteredRows.length === 0 ? (
+              <EmptyState
+                title={
+                  tracker.length === 0
+                    ? "No classes scheduled or held on this date"
+                    : "No classes match this filter"
+                }
+                message={
+                  tracker.length === 0
+                    ? "No active batches meet on this day and no extra sessions were recorded."
+                    : "Try switching status tabs or clearing your search."
+                }
+              />
+            ) : (
+              <div className="table-wrap">
+                <table className="tracker-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Batch</th>
+                      <th scope="col">Trainer</th>
+                      <th scope="col">Scheduled</th>
+                      <th scope="col">Actual Start – End</th>
+                      <th scope="col">Duration</th>
+                      <th scope="col">Attendance</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredRows.map((row) => {
+                      const meta = STATUS_META[row.status] || STATUS_META.upcoming;
+                      const isLive = row.status === "live";
+                      const attended = row.attendance
+                        ? (row.attendance.present || 0) + (row.attendance.late || 0)
+                        : 0;
+                      const totalAtt = row.attendance?.total ?? row.studentCount ?? 0;
+
+                      return (
+                        <tr key={row.rowId} className={isLive ? "row-is-live" : ""}>
+                          <td>
+                            <div className="cell-batch">
+                              {row.batchId ? (
+                                <Link
+                                  to={`/admin/batches/${row.batchId}`}
+                                  className="batch-link"
+                                >
+                                  {row.batchName}
+                                </Link>
+                              ) : (
+                                <strong>{row.batchName}</strong>
+                              )}
+                              <span className="cell-sub">
+                                {row.studentCount} student{row.studentCount === 1 ? "" : "s"}
+                                {row.isExtraSession ? " · Extra class" : ""}
                               </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                            </div>
+                          </td>
+
+                          <td>{row.trainerName || "—"}</td>
+
+                          <td>
+                            <span className="timing-text">{row.scheduledTiming || "—"}</span>
+                          </td>
+
+                          <td>
+                            {row.startTime ? (
+                              <div className="cell-actual">
+                                <span>
+                                  {formatTime(row.startTime)}
+                                  {row.endTime
+                                    ? ` – ${formatTime(row.endTime)}`
+                                    : " – Live now"}
+                                </span>
+                                {row.lateMinutes > 0 ? (
+                                  <em className="late-tag">
+                                    Started {row.lateMinutes}m late
+                                  </em>
+                                ) : null}
+                              </div>
+                            ) : row.status === "missed" ? (
+                              <span className="muted-tag">Not started</span>
+                            ) : row.notStartedInWindow ? (
+                              <em className="late-tag">Waiting to start</em>
+                            ) : (
+                              <span className="muted-tag">—</span>
+                            )}
+                          </td>
+
+                          <td>{formatDuration(row.durationMinutes, isLive)}</td>
+
+                          <td>
+                            {row.attendance ? (
+                              <div className="cell-att">
+                                <strong>{row.attendance.rate}%</strong>
+                                <span>
+                                  {attended}/{totalAtt} ({row.attendance.present}P ·{" "}
+                                  {row.attendance.late}L · {row.attendance.absent}A)
+                                </span>
+                              </div>
+                            ) : row.status === "missed" ? (
+                              <span className="muted-tag">0/{totalAtt} (0%)</span>
+                            ) : (
+                              <span className="muted-tag">—</span>
+                            )}
+                          </td>
+
+                          <td>
+                            <span className={`status-pill ${meta.cls}`}>
+                              {isLive ? (
+                                <span className="live-dot" />
+                              ) : (
+                                <i className={`bi ${meta.icon}`} aria-hidden="true" />
+                              )}
+                              {meta.label}
+                            </span>
+                          </td>
+
+                          <td>
+                            <div className="row-actions">
+                              {isLive && row.meetLink ? (
+                                <a
+                                  href={row.meetLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="action-btn action-btn--live"
+                                >
+                                  <i className="bi bi-camera-video-fill" aria-hidden="true" />
+                                  Join Meet
+                                </a>
+                              ) : row.batchId ? (
+                                <Link
+                                  to={`/admin/batches/${row.batchId}`}
+                                  className="action-btn"
+                                >
+                                  View Batch
+                                </Link>
+                              ) : (
+                                "—"
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            </div>
+            )}
           </>
         )}
       </section>

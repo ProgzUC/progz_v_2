@@ -1,5 +1,5 @@
 .trainer-daily-page {
-  padding: calc(var(--navbar-height, 70px) + 28px) 24px 48px;
+  padding: 24px 24px 48px;
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
@@ -66,22 +66,24 @@
 .tdr-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
+  gap: 12px;
   margin-bottom: 18px;
-  padding: 14px 4px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
 }
 
 .tdr-kpis article {
-  padding: 8px 16px;
+  padding: 16px;
   min-width: 0;
-  border-right: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
 }
 
 .tdr-kpis article:last-child {
-  border-right: none;
+  border-right: 1px solid var(--color-border);
 }
 
 .tdr-kpis span {
@@ -164,8 +166,8 @@
   border-radius: 10px;
   min-height: 36px;
   padding: 8px 14px;
-  background: #0f766e;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
   font: inherit;
   font-size: 13px;
   font-weight: 650;
@@ -173,7 +175,7 @@
 }
 
 .tdr-join-btn:hover {
-  background: #0d9488;
+  background: var(--color-primary-hover);
 }
 
 .tdr-join-btn--sm {
@@ -262,7 +264,7 @@
 
 @media (max-width: 900px) {
   .trainer-daily-page {
-    padding: calc(var(--navbar-height, 70px) + 16px) 16px 40px;
+    padding: 16px 16px 40px;
   }
 
   .tdr-hero {
@@ -275,12 +277,8 @@
     grid-template-columns: 1fr;
   }
 
-  .tdr-kpis article {
-    border-right: none;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
+  .tdr-kpis article,
   .tdr-kpis article:last-child {
-    border-bottom: none;
+    border: 1px solid var(--color-border);
   }
 }

@@ -5,11 +5,11 @@
    ============================================================ */
 .profile-root {
     background-color: var(--color-bg);
-    min-height: 100vh;
+    min-height: calc(100vh - var(--student-topbar-height, 72px));
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: var(--page-top-offset) 0 0;
+    padding: 0;
     margin-top: 0;
     overflow-x: hidden;
     font-family: var(--font-family-base), sans-serif;
@@ -17,24 +17,25 @@
 
 .profile-container-outer {
     width: 100%;
-    max-width: 1120px;
-    padding: 32px 24px 60px;
+    max-width: 1200px;
+    padding: 24px 24px 48px;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 18px;
+    box-sizing: border-box;
 }
 
 /* ============================================================
-   TRAINER-MATCHED HERO + DETAIL CARDS
+   CLEAN WORKSPACE HERO + DETAIL CARDS
    ============================================================ */
 .sp-hero-card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(120deg, rgba(209, 250, 229, 0.55) 0%, #ffffff 38%, #ffffff 100%);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 24px;
-    padding: 28px 32px 10px;
-    box-shadow: 0 10px 32px rgba(11, 61, 46, 0.07);
+    border-radius: 18px;
+    padding: 24px 26px 20px;
+    box-shadow: var(--shadow-xs);
 }
 
 .sp-hero-top {
@@ -42,19 +43,19 @@
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: 22px;
-    padding-bottom: 22px;
+    gap: 20px;
+    padding-bottom: 20px;
 }
 
 .sp-avatar-wrapper {
     position: relative;
-    width: 104px;
-    height: 104px;
+    width: 80px;
+    height: 80px;
     flex-shrink: 0;
-    padding: 4px;
+    padding: 3px;
     border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px var(--color-primary-muted), 0 8px 24px rgba(11, 61, 46, 0.18);
+    background: var(--color-surface);
+    border: 2px solid var(--color-primary-muted);
 }
 
 .sp-avatar-image,
@@ -69,12 +70,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.4rem;
+    font-size: 1.9rem;
     font-weight: 800;
-    color: #ffffff;
+    color: var(--color-text-on-primary);
     background: var(--color-primary);
     text-transform: uppercase;
-    letter-spacing: -1px;
+    letter-spacing: -0.5px;
 }
 
 .sp-hero-identity {
@@ -87,23 +88,24 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 .sp-profile-name {
-    font-size: 1.85rem;
+    font-size: 1.55rem;
     font-weight: 800;
     color: var(--color-text);
     margin: 0;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.02em;
 }
 
 .sp-role-badge {
-    background-color: var(--color-primary-soft);
+    background-color: var(--color-primary-light);
     color: var(--color-primary);
-    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-border);
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -151,34 +153,62 @@
 
 .sp-hero-actions {
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: 10px;
     margin-left: auto;
     flex-shrink: 0;
-    min-width: 168px;
+    flex-wrap: wrap;
 }
 
-.sp-edit-btn,
-.sp-security-btn {
-    background-color: transparent !important;
-    color: var(--color-primary) !important;
-    border: 1.5px solid var(--color-primary) !important;
-    padding: 0.65rem 1.15rem;
+.sp-edit-btn {
+    background-color: var(--color-primary) !important;
+    color: var(--color-text-on-primary) !important;
+    border: 1px solid var(--color-primary) !important;
+    padding: 0 16px;
+    min-height: 40px;
     border-radius: 12px;
-    font-weight: 600;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-direction: row;
-    gap: 0.5rem;
+    gap: 8px;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 13.5px;
     white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: filter 0.16s ease, background 0.16s ease;
     box-shadow: none !important;
-    width: 100%;
     line-height: 1;
+}
+
+.sp-edit-btn:hover {
+    filter: brightness(1.06);
+}
+
+.sp-security-btn {
+    background-color: var(--color-bg) !important;
+    color: var(--color-text) !important;
+    border: 1px solid var(--color-border) !important;
+    padding: 0 16px;
+    min-height: 40px;
+    border-radius: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 13.5px;
+    white-space: nowrap;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    box-shadow: none !important;
+    line-height: 1;
+}
+
+.sp-security-btn:hover {
+    background-color: var(--color-primary-light) !important;
+    border-color: var(--color-primary-muted) !important;
+    color: var(--color-primary) !important;
 }
 
 .sp-edit-btn svg,
@@ -187,20 +217,14 @@
     flex-shrink: 0;
 }
 
-.sp-edit-btn:hover,
-.sp-security-btn:hover {
-    background-color: var(--color-primary-soft) !important;
-    color: var(--color-primary) !important;
-}
-
 .sp-hero-stats {
     position: relative;
     z-index: 1;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    padding: 16px 0 14px;
-    border-top: 1px solid #e7f3ed;
+    gap: 12px;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--color-border);
 }
 
 .sp-hero-stat {
@@ -208,15 +232,18 @@
     align-items: center;
     gap: 12px;
     min-width: 0;
-    padding: 6px 8px 6px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
 }
 
 .sp-details-section {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 20px;
-    padding: 1.4rem 1.5rem 1.5rem;
-    box-shadow: 0 8px 24px rgba(11, 61, 46, 0.04);
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow-xs);
 }
 
 .sp-section-header {

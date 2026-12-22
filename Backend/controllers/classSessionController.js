@@ -57,6 +57,50 @@ function assertGoogleMeetLink(batch, res) {
     return true;
 }
 
+function normalizeCurrentTopic(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const moduleIndex = Number(raw.moduleIndex);
+    const sectionIndex = Number(raw.sectionIndex);
+    const topicTitle = String(raw.topicTitle || raw.title || "").trim();
+    if (!Number.isFinite(moduleIndex) || !Number.isFinite(sectionIndex) || !topicTitle) {
+        return null;
+    }
+    return {
+        courseId: raw.courseId || null,
+        courseName: String(raw.courseName || "").trim(),
+        moduleIndex,
+        sectionIndex,
+        moduleTitle: String(raw.moduleTitle || "").trim(),
+        topicTitle,
+        selectedAt: new Date(),
+    };
+}
+
+function topicKey(topic) {
+    return `${topic?.courseId || ""}:${topic?.moduleIndex}:${topic?.sectionIndex}`;
+}
+
+function applyCurrentTopic(session, topicPayload) {
+    const topic = normalizeCurrentTopic(topicPayload);
+    if (!topic) return false;
+    session.currentTopic = topic;
+    if (!Array.isArray(session.topicsCovered)) session.topicsCovered = [];
+    const key = topicKey(topic);
+    const already = session.topicsCovered.some((t) => topicKey(t) === key);
+    if (!already) {
+        session.topicsCovered.push({
+            courseId: topic.courseId,
+            courseName: topic.courseName,
+            moduleIndex: topic.moduleIndex,
+            sectionIndex: topic.sectionIndex,
+            moduleTitle: topic.moduleTitle,
+            topicTitle: topic.topicTitle,
+            startedAt: topic.selectedAt || new Date(),
+        });
+    }
+    return true;
+}
+
 /**
  * @desc    Start a new class session
  * @route   POST /api/class-session/start
@@ -129,7 +173,7 @@ export async function startClass(req, res) {
  */
 export async function joinClass(req, res) {
     try {
-        const { batchId } = req.body;
+        const { batchId, currentTopic } = req.body;
         const userId = req.user.id;
         const role = req.user.role;
 
@@ -156,6 +200,8 @@ export async function joinClass(req, res) {
             }
 
             let session = await ClassSession.findOne({ batch: batchId, endTime: null });
+            const topic = normalizeCurrentTopic(currentTopic);
+            let created = false;
 
             if (!session) {
                 session = await ClassSession.create({
@@ -165,10 +211,22 @@ export async function joinClass(req, res) {
                     startTime: now,
                     trainerJoinedAt: now,
                     attendance: buildRoster(batch),
+                    topicsCovered: [],
                 });
-            } else if (!session.trainerJoinedAt) {
-                session.trainerJoinedAt = now;
-                await session.save();
+                if (topic) applyCurrentTopic(session, topic);
+                if (topic) await session.save();
+                created = true;
+            } else {
+                let dirty = false;
+                if (!session.trainerJoinedAt) {
+                    session.trainerJoinedAt = now;
+                    dirty = true;
+                }
+                if (topic) {
+                    applyCurrentTopic(session, topic);
+                    dirty = true;
+                }
+                if (dirty) await session.save();
             }
 
             const populated = await populateSession(session._id);
@@ -177,6 +235,7 @@ export async function joinClass(req, res) {
                 role: "trainer",
                 joinedAt: populated.trainerJoinedAt,
                 session: populated,
+                created,
             });
         }
 
@@ -224,6 +283,44 @@ export async function joinClass(req, res) {
     } catch (error) {
         console.error("Join class error:", error);
         res.status(500).json({ message: "Failed to join class" });
+    }
+}
+
+/**
+ * @desc    Update the topic being taught in a live session (no new Meet)
+ * @route   PATCH /api/class-session/:id/topic
+ * @access  Private (Trainer)
+ */
+export async function updateSessionTopic(req, res) {
+    try {
+        const { id } = req.params;
+        const topic = normalizeCurrentTopic(req.body?.currentTopic || req.body);
+
+        if (!topic) {
+            return res.status(400).json({
+                message: "currentTopic with moduleIndex, sectionIndex, and topicTitle is required",
+            });
+        }
+
+        const session = await ClassSession.findById(id);
+        if (!session) {
+            return res.status(404).json({ message: "Class session not found" });
+        }
+        if (String(session.trainer) !== String(req.user.id)) {
+            return res.status(403).json({ message: "Not authorized to modify this session" });
+        }
+        if (session.endTime) {
+            return res.status(400).json({ message: "Class session already ended" });
+        }
+
+        applyCurrentTopic(session, topic);
+        await session.save();
+
+        const populated = await populateSession(session._id);
+        return res.json({ session: populated, currentTopic: populated.currentTopic });
+    } catch (error) {
+        console.error("Update session topic error:", error);
+        res.status(500).json({ message: "Failed to update session topic" });
     }
 }
 
@@ -357,10 +454,39 @@ export async function endClass(req, res) {
             nextClassAt = null;
         }
 
+        const attendanceRows = populatedSession?.attendance || [];
+        const presentCount = attendanceRows.filter((a) => a.status === "Present").length;
+        const lateCount = attendanceRows.filter((a) => a.status === "Late").length;
+        const absentCount = attendanceRows.filter((a) => a.status === "Absent").length;
+        const joinedCount = presentCount + lateCount;
+        const totalStudents = attendanceRows.length;
+        const hours = Math.floor(duration / 60);
+        const mins = duration % 60;
+        const durationLabel =
+            hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+
         res.json({
             ...populatedSession,
             duration: `${duration} minutes`,
+            durationMinutes: duration,
+            durationLabel,
             nextClassAt,
+            summary: {
+                attendance: {
+                    present: presentCount,
+                    late: lateCount,
+                    absent: absentCount,
+                    joined: joinedCount,
+                    total: totalStudents,
+                    percent:
+                        totalStudents > 0
+                            ? Math.round((joinedCount / totalStudents) * 100)
+                            : 0,
+                },
+                topicsCovered: populatedSession?.topicsCovered || [],
+                startTime: populatedSession?.startTime,
+                endTime: populatedSession?.endTime,
+            },
             ...meetSessionEnrichment(populatedSession),
         });
     } catch (error) {

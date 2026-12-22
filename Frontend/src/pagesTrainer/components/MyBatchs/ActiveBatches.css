@@ -17,18 +17,21 @@
 .tb-statbar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  gap: 12px;
   margin-bottom: 28px;
-  padding: 8px;
-  background: var(--color-primary-gradient);
-  border-radius: 24px;
-  box-shadow: var(--shadow-md);
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .tb-statbar article {
   padding: 18px 20px;
-  border-radius: 18px;
-  color: var(--color-text-on-primary);
+  border-radius: 16px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
   animation: tbRise 0.7s ease both;
 }
 
@@ -56,7 +59,7 @@
   margin-top: 6px;
   font-size: 13px;
   font-weight: 700;
-  opacity: 0.82;
+  color: var(--color-text-secondary);
 }
 
 .tb-section-head {

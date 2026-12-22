@@ -5,8 +5,20 @@ export const startClass = (batchId) =>
     axiosInstance.post("/class-session/start", { batchId }).then(res => res.data);
 
 // Join class (records join time; trainer auto-starts; returns Google Meet link)
-export const joinClass = (batchId) =>
-    axiosInstance.post("/class-session/join", { batchId }).then(res => res.data);
+// Optional currentTopic attaches the curriculum topic for this live session.
+export const joinClass = (batchId, currentTopic) =>
+    axiosInstance
+        .post("/class-session/join", {
+            batchId,
+            ...(currentTopic ? { currentTopic } : {}),
+        })
+        .then((res) => res.data);
+
+/** Update topic on an existing live session without creating a new Meet */
+export const updateSessionTopic = (sessionId, currentTopic) =>
+    axiosInstance
+        .patch(`/class-session/${sessionId}/topic`, { currentTopic })
+        .then((res) => res.data);
 
 // Mark attendance for students in a session
 export const markAttendance = (sessionId, attendance) =>

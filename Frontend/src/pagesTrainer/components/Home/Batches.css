@@ -118,6 +118,104 @@
     box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
 }
 
+.td-live--banner {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-on-primary);
+}
+
+.td-live--banner .td-eyebrow,
+.td-live--banner .td-section-title,
+.td-live--banner .td-live-course,
+.td-live--banner .td-live-schedule-label,
+.td-live--banner .td-live-schedule strong,
+.td-live--banner .td-live-next,
+.td-live--banner .td-live-empty,
+.td-live--banner .td-live-empty strong,
+.td-live--banner .td-live-empty p {
+    color: var(--color-text-on-primary);
+}
+
+.td-live--banner .td-live-icon {
+    background: color-mix(in srgb, var(--color-primary-bright) 28%, transparent);
+    color: #fff;
+}
+
+.td-live--banner .td-live-badge {
+    background: color-mix(in srgb, #fff 14%, transparent);
+    color: #fff;
+}
+
+.td-live--banner .td-live-batch {
+    background: color-mix(in srgb, #fff 12%, transparent);
+    color: #fff;
+}
+
+.td-live--banner .td-live-schedule,
+.td-live--banner .td-live-empty {
+    background: color-mix(in srgb, #fff 8%, transparent);
+    border-color: color-mix(in srgb, #fff 16%, transparent);
+}
+
+.td-live--banner .td-btn-primary {
+    background: var(--color-primary-bright);
+    color: #fff;
+}
+
+.td-live--banner .td-btn-ghost {
+    background: transparent;
+    color: #fff;
+    border-color: color-mix(in srgb, #fff 35%, transparent);
+}
+
+.td-batch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.td-batch-row {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1.4fr) minmax(140px, 0.7fr) auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.td-batch-row:hover {
+    border-color: var(--color-primary-muted);
+    background: var(--color-surface);
+}
+
+.td-batch-row .td-batch-copy p {
+    min-height: 0;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+}
+
+.td-batch-row .td-batch-go {
+    white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+    .td-batch-row {
+        grid-template-columns: 42px minmax(0, 1fr);
+    }
+
+    .td-batch-row .td-batch-progress,
+    .td-batch-row .td-batch-go {
+        grid-column: 2;
+    }
+}
+
 .td-live-head {
     display: flex;
     align-items: center;

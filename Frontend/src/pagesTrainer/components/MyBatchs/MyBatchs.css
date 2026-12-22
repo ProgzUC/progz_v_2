@@ -1,7 +1,7 @@
 .tb-page {
     min-height: 100vh;
     /* Clear fixed trainer navbar so stats numbers are not clipped */
-    padding: calc(var(--navbar-height, 70px) + 24px) 24px 72px;
+    padding: 24px 24px 72px;
     background: var(--color-bg);
     box-sizing: border-box;
 }
@@ -10,6 +10,25 @@
     max-width: var(--container-wide);
     margin-left: auto;
     margin-right: auto;
+}
+
+.tb-page-head {
+    margin-bottom: 18px;
+}
+
+.tb-page-head p {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary-bright);
+}
+
+.tb-page-head h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--color-text);
 }
 
 .tb-hero {
@@ -72,7 +91,7 @@
 
 @media (max-width: 768px) {
     .tb-page {
-        padding: calc(var(--navbar-height, 70px) + 16px) 16px 48px;
+        padding: 16px 16px 48px;
     }
 
     .tb-hero {

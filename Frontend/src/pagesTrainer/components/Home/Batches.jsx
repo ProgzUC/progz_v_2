@@ -62,7 +62,7 @@ const Active = ({ data }) => {
     return (
         <section className="trainer-dashboard-stack">
             {/* 1. Featured Live Session */}
-            <article className="td-live">
+            <article className="td-live td-live--banner">
                 <header className="td-live-head">
                     <div className="td-live-brand">
                         <span className="td-live-icon" aria-hidden="true">
@@ -170,7 +170,7 @@ const Active = ({ data }) => {
                         No active batch yet. Assigned classes will appear here.
                     </p>
                 ) : (
-                    <div className="td-batch-grid">
+                    <div className="td-batch-list">
                         {previewBatches.map((batch) => {
                             const pct = Number(batch.completionPercentage) || 0;
                             const students = Number(batch.studentsCount) || 0;
@@ -179,41 +179,37 @@ const Active = ({ data }) => {
                                 <button
                                     key={batch.batchId}
                                     type="button"
-                                    className="td-batch-card"
+                                    className="td-batch-row"
                                     onClick={() => {
                                         if (!batch.batchId) return;
                                         navigate(`/trainer-dashboard/batches/${batch.batchId}`);
                                     }}
                                     aria-label={`Open ${batch.batchName}`}
                                 >
-                                    <div className="td-batch-top">
-                                        <span className="td-batch-avatar" aria-hidden="true">
-                                            {getBatchInitials(batch.batchName)}
-                                        </span>
-                                        <div className="td-batch-copy">
-                                            <div className="td-batch-title-row">
-                                                <h3>{batch.batchName}</h3>
-                                                <span className="td-status">Active</span>
-                                            </div>
-                                            {batch.courseName ? (
-                                                <p title={batch.courseName}>{batch.courseName}</p>
+                                    <span className="td-batch-avatar" aria-hidden="true">
+                                        {getBatchInitials(batch.batchName)}
+                                    </span>
+                                    <div className="td-batch-copy">
+                                        <div className="td-batch-title-row">
+                                            <h3>{batch.batchName}</h3>
+                                            <span className="td-status">Active</span>
+                                        </div>
+                                        {batch.courseName ? (
+                                            <p title={batch.courseName}>{batch.courseName}</p>
+                                        ) : null}
+                                        <div className="td-batch-meta">
+                                            <span>
+                                                <BsPeople aria-hidden="true" />
+                                                {students} {students === 1 ? 'student' : 'students'}
+                                            </span>
+                                            {batch.timing ? (
+                                                <span>
+                                                    <HiOutlineClock aria-hidden="true" />
+                                                    {batch.timing}
+                                                </span>
                                             ) : null}
                                         </div>
                                     </div>
-
-                                    <div className="td-batch-meta">
-                                        <span>
-                                            <BsPeople aria-hidden="true" />
-                                            {students} {students === 1 ? 'student' : 'students'}
-                                        </span>
-                                        {batch.timing ? (
-                                            <span>
-                                                <HiOutlineClock aria-hidden="true" />
-                                                {batch.timing}
-                                            </span>
-                                        ) : null}
-                                    </div>
-
                                     <div className="td-batch-progress">
                                         <div className="td-batch-progress-label">
                                             <span>Completion</span>
@@ -229,7 +225,6 @@ const Active = ({ data }) => {
                                             <span style={{ width: `${pct}%` }} />
                                         </div>
                                     </div>
-
                                     <span className="td-batch-go">
                                         Open batch
                                         <BsArrowRight aria-hidden="true" />

@@ -1,5 +1,5 @@
 .batch-details-container {
-    padding: calc(70px + var(--trainer-spacing-xl)) var(--trainer-spacing-lg) var(--trainer-spacing-xl);
+    padding: 24px var(--trainer-spacing-lg) var(--trainer-spacing-xl);
     background-color: var(--trainer-page-bg);
     min-height: 100vh;
     font-family: var(--font-family-base), sans-serif;
@@ -15,6 +15,11 @@
     gap: var(--trainer-spacing-md);
     margin-bottom: var(--trainer-spacing-lg);
     min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
 }
 
 .details-header-row {
@@ -33,10 +38,11 @@
 }
 
 .header-title {
-    font-size: 32px;
-    font-weight: 600;
+    font-size: 26px;
+    font-weight: 800;
     margin: 0;
     color: var(--trainer-text);
+    letter-spacing: -0.03em;
 }
 
 .details-header-actions {
@@ -119,9 +125,12 @@
 /* Batch Tabs */
 .batch-tabs {
     display: flex;
-    gap: var(--trainer-spacing-md);
+    gap: 8px;
     margin-bottom: var(--trainer-spacing-lg);
-    border-bottom: 1px solid var(--trainer-border);
+    padding: 6px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
     overflow-x: auto;
     white-space: nowrap;
 }
@@ -129,26 +138,27 @@
 .batch-tab {
     background: transparent;
     border: none;
-    padding: 14px 18px;
-    min-height: 48px;
-    font-size: 15px;
+    padding: 10px 14px;
+    min-height: 40px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--trainer-text-muted);
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 8px;
-    border-bottom: 2px solid transparent;
+    border-radius: 10px;
     transition: var(--trainer-transition);
 }
 
 .batch-tab:hover {
     color: var(--trainer-text);
+    background: var(--color-bg);
 }
 
 .batch-tab.active {
-    color: var(--trainer-primary);
-    border-bottom-color: var(--trainer-primary);
+    color: var(--color-text-on-primary);
+    background: var(--color-primary);
 }
 
 /* Stats Row */
@@ -983,7 +993,7 @@
 
 @media (max-width: 480px) {
     .batch-details-container {
-        padding: calc(70px + var(--trainer-spacing-md)) var(--trainer-spacing-sm) var(--trainer-spacing-lg);
+        padding: 16px var(--trainer-spacing-sm) var(--trainer-spacing-lg);
     }
 
     .details-header {
@@ -1006,7 +1016,7 @@
 
 /* Error state */
 .batch-details-container .error-message {
-    padding: calc(70px + 40px) var(--trainer-spacing-lg) 40px;
+    padding: 40px var(--trainer-spacing-lg) 40px;
     text-align: center;
     color: var(--trainer-text-muted);
     font-size: 14px;

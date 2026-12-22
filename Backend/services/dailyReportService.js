@@ -43,6 +43,39 @@ export const resolveReportDay = (dateInput, timeZone = "Asia/Kolkata") => {
   return { dateKey, startUtc, endUtc, weekday, timeZone, year, month, day };
 };
 
+/** Parse "HH:mm" or "h:mm AM/PM" on a given IST dateKey into a UTC Date */
+const parseScheduleTimeOnDay = (dateKey, timeStr) => {
+  if (!timeStr || typeof timeStr !== "string") return null;
+  const trimmed = timeStr.trim();
+  const m12 = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(trimmed);
+  let hours = null;
+  let minutes = null;
+  if (m12) {
+    hours = Number(m12[1]) % 12;
+    if (m12[3].toUpperCase() === "PM") hours += 12;
+    minutes = Number(m12[2]);
+  } else {
+    const m24 = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
+    if (!m24) return null;
+    hours = Number(m24[1]);
+    minutes = Number(m24[2]);
+  }
+  if (
+    Number.isNaN(hours) ||
+    Number.isNaN(minutes) ||
+    hours < 0 ||
+    hours > 23 ||
+    minutes < 0 ||
+    minutes > 59
+  ) {
+    return null;
+  }
+  const hh = String(hours).padStart(2, "0");
+  const mm = String(minutes).padStart(2, "0");
+  const d = new Date(`${dateKey}T${hh}:${mm}:00+05:30`);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
 const sessionDateKey = (session, timeZone) => {
   const when = session.startTime || session.date;
   if (!when) return null;
@@ -70,18 +103,26 @@ const summarizeAttendance = (attendance = []) => {
   };
 };
 
-const mapSessionRow = (session, timeZone) => {
+const mapSessionRow = (session, now = new Date()) => {
   const summary = summarizeAttendance(session.attendance || []);
   let durationMinutes = null;
   if (session.startTime && session.endTime) {
-    durationMinutes = Math.round(
-      (new Date(session.endTime) - new Date(session.startTime)) / 60000
+    durationMinutes = Math.max(
+      0,
+      Math.round((new Date(session.endTime) - new Date(session.startTime)) / 60000)
+    );
+  } else if (session.startTime && !session.endTime) {
+    durationMinutes = Math.max(
+      0,
+      Math.round((now - new Date(session.startTime)) / 60000)
     );
   }
   return {
     sessionId: session._id,
     batchId: session.batch?._id || session.batch,
     batchName: session.batch?.name || "Batch",
+    meetLink: session.batch?.meetLink || "",
+    classTiming: session.batch?.classTiming || null,
     trainerId: session.trainer?._id || session.trainer,
     trainerName: session.trainer?.name || "Trainer",
     startTime: session.startTime,
@@ -97,7 +138,9 @@ const mapSessionRow = (session, timeZone) => {
  * @param {{ date?: string, trainerId?: string, studentId?: string }} opts
  */
 export async function buildDailyReport(opts = {}) {
+  const now = new Date();
   const { dateKey, startUtc, endUtc, weekday, timeZone } = resolveReportDay(opts.date);
+  const todayKey = resolveReportDay(null, timeZone).dateKey;
   const trainerId = opts.trainerId ? String(opts.trainerId) : null;
   const studentId = opts.studentId ? String(opts.studentId) : null;
 
@@ -122,6 +165,7 @@ export async function buildDailyReport(opts = {}) {
       batchId: b._id,
       batchName: b.name,
       status: b.status,
+      classTiming: b.classTiming || null,
       timing: b.classTiming
         ? `${b.classTiming.startTime || ""}${b.classTiming.endTime ? `–${b.classTiming.endTime}` : ""}`
         : "",
@@ -151,7 +195,7 @@ export async function buildDailyReport(opts = {}) {
   }
 
   let sessions = await ClassSession.find(sessionQuery)
-    .populate("batch", "name")
+    .populate("batch", "name meetLink classTiming")
     .populate("trainer", "name email")
     .populate("attendance.student", "name email")
     .sort({ startTime: 1 })
@@ -166,7 +210,153 @@ export async function buildDailyReport(opts = {}) {
     );
   }
 
-  const sessionRows = sessions.map((s) => mapSessionRow(s, timeZone));
+  const sessionRows = sessions.map((s) => mapSessionRow(s, now));
+
+  // Build unified tracker combining scheduled batches + actual sessions
+  const sessionsByBatch = new Map();
+  for (const row of sessionRows) {
+    const key = String(row.batchId || "");
+    if (!sessionsByBatch.has(key)) sessionsByBatch.set(key, []);
+    sessionsByBatch.get(key).push(row);
+  }
+
+  const matchedSessionIds = new Set();
+  const tracker = [];
+
+  for (const batch of scheduledBatches) {
+    const bKey = String(batch.batchId);
+    const batchSessions = sessionsByBatch.get(bKey) || [];
+    const scheduledStartUtc = parseScheduleTimeOnDay(dateKey, batch.classTiming?.startTime);
+    const scheduledEndUtc = parseScheduleTimeOnDay(dateKey, batch.classTiming?.endTime);
+
+    if (batchSessions.length > 0) {
+      for (const s of batchSessions) {
+        matchedSessionIds.add(String(s.sessionId));
+        let lateMinutes = 0;
+        if (scheduledStartUtc && s.startTime) {
+          const diff = Math.round((new Date(s.startTime) - scheduledStartUtc) / 60000);
+          if (diff >= 5) lateMinutes = diff;
+        }
+        tracker.push({
+          rowId: `session-${s.sessionId}`,
+          batchId: batch.batchId,
+          batchName: batch.batchName,
+          trainerName: s.trainerName || batch.trainers[0] || "—",
+          scheduledTiming: batch.timing || "—",
+          scheduledStartUtc,
+          scheduledEndUtc,
+          sessionId: s.sessionId,
+          startTime: s.startTime,
+          endTime: s.endTime,
+          durationMinutes: s.durationMinutes,
+          lateMinutes,
+          attendance: s.attendance,
+          studentCount: batch.studentCount,
+          meetLink: s.meetLink || batch.meetLink || "",
+          status: s.isLive ? "live" : "completed",
+          notStartedInWindow: false,
+          isExtraSession: false,
+        });
+      }
+    } else {
+      let status = "upcoming";
+      let notStartedInWindow = false;
+      if (dateKey < todayKey) {
+        status = "missed";
+      } else if (dateKey > todayKey) {
+        status = "upcoming";
+      } else {
+        if (scheduledEndUtc && now > scheduledEndUtc) {
+          status = "missed";
+        } else if (scheduledStartUtc && now > scheduledStartUtc) {
+          if (!scheduledEndUtc && now - scheduledStartUtc > 30 * 60000) {
+            status = "missed";
+          } else {
+            status = "upcoming";
+            notStartedInWindow = true;
+          }
+        } else {
+          status = "upcoming";
+        }
+      }
+
+      tracker.push({
+        rowId: `batch-${batch.batchId}`,
+        batchId: batch.batchId,
+        batchName: batch.batchName,
+        trainerName: batch.trainers.length ? batch.trainers.join(", ") : "Unassigned",
+        scheduledTiming: batch.timing || "Timing not set",
+        scheduledStartUtc,
+        scheduledEndUtc,
+        sessionId: null,
+        startTime: null,
+        endTime: null,
+        durationMinutes: null,
+        lateMinutes: 0,
+        attendance: null,
+        studentCount: batch.studentCount,
+        meetLink: batch.meetLink || "",
+        status,
+        notStartedInWindow,
+        isExtraSession: false,
+      });
+    }
+  }
+
+  // Include any ad-hoc / extra sessions whose batch wasn't scheduled for today
+  for (const s of sessionRows) {
+    if (matchedSessionIds.has(String(s.sessionId))) continue;
+    const timing = s.classTiming
+      ? `${s.classTiming.startTime || ""}${s.classTiming.endTime ? `–${s.classTiming.endTime}` : ""}`
+      : "Unscheduled";
+    tracker.push({
+      rowId: `extra-${s.sessionId}`,
+      batchId: s.batchId,
+      batchName: s.batchName,
+      trainerName: s.trainerName || "Trainer",
+      scheduledTiming: timing || "Unscheduled",
+      scheduledStartUtc: null,
+      scheduledEndUtc: null,
+      sessionId: s.sessionId,
+      startTime: s.startTime,
+      endTime: s.endTime,
+      durationMinutes: s.durationMinutes,
+      lateMinutes: 0,
+      attendance: s.attendance,
+      studentCount: s.attendance?.total ?? 0,
+      meetLink: s.meetLink || "",
+      status: s.isLive ? "live" : "completed",
+      notStartedInWindow: false,
+      isExtraSession: true,
+    });
+  }
+
+  // Sort tracker: live first, then delayed/upcoming, then missed, then completed
+  const STATUS_ORDER = { live: 0, upcoming: 1, missed: 2, completed: 3 };
+  tracker.sort((a, b) => {
+    const o = (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9);
+    if (o !== 0) return o;
+    const ta = a.startTime
+      ? new Date(a.startTime).getTime()
+      : a.scheduledStartUtc
+        ? new Date(a.scheduledStartUtc).getTime()
+        : Number.MAX_SAFE_INTEGER;
+    const tb = b.startTime
+      ? new Date(b.startTime).getTime()
+      : b.scheduledStartUtc
+        ? new Date(b.scheduledStartUtc).getTime()
+        : Number.MAX_SAFE_INTEGER;
+    return ta - tb;
+  });
+
+  const trackerSummary = {
+    total: tracker.length,
+    scheduled: scheduledBatches.length,
+    live: tracker.filter((r) => r.status === "live").length,
+    completed: tracker.filter((r) => r.status === "completed").length,
+    upcoming: tracker.filter((r) => r.status === "upcoming").length,
+    missed: tracker.filter((r) => r.status === "missed").length,
+  };
 
   let totals = { present: 0, late: 0, absent: 0, total: 0, sessions: sessionRows.length };
   for (const row of sessionRows) {
@@ -226,9 +416,12 @@ export async function buildDailyReport(opts = {}) {
     dateKey,
     weekday,
     timezone: timeZone,
+    generatedAt: now.toISOString(),
     pendingApprovals,
     scheduledBatches,
     sessions: sessionRows,
+    tracker,
+    trackerSummary,
     totals,
     studentDay,
   };
@@ -241,6 +434,7 @@ export async function buildDailyReportEmailBody(report) {
     `Pending approvals: ${report.pendingApprovals}`,
     `Classes scheduled: ${report.scheduledBatches.length}`,
     `Sessions held: ${report.totals.sessions}`,
+    `Live: ${report.trackerSummary?.live ?? 0} | Completed: ${report.trackerSummary?.completed ?? 0} | Missed: ${report.trackerSummary?.missed ?? 0}`,
     `Attendance today: ${report.totals.rate}% (${report.totals.present + report.totals.late}/${report.totals.total})`,
   ];
 

@@ -17,7 +17,7 @@
     width: 100%;
     background-color: var(--profile-bg);
     min-height: 100vh;
-    padding-top: calc(var(--page-top-offset, 70px) + 1.25rem);
+    padding-top: 1.25rem;
     padding-bottom: 4rem;
     box-sizing: border-box;
 }

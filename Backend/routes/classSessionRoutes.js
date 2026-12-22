@@ -5,6 +5,7 @@ import {
     startClass,
     joinClass,
     markAttendance,
+    updateSessionTopic,
     endClass,
     getClassSessions,
     getStudentAttendance,
@@ -42,6 +43,7 @@ router.get("/health", (req, res) => {
         availableRoutes: [
             "POST /start",
             "POST /join",
+            "PATCH /:id/topic",
             "PATCH /:id/attendance",
             "PATCH /:id/end",
             "GET /batch/:batchId",
@@ -97,6 +99,8 @@ router.post("/join", protect, authorizeRoles("trainer", "student"), submissionRa
  *       200:
  *         description: Attendance marked
  */
+router.patch("/:id/topic", protect, authorizeRoles("trainer"), updateSessionTopic);
+
 router.patch("/:id/attendance", protect, authorizeRoles("trainer"), markAttendance);
 
 /**

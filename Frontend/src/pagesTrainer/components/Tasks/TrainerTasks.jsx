@@ -48,37 +48,41 @@ export default function TrainerTasks() {
             icon="bi-journal-check"
           />
         ) : (
-          <div className="trainer-tasks-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Task</th>
-                  <th>Batch</th>
-                  <th>Due</th>
-                  <th>Submitted</th>
-                  <th>Pending</th>
-                  <th>Overdue</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row._id}>
-                    <td>
-                      <strong>{row.title}</strong>
-                    </td>
-                    <td>{row.batch?.name || "—"}</td>
-                    <td>{formatDue(row.dueAt)}</td>
-                    <td>{row.stats?.submitted ?? 0}</td>
-                    <td>{row.stats?.pending ?? 0}</td>
-                    <td>{row.stats?.overdue ?? 0}</td>
-                    <td>
-                      <Link to={`/trainer-dashboard/tasks/${row._id}`}>View</Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="trainer-tasks-board">
+            {[
+              { key: "pending", title: "Pending", match: (row) => (row.stats?.pending ?? 0) > 0 && (row.stats?.overdue ?? 0) === 0 },
+              { key: "submitted", title: "Submitted", match: (row) => (row.stats?.pending ?? 0) === 0 && (row.stats?.overdue ?? 0) === 0 },
+              { key: "overdue", title: "Overdue", match: (row) => (row.stats?.overdue ?? 0) > 0 },
+            ].map((column) => {
+              const items = rows.filter(column.match);
+              return (
+                <section key={column.key} className={`trainer-tasks-column trainer-tasks-column--${column.key}`}>
+                  <header>
+                    <h2>{column.title}</h2>
+                    <span>{items.length}</span>
+                  </header>
+                  <div className="trainer-tasks-column-list">
+                    {items.length === 0 ? (
+                      <p className="trainer-tasks-column-empty">No tasks</p>
+                    ) : (
+                      items.map((row) => (
+                        <article key={row._id} className="trainer-task-card">
+                          <strong>{row.title}</strong>
+                          <p>{row.batch?.name || "—"}</p>
+                          <div className="trainer-task-card-meta">
+                            <span>Due {formatDue(row.dueAt)}</span>
+                            <span>{row.stats?.submitted ?? 0} submitted</span>
+                            <span>{row.stats?.pending ?? 0} pending</span>
+                            <span>{row.stats?.overdue ?? 0} overdue</span>
+                          </div>
+                          <Link to={`/trainer-dashboard/tasks/${row._id}`}>View</Link>
+                        </article>
+                      ))
+                    )}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         )}
       </section>

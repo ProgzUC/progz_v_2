@@ -3,6 +3,7 @@ import {
     startClass,
     joinClass,
     markAttendance,
+    updateSessionTopic,
     endClass,
     getClassSessions,
     getBatchAttendanceReport,
@@ -31,10 +32,32 @@ export const useJoinClass = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (batchId) => joinClass(batchId),
+        mutationFn: (payload) => {
+            if (payload && typeof payload === "object" && payload.batchId) {
+                return joinClass(payload.batchId, payload.currentTopic);
+            }
+            return joinClass(payload);
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["classSessions"] });
             queryClient.invalidateQueries({ queryKey: ["studentAttendance"] });
+        },
+    });
+};
+
+export const useUpdateSessionTopic = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ sessionId, currentTopic }) =>
+            updateSessionTopic(sessionId, currentTopic),
+        onSuccess: (_data, variables) => {
+            queryClient.invalidateQueries({ queryKey: ["classSessions"] });
+            if (variables?.sessionId) {
+                queryClient.invalidateQueries({
+                    queryKey: ["classSession", variables.sessionId],
+                });
+            }
         },
     });
 };

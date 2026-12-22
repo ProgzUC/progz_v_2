@@ -374,17 +374,19 @@ export default function MyCourses() {
     const [viewLesson, setViewLesson] = useState(null);
     const openedContinueKey = useRef("");
 
-    // Get selected course from the source of truth
-    const selectedCourse = courses.find(
-        (c) => String(c.courseId) === String(selectedCourseId) || String(c.id) === String(selectedCourseId) || String(c._id) === String(selectedCourseId)
-    ) || courses[0];
+    // Get selected course from the source of truth (null means show enrolled courses grid first)
+    const selectedCourse = selectedCourseId
+        ? courses.find(
+            (c) => String(c.courseId) === String(selectedCourseId) || String(c.id) === String(selectedCourseId) || String(c._id) === String(selectedCourseId)
+        ) || null
+        : null;
 
     // Fetch details for selected course to get modules/sections
     const { data: courseDetails, isLoading: detailsLoading } = useCourseProgress(selectedCourse?.courseId);
 
     const location = useLocation();
 
-    // Sync selectedCourseId from location state or initial load
+    // Sync selectedCourseId from location state (reset shows course list; courseId opens curriculum directly)
     React.useEffect(() => {
         if (courses.length > 0) {
             const state = location.state;
@@ -396,16 +398,15 @@ export default function MyCourses() {
             );
 
             if (isReset) {
+                setSelectedCourseId(null);
+                setViewLesson(null);
                 setShowMobileDetails(false);
             } else if (stateCourseId && findCourseIndex(stateCourseId) !== -1) {
                 setSelectedCourseId(stateCourseId);
                 setShowMobileDetails(true);
-            } else if (!selectedCourseId) {
-                setSelectedCourseId(courses[0].courseId || courses[0].id || courses[0]._id);
-                setShowMobileDetails(false);
             }
         }
-    }, [courses, selectedCourseId, location.state]);
+    }, [courses, location.state]);
 
     // Merge course modules with lessonProgress so lock/unlock reflects trainer releases
     const displayCourse = selectedCourse ? (() => {
@@ -484,118 +485,113 @@ export default function MyCourses() {
         );
     }
 
-    if (!displayCourse) {
-        return <Loader message="Loading..." />;
-    }
-
     const selectCourse = (courseId) => {
         setSelectedCourseId(courseId);
         setShowMobileDetails(true);
         setViewLesson(null);
-        if (window.innerWidth <= 1024) {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const backToCourseGrid = () => {
+        setSelectedCourseId(null);
+        setViewLesson(null);
+        setShowMobileDetails(false);
+        if (location.state?.fromProfile) {
+            navigate("/student-dashboard/profile");
+        } else {
+            navigate("/student-dashboard/my-courses", { replace: true, state: { reset: true } });
         }
     };
 
-    const courseList = (
-        <>
-            <div className="courses-header-left">
-                <h1 className="courses-heading">My Courses</h1>
-                <span className="active-badge">{courses.length} active</span>
-            </div>
-
-            <div className="card-container">
-                {courses.map((course) => {
-                    const progress = course.progressPercentage || 0;
-                    const completedLessons = course.completedLessons || 0;
-                    const totalLessons = course.totalLessons || 0;
-                    const isSelected = displayCourse?.courseId === course.courseId;
-                    const initial = course.courseName ? course.courseName.charAt(0).toUpperCase() : "C";
-
-                    return (
-                        <div
-                            key={course.courseId}
-                            className={`course-card ${isSelected ? 'selected-card' : ''}`}
-                            onClick={() => selectCourse(course.courseId)}
-                        >
-                            <div className="card-content">
-                                <ImageWithFallback
-                                    src={course.thumbnail?.url}
-                                    alt={course.courseName}
-                                    className="course-thumb"
-                                    fallbackText={initial}
-                                />
-
-                                <div className="card-details">
-                                    <div className="tag-box">
-                                        <span className="tag-text">{course.batchName || "COURSE"}</span>
-                                    </div>
-
-                                    <p className="course-title">{course.courseName}</p>
-
-                                    <div className="bottom-row">
-                                        <span className="percent">{progress}%</span>
-
-                                        <div className="progress-bar-mini">
-                                            <div
-                                                className="progress-fill-mini"
-                                                style={{ width: `${progress}%` }}
-                                            />
-                                        </div>
-
-                                        <div className="lessons">
-                                            <i className="bi bi-journal-text lesson-icon"></i>
-                                            <span className="lesson-text">
-                                                {completedLessons} of {totalLessons} Lessons
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+    // STEP 1: Show Enrolled Courses Grid first until student clicks a course
+    if (!displayCourse) {
+        return (
+            <div className="mc-grid-page">
+                <div className="mc-grid-container">
+                    <header className="mc-grid-header">
+                        <div>
+                            <h1>My Courses</h1>
+                            <p>Select a course to open its module-wise curriculum and lessons.</p>
                         </div>
-                    );
-                })}
-            </div>
-        </>
-    );
+                        <span className="mc-count-pill">{courses.length} Enrolled</span>
+                    </header>
 
-    return (
-        <div className={`container-fluid student-mycourses-page ${showMobileDetails ? 'mobile-show-details' : ''}`}>
-            <div className="mycourses-layout">
-                <aside className="mycourses-rail" aria-label="Course list">
-                    <nav className="rail-nav">
+                    <div className="mc-courses-grid">
                         {courses.map((course) => {
-                            const isSelected = displayCourse?.courseId === course.courseId;
+                            const progress = Math.round(Number(course.progressPercentage) || 0);
+                            const completedLessons = course.completedLessons || 0;
+                            const totalLessons = course.totalLessons || 0;
+                            const cid = course.courseId || course.id || course._id;
                             const initial = course.courseName ? course.courseName.charAt(0).toUpperCase() : "C";
 
                             return (
-                                <button
-                                    key={course.courseId}
-                                    type="button"
-                                    className={`rail-item ${isSelected ? "active" : ""}`}
-                                    onClick={() => selectCourse(course.courseId)}
+                                <article
+                                    key={cid}
+                                    className="mc-course-card"
+                                    onClick={() => selectCourse(cid)}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            selectCourse(cid);
+                                        }
+                                    }}
                                 >
-                                    <span className="rail-icon">{initial}</span>
-                                    <span className="rail-text">
-                                        <span className="rail-item-title">{course.courseName}</span>
-                                        <span className="rail-item-meta">
-                                            {course.progressPercentage || 0}% · {(course.completedLessons || 0)}/{(course.totalLessons || 0)} lessons
+                                    <div className="mc-card-top">
+                                        <div className="mc-card-thumb-wrap">
+                                            <ImageWithFallback
+                                                src={course.thumbnail?.url}
+                                                alt={course.courseName}
+                                                className="mc-card-thumb"
+                                                fallbackText={initial}
+                                            />
+                                        </div>
+                                        <div className="mc-card-badges">
+                                            <span className="mc-batch-badge">{course.batchName || "Enrolled"}</span>
+                                            <span className="mc-pct-badge">{progress}%</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="mc-card-body">
+                                        <h3>{course.courseName}</h3>
+                                        <p className="mc-card-lessons">
+                                            <i className="bi bi-journal-text" aria-hidden="true"></i>
+                                            {completedLessons} of {totalLessons} lessons completed
+                                        </p>
+
+                                        <div className="mc-progress-track">
+                                            <div
+                                                className="mc-progress-fill"
+                                                style={{ width: `${Math.min(100, progress)}%` }}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="mc-card-footer">
+                                        <span className="mc-open-cta">
+                                            View Curriculum
+                                            <i className="bi bi-arrow-right" aria-hidden="true"></i>
                                         </span>
-                                    </span>
-                                </button>
+                                    </div>
+                                </article>
                             );
                         })}
-                    </nav>
-                </aside>
-
-                <div className="mycourses-mobile-list">
-                    {courseList}
+                    </div>
                 </div>
+            </div>
+        );
+    }
 
+    // STEP 2: Course selected — show Curriculum-wise Course View (or Lesson View)
+    return (
+        <div className="container-fluid student-mycourses-page student-mycourses-page--detail">
+            <div className="mc-detail-shell">
                 <div className="right-section">
                     {viewLesson ? (
                         <div className="lesson-content-view">
                             <button
+                                type="button"
                                 className="jc-back-btn mb-4"
                                 onClick={(e) => {
                                     e.preventDefault();
@@ -605,7 +601,7 @@ export default function MyCourses() {
                                 <div className="back-icon-circle">
                                     <i className="bi bi-arrow-left"></i>
                                 </div>
-                                <span>Back to Course</span>
+                                <span>Back to Curriculum</span>
                             </button>
                             <Introduction
                                 sectionData={viewLesson}
@@ -615,26 +611,16 @@ export default function MyCourses() {
                         </div>
                     ) : (
                         <>
-                            {(location.state?.fromProfile || window.innerWidth <= 768) && (
-                                <button
-                                    className="jc-back-btn mb-4"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        if (location.state?.fromProfile) {
-                                            navigate('/student-dashboard/profile');
-                                        } else if (showMobileDetails && window.innerWidth <= 768) {
-                                            setShowMobileDetails(false);
-                                        } else {
-                                            navigate(-1);
-                                        }
-                                    }}
-                                >
-                                    <div className="back-icon-circle">
-                                        <i className="bi bi-arrow-left"></i>
-                                    </div>
-                                    <span>Back to Courses</span>
-                                </button>
-                            )}
+                            <button
+                                type="button"
+                                className="jc-back-btn mb-4"
+                                onClick={backToCourseGrid}
+                            >
+                                <div className="back-icon-circle">
+                                    <i className="bi bi-arrow-left"></i>
+                                </div>
+                                <span>{location.state?.fromProfile ? "Back to Profile" : "Back to My Courses"}</span>
+                            </button>
 
                             <LargeCourseCard
                                 course={displayCourse}
