@@ -187,6 +187,7 @@ export const getAllBatches = async (req, res) => {
         const query = isAdmin(req) ? {} : { "trainers.trainer": getUserId(req) };
 
         const batches = await Batch.find(query)
+            .sort({ createdAt: -1, _id: -1 })
             .populate("course", "courseName")
             .populate("courses", "courseName")
             .populate("students", "name email")

@@ -58,6 +58,11 @@ const Batches = () => {
         (batch.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
         getBatchCourseNames(batch).join(" ").toLowerCase().includes(searchTerm.toLowerCase());
       return matchesStatus && matchesSearch;
+    }).sort((a, b) => {
+      const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      if (tb !== ta) return tb - ta;
+      return String(getBatchId(b) || "").localeCompare(String(getBatchId(a) || ""));
     });
   }, [batches, filterStatus, searchTerm]);
 
