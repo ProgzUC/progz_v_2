@@ -42,6 +42,16 @@ export default function ClassStudio() {
     const renderTaskRef = useRef(null);
 
     const activePdf = pdfs.find((item) => item.id === activePdfId) || null;
+    const activePdfKey = activePdf?.id || "";
+    const [seenPdfKey, setSeenPdfKey] = useState(activePdfKey);
+    if (activePdfKey !== seenPdfKey) {
+        setSeenPdfKey(activePdfKey);
+        setNumPages(0);
+        setPageNumber(1);
+        setDocError("");
+        setIsLoadingDoc(Boolean(activePdf?.data));
+        setZoom(1);
+    }
 
     useEffect(() => {
         let mounted = true;
@@ -94,15 +104,9 @@ export default function ClassStudio() {
 
         if (!activePdf?.data) {
             destroyPreviousDoc();
-            setNumPages(0);
-            setPageNumber(1);
-            setDocError('');
-            setIsLoadingDoc(false);
             return undefined;
         }
 
-        setIsLoadingDoc(true);
-        setDocError('');
         destroyPreviousDoc();
 
         // Clone ArrayBuffer so pdf.js worker transfer does not detach stored buffer

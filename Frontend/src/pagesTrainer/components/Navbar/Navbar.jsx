@@ -10,6 +10,7 @@ import { useTrainerCourses } from '../../../hooks/useTrainerCourses';
 const links = [
     { name: 'Dashboard', to: '/trainer-dashboard', end: true, icon: 'bi-grid-fill' },
     { name: 'My Batches', to: '/trainer-dashboard/batches', icon: 'bi-people-fill' },
+    { name: 'Students', to: '/trainer-dashboard/students', icon: 'bi-person-plus-fill' },
     { name: 'Class Studio', to: '/trainer-dashboard/class-studio', icon: 'bi-easel2-fill' },
     { name: 'Tasks', to: '/trainer-dashboard/tasks', icon: 'bi-journal-check' },
     { name: 'Daily Report', to: '/trainer-dashboard/daily-report', icon: 'bi-clipboard2-data' },
@@ -22,6 +23,7 @@ const PAGE_TITLES = [
     { test: (path) => path.startsWith('/trainer-dashboard/batches/') && path.includes('/classroom'), title: 'Classroom', hint: 'Live class session' },
     { test: (path) => path.startsWith('/trainer-dashboard/batches/'), title: 'Batch details', hint: 'Students, lessons, and attendance' },
     { test: (path) => path.startsWith('/trainer-dashboard/batches'), title: 'My Batches', hint: 'Assigned batches and progress' },
+    { test: (path) => path.startsWith('/trainer-dashboard/students'), title: 'Students', hint: 'Request a student and wait for admin approval' },
     { test: (path) => path.startsWith('/trainer-dashboard/tasks/'), title: 'Task details', hint: 'Review student submissions' },
     { test: (path) => path.startsWith('/trainer-dashboard/tasks'), title: 'Tasks', hint: 'Assignments and submissions' },
     { test: (path) => path.startsWith('/trainer-dashboard/daily-report'), title: 'Daily Report', hint: 'Schedule and attendance for the day' },

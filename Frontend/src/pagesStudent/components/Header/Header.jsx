@@ -21,6 +21,7 @@ const NAV_GROUPS = [
         items: [
             { name: "Tasks & Assignments", to: "/student-dashboard/tasks", icon: "bi-journal-check" },
             { name: "Compiler", to: "/student-dashboard/compiler", icon: "bi-code-square" },
+            { name: "Class Studio", to: "/student-dashboard/class-studio", icon: "bi-easel2-fill" },
         ],
     },
     {
@@ -81,12 +82,14 @@ function HeaderContent({ onLogout }) {
         hint: "ProgZ student workspace",
     };
 
-    useEffect(() => {
+    const [seenPath, setSeenPath] = useState(location.pathname);
+    if (location.pathname !== seenPath) {
+        setSeenPath(location.pathname);
         setIsProfileOpen(false);
         setIsMenuOpen(false);
         setSearchOpen(false);
         setSearch("");
-    }, [location.pathname]);
+    }
 
     useEffect(() => {
         if (!isProfileOpen && !searchOpen) return;

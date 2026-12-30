@@ -16,6 +16,8 @@ import {
   useUpdateNotificationPrefs,
 } from "../../../hooks/useNotifications";
 import AppSelect from "../../../components/common/AppSelect/AppSelect";
+import { fetchGoogleOAuthStatus, startGoogleOAuth } from "../../../api/googleApi";
+import "../../../components/common/GoogleConnectCard/GoogleConnectCard.css";
 import "./Settings.css";
 
 const NAV_GROUPS = [
@@ -34,6 +36,13 @@ const NAV_GROUPS = [
     items: [
       { id: "defaults", label: "Batch and course defaults", icon: "bi-sliders", desc: "Starting rules for new batches" },
       { id: "notifications", label: "Notifications", icon: "bi-bell", desc: "Email and in-app alerts" },
+    ],
+  },
+  {
+    id: "integrations",
+    label: "Integrations",
+    items: [
+      { id: "google", label: "Google Meet", icon: "bi-camera-video", desc: "Meet links, co-host, recordings" },
     ],
   },
 ];
@@ -345,10 +354,12 @@ function BrandingPanel() {
   const [draft, setDraft] = useState(() => ({ ...branding }));
   const [dirty, setDirty] = useState(false);
 
-  // Keep draft in sync if branding changes elsewhere (e.g. after save from another tab)
-  useEffect(() => {
-    if (!dirty) setDraft({ ...branding });
-  }, [branding, dirty]);
+  const brandingKey = JSON.stringify(branding || {});
+  const [seenBrandingKey, setSeenBrandingKey] = useState(brandingKey);
+  if (!dirty && brandingKey !== seenBrandingKey) {
+    setSeenBrandingKey(brandingKey);
+    setDraft({ ...branding });
+  }
 
   const patchDraft = (patch) => {
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -697,14 +708,16 @@ function DefaultsPanel() {
   }));
   const [dirty, setDirty] = useState(false);
 
-  useEffect(() => {
-    if (dirty) return;
+  const prefsKey = `${prefs.defaultBatchDurationMonths}|${prefs.requireAttendance}|${prefs.allowSelfEnroll}`;
+  const [seenPrefsKey, setSeenPrefsKey] = useState(prefsKey);
+  if (!dirty && prefsKey !== seenPrefsKey) {
+    setSeenPrefsKey(prefsKey);
     setDraft({
       defaultBatchDurationMonths: prefs.defaultBatchDurationMonths,
       requireAttendance: prefs.requireAttendance,
       allowSelfEnroll: prefs.allowSelfEnroll,
     });
-  }, [prefs, dirty]);
+  }
 
   const patchDraft = (patch) => {
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -805,10 +818,12 @@ function NotificationsPanel() {
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
 
-  useEffect(() => {
-    if (dirty || !serverPrefs) return;
+  const serverPrefsKey = serverPrefs ? JSON.stringify(serverPrefs) : "";
+  const [seenServerPrefsKey, setSeenServerPrefsKey] = useState("");
+  if (!dirty && serverPrefsKey && serverPrefsKey !== seenServerPrefsKey) {
+    setSeenServerPrefsKey(serverPrefsKey);
     setDraft({ ...serverPrefs });
-  }, [serverPrefs, dirty]);
+  }
 
   const patchDraft = (patch) => {
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -940,12 +955,70 @@ function NotificationsPanel() {
   );
 }
 
+function GoogleMeetPanel() {
+  const [status, setStatus] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    fetchGoogleOAuthStatus()
+      .then(setStatus)
+      .catch(() => setStatus({ connected: false, configured: false }));
+  }, []);
+
+  const ready = Boolean(status?.connected) && !status?.needsReconnect;
+
+  const repairMeetAccess = async () => {
+    try {
+      setBusy(true);
+      const data = await startGoogleOAuth("/admin/settings?section=google");
+      if (!data?.url) throw new Error("Google login URL missing");
+      window.location.href = data.url;
+    } catch (error) {
+      showError(error.response?.data?.message || error.message || "Could not repair Meet access");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="google-connect-card">
+      <div className="google-connect-copy">
+        <h3>Google Meet</h3>
+        <p>
+          Admin login is enough. Batch create makes the Meet automatically, trainer joins
+          as co-host with their login email, and recordings are saved after class. Admin
+          does not join the class.
+        </p>
+        {ready ? (
+          <p className="google-connect-status is-on">
+            Ready for <strong>{status.googleEmail || status.expectedOrganizerEmail}</strong>
+          </p>
+        ) : (
+          <p className="google-connect-status">Meet is not ready for this admin login yet.</p>
+        )}
+      </div>
+      {!ready ? (
+        <div className="google-connect-actions">
+          <button
+            type="button"
+            className="google-connect-btn"
+            onClick={repairMeetAccess}
+            disabled={busy || status?.configured === false}
+          >
+            Repair Meet access
+          </button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 const PANELS = {
   appearance: AppearancePanel,
   branding: BrandingPanel,
   announcements: AnnouncementsPanel,
   defaults: DefaultsPanel,
   notifications: NotificationsPanel,
+  google: GoogleMeetPanel,
 };
 
 const TITLES = {
@@ -954,6 +1027,7 @@ const TITLES = {
   announcements: ["Announcements", "Portal-wide notices for trainers and students"],
   defaults: ["Batch and course defaults", "Starting rules for new batches"],
   notifications: ["Notifications", "Email and alert preferences"],
+  google: ["Google Meet", "Automatic Meet links, trainer co-host, and recordings"],
 };
 
 export default function Settings() {
@@ -964,11 +1038,9 @@ export default function Settings() {
   );
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    if (TITLES[sectionParam] && sectionParam !== active) {
-      setActive(sectionParam);
-    }
-  }, [sectionParam]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (TITLES[sectionParam] && sectionParam !== active) {
+    setActive(sectionParam);
+  }
 
   const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -988,11 +1060,9 @@ export default function Settings() {
     [filteredGroups]
   );
 
-  useEffect(() => {
-    if (!filteredItems.some((item) => item.id === active) && filteredItems[0]) {
-      setActive(filteredItems[0].id);
-    }
-  }, [filteredItems, active]);
+  if (!filteredItems.some((item) => item.id === active) && filteredItems[0]) {
+    setActive(filteredItems[0].id);
+  }
 
   const selectSection = (id) => {
     setActive(id);

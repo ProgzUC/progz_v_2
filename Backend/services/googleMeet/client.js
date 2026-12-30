@@ -1,19 +1,38 @@
 /**
- * Google Meet REST client (Meet API v2) via service account + domain-wide delegation.
- * No-ops safely when GOOGLE_MEET_ENABLED is not configured.
+ * Google Meet REST client (Meet API v2).
+ * Primary auth: admin Google organizer account.
+ * Optional fallback: service account + domain-wide delegation.
  */
+import { AsyncLocalStorage } from "async_hooks";
 import { JWT } from "google-auth-library";
 import axios from "axios";
+import {
+  findOrganizerConnection,
+  getAccessTokenForUser,
+  getConnectionForUser,
+  getOrganizerAccessToken,
+} from "../googleOAuth/connections.js";
+import { isGoogleOAuthClientConfigured } from "../googleOAuth/client.js";
+import { hasMeetDriveScopes } from "../googleOAuth/scopes.js";
 
 const MEET_SCOPE = "https://www.googleapis.com/auth/meetings.space.created";
 const MEET_READONLY_SCOPE = "https://www.googleapis.com/auth/meetings.space.readonly";
-/** Needed to resolve Drive file links for Meet recordings */
 const DRIVE_MEET_READONLY = "https://www.googleapis.com/auth/drive.meet.readonly";
 const BASE = "https://meet.googleapis.com/v2";
+
+const meetAuthStore = new AsyncLocalStorage();
 
 function normalizePrivateKey(key) {
   if (!key) return "";
   return String(key).replace(/\\n/g, "\n").trim();
+}
+
+export function runWithMeetUser(userId, fn) {
+  return meetAuthStore.run({ userId: userId ? String(userId) : null }, fn);
+}
+
+export function getMeetAuthUserId() {
+  return meetAuthStore.getStore()?.userId || null;
 }
 
 export function isGoogleMeetConfigured() {
@@ -26,7 +45,27 @@ export function isGoogleMeetConfigured() {
   return Boolean(email && key && delegated);
 }
 
-async function getAccessToken() {
+export async function isOrganizerMeetReady() {
+  if (!isGoogleOAuthClientConfigured()) return false;
+  const connection = await findOrganizerConnection();
+  return (
+    connection?.status === "connected" &&
+    hasMeetDriveScopes(connection.scopes || [])
+  );
+}
+
+export async function isTrainerMeetReady(userId) {
+  if (!userId || !isGoogleOAuthClientConfigured()) return false;
+  const connection = await getConnectionForUser(userId);
+  return connection?.status === "connected" && Boolean(connection.googleEmail);
+}
+
+export async function isMeetApiAvailable() {
+  if (await isOrganizerMeetReady()) return true;
+  return isGoogleMeetConfigured();
+}
+
+async function getServiceAccountAccessToken() {
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const privateKey = normalizePrivateKey(process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY);
   const subject = process.env.GOOGLE_MEET_DELEGATED_USER;
@@ -45,13 +84,32 @@ async function getAccessToken() {
   return tokens.access_token;
 }
 
-async function meetRequest(method, path, { params, data } = {}) {
-  if (!isGoogleMeetConfigured()) {
-    const err = new Error("Google Meet is not configured");
-    err.code = "MEET_NOT_CONFIGURED";
-    throw err;
+async function getAccessToken() {
+  const userId = getMeetAuthUserId();
+  if (userId) {
+    const connection = await getConnectionForUser(userId);
+    if (!connection || connection.status !== "connected") {
+      const err = new Error("Google account is not connected");
+      err.code = "GOOGLE_NOT_CONNECTED";
+      throw err;
+    }
+    const token = await getAccessTokenForUser(userId);
+    if (token) return token;
   }
 
+  const organizerToken = await getOrganizerAccessToken();
+  if (organizerToken) return organizerToken;
+
+  if (isGoogleMeetConfigured()) {
+    return getServiceAccountAccessToken();
+  }
+
+  const err = new Error("Connect the admin Google account first");
+  err.code = "ORGANIZER_GOOGLE_NOT_CONNECTED";
+  throw err;
+}
+
+async function meetRequest(method, path, { params, data } = {}) {
   const token = await getAccessToken();
   const url = path.startsWith("http") ? path : `${BASE}/${path.replace(/^\//, "")}`;
 
@@ -77,48 +135,178 @@ async function meetRequest(method, path, { params, data } = {}) {
       error.message ||
       "Google Meet API request failed";
     const err = new Error(message);
-    err.code = "MEET_API_ERROR";
+    err.code = error.code || "MEET_API_ERROR";
     err.status = status;
     err.details = body;
     throw err;
   }
 }
 
-/**
- * Create a Meet space and return link + metadata.
- * @returns {{ meetingUri: string, meetingCode: string, spaceName: string, organizerEmail: string }}
- */
-export async function createMeetSpace({ displayName } = {}) {
-  const body = {
-    config: {
-      accessType: "OPEN",
-      entryPointAccess: "ALL",
-      // Auto artifacts when Workspace policy allows (recording ends up in Drive)
-      artifactConfig: {
-        recordingConfig: {
-          autoRecordingGeneration: "ON",
-        },
-        transcriptionConfig: {
-          autoTranscriptionGeneration: "ON",
-        },
-      },
-    },
-  };
-  void displayName;
+const ARTIFACT_CONFIG = {
+  recordingConfig: {
+    autoRecordingGeneration: "ON",
+  },
+  transcriptionConfig: {
+    autoTranscriptionGeneration: "ON",
+  },
+};
 
-  const space = await meetRequest("POST", "spaces", { data: body });
+function formatMeetSpace(space, connection, userId) {
   return {
     meetingUri: space.meetingUri || space.meeting_uri,
     meetingCode: space.meetingCode || space.meeting_code,
     spaceName: space.name,
-    organizerEmail: process.env.GOOGLE_MEET_DELEGATED_USER,
+    organizerEmail:
+      connection?.googleEmail || process.env.GOOGLE_MEET_DELEGATED_USER || null,
+    hostUserId: userId,
   };
 }
 
 /**
- * List conference records for a space within an optional time window.
- * filter example: space.name="spaces/xxx"
+ * Create a Meet space owned by the admin organizer account.
+ * Auto-record is attempted first; if the Workspace account cannot set artifacts,
+ * class start still proceeds and the host/co-host can record manually.
  */
+export async function createMeetSpace({ displayName } = {}) {
+  void displayName;
+  // OPEN so trainer co-host and students can join even when admin host never enters.
+  const configs = [
+    {
+      accessType: "OPEN",
+      entryPointAccess: "ALL",
+      moderation: "ON",
+      artifactConfig: ARTIFACT_CONFIG,
+    },
+    {
+      accessType: "OPEN",
+      entryPointAccess: "ALL",
+      artifactConfig: ARTIFACT_CONFIG,
+    },
+    {
+      accessType: "OPEN",
+      entryPointAccess: "ALL",
+      moderation: "ON",
+    },
+    {
+      accessType: "OPEN",
+      entryPointAccess: "ALL",
+    },
+    {
+      accessType: "TRUSTED",
+      entryPointAccess: "ALL",
+      moderation: "ON",
+    },
+  ];
+
+  let lastError = null;
+  let space = null;
+  for (const config of configs) {
+    try {
+      space = await meetRequest("POST", "spaces", { data: { config } });
+      break;
+    } catch (error) {
+      lastError = error;
+      if (error.status && error.status !== 400 && error.status !== 403) {
+        throw error;
+      }
+    }
+  }
+  if (!space) throw lastError || new Error("Google Meet space create failed");
+
+  const configured = await configureAdminMeetSpace(space.name);
+  const organizer = await findOrganizerConnection();
+  return formatMeetSpace(configured || space, organizer, organizer?.user || getMeetAuthUserId());
+}
+
+function spaceId(spaceName) {
+  const raw = String(spaceName || "").trim();
+  if (!raw) return "";
+  return raw.startsWith("spaces/") ? raw.slice("spaces/".length) : raw;
+}
+
+/** Admin-owned class Meet: anyone with link can join, co-host can manage, auto-record ON. */
+export async function configureAdminMeetSpace(spaceName) {
+  const id = spaceId(spaceName);
+  if (!id) return null;
+
+  let space = null;
+  try {
+    space = await meetRequest("PATCH", `spaces/${id}`, {
+      params: {
+        updateMask: "config.accessType,config.entryPointAccess,config.moderation",
+      },
+      data: {
+        config: {
+          accessType: "OPEN",
+          entryPointAccess: "ALL",
+          moderation: "ON",
+        },
+      },
+    });
+  } catch (error) {
+    console.warn("Could not open Meet access:", error.message || error);
+  }
+
+  try {
+    space = await meetRequest("PATCH", `spaces/${id}`, {
+      params: {
+        updateMask:
+          "config.artifactConfig.recordingConfig.autoRecordingGeneration,config.artifactConfig.transcriptionConfig.autoTranscriptionGeneration",
+      },
+      data: {
+        config: {
+          artifactConfig: {
+            recordingConfig: { autoRecordingGeneration: "ON" },
+            transcriptionConfig: { autoTranscriptionGeneration: "ON" },
+          },
+        },
+      },
+    });
+  } catch (error) {
+    console.warn("Could not enable Meet auto-recording:", error.message || error);
+    if (error.status === 403) throw error;
+  }
+
+  return space;
+}
+
+export async function adminCanManageMeetSpace(spaceName) {
+  const id = spaceId(spaceName);
+  if (!id) return false;
+  try {
+    await meetRequest("PATCH", `spaces/${id}`, {
+      params: {
+        updateMask: "config.artifactConfig.recordingConfig.autoRecordingGeneration",
+      },
+      data: {
+        config: {
+          artifactConfig: {
+            recordingConfig: { autoRecordingGeneration: "ON" },
+          },
+        },
+      },
+    });
+    return true;
+  } catch (error) {
+    if (error.status === 403 || error.status === 404) return false;
+    console.warn("Meet manage check failed:", error.message || error);
+    return false;
+  }
+}
+
+/** Let co-host and students join without waiting for the admin host. */
+export async function openMeetForJoinWithoutHost(spaceName) {
+  return configureAdminMeetSpace(spaceName);
+}
+
+/** GET spaces/{space} or spaces/{meetingCode} */
+export async function getMeetSpace(spaceNameOrCode) {
+  const raw = String(spaceNameOrCode || "").trim();
+  if (!raw) return null;
+  const id = raw.startsWith("spaces/") ? raw.slice("spaces/".length) : raw;
+  return meetRequest("GET", `spaces/${id}`);
+}
+
 export async function listConferenceRecords({ spaceName, pageSize = 20 } = {}) {
   const params = { pageSize };
   if (spaceName) {
@@ -129,7 +317,6 @@ export async function listConferenceRecords({ spaceName, pageSize = 20 } = {}) {
 }
 
 export async function listParticipants(conferenceRecordName) {
-  // name already includes conferenceRecords/{id}
   const data = await meetRequest("GET", `${conferenceRecordName}/participants`, {
     params: { pageSize: 100 },
   });
@@ -143,10 +330,6 @@ export async function listParticipantSessions(participantName) {
   return data.participantSessions || data.participant_sessions || [];
 }
 
-/**
- * List recordings for a conference record.
- * @returns {Promise<Array<{ name?: string, state?: string, driveDestination?: object }>>}
- */
 export async function listConferenceRecordings(conferenceRecordName) {
   const data = await meetRequest("GET", `${conferenceRecordName}/recordings`, {
     params: { pageSize: 20 },
@@ -154,7 +337,6 @@ export async function listConferenceRecordings(conferenceRecordName) {
   return data.recordings || [];
 }
 
-/** Extract abc-defg-hij from a meet.google.com URL */
 export function parseMeetingCodeFromLink(link) {
   const raw = String(link || "").trim();
   if (!raw) return null;

@@ -48,7 +48,9 @@ export const syncInstructors = async () => {
 
                 // 3. Detect duplicates in Pending User
                 const pendingExists = await PendingUser.findOne({ email });
-                if (pendingExists) {
+                if (pendingExists && ["rejected", "cancelled", "approved"].includes(pendingExists.status)) {
+                    await PendingUser.findByIdAndDelete(pendingExists._id);
+                } else if (pendingExists) {
                     if (pendingExists.source !== 'zen') {
                         pendingExists.source = 'zen';
                         await pendingExists.save();
@@ -163,7 +165,9 @@ export const syncStudents = async () => {
 
                 // 3. Detect duplicates / update Pending Users
                 const pendingExists = await PendingUser.findOne({ $or: [{ email }, { phone }] });
-                if (pendingExists) {
+                if (pendingExists && ["rejected", "cancelled", "approved"].includes(pendingExists.status)) {
+                    await PendingUser.findByIdAndDelete(pendingExists._id);
+                } else if (pendingExists) {
                     let updated = false;
                     if (pendingExists.source !== 'zen') { pendingExists.source = 'zen'; updated = true; }
                     if (!pendingExists.zenCourseName && student.course_name) { pendingExists.zenCourseName = student.course_name; updated = true; }

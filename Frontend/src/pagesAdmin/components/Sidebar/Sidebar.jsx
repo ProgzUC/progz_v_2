@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { to: "/admin/reports", icon: "bi-pie-chart", label: "Reports & Analytics", end: true },
   { to: "/admin/reports/daily", icon: "bi-calendar-day", label: "Daily Report" },
   { to: "/admin/reports/attendance", icon: "bi-calendar-check", label: "Attendance Reports" },
+  { to: "/admin/monitoring", icon: "bi-activity", label: "Monitoring" },
 ];
 
 const FOOTER_ITEMS = [
@@ -36,9 +37,11 @@ const Sidebar = ({ mobileOpen = false, onMobileClose }) => {
   const tagline = /^super\s*admin$/i.test(rawTagline) ? "Admin" : rawTagline;
   const logoSrc = branding?.logoDataUrl || "/admin/logo.png";
 
-  useEffect(() => {
+  const [seenPath, setSeenPath] = useState(location.pathname);
+  if (location.pathname !== seenPath) {
+    setSeenPath(location.pathname);
     setHoverOpen(false);
-  }, [location.pathname]);
+  }
 
   useEffect(() => {
     const layout = document.querySelector(".layout");

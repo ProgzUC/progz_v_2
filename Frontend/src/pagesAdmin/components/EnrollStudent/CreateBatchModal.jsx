@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useCreateBatch } from "../../../hooks/useBatches";
 import { useCourse } from "../../../hooks/useCourses";
 import { useAllUsers } from "../../../hooks/useAdminUsers";
@@ -19,7 +19,8 @@ import "./EnrollStudents.css";
 import { showError, showSuccess } from "../../../utils/toast";
 
 const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
-    const { mutate: createBatchMutation } = useCreateBatch();
+    const { mutate: createBatchMutation, isPending: isCreating } = useCreateBatch();
+    const submittingRef = useRef(false);
     const { data: users } = useAllUsers();
 
     const usersArray = Array.isArray(users) ? users : [];
@@ -33,6 +34,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
     const { data: selectedCourse } = useCourse(primaryCourseId);
 
     const handleClose = () => {
+        if (submittingRef.current) return;
         setBatchData(emptyBatchForm());
         setStudentSearch("");
         onClose();
@@ -182,6 +184,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
     };
 
     const handleSubmit = () => {
+        if (submittingRef.current) return;
         if (!batchData.name.trim()) {
             showError("Batch Name is required");
             return;
@@ -228,13 +231,30 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
 
         const payload = toBatchApiPayload(batchData, { includeStudents: true });
 
+        submittingRef.current = true;
         createBatchMutation(payload, {
-            onSuccess: () => {
-                showSuccess("Batch Created Successfully");
+            onSuccess: (data) => {
+                submittingRef.current = false;
+                const meetLink = data?.meet?.meetLink || data?.batch?.meetLink;
+                if (meetLink) {
+                    showSuccess(`Batch created. Meet link: ${meetLink}`);
+                } else {
+                    showSuccess("Batch Created Successfully");
+                    if (data?.meet?.error || data?.meet?.skipped) {
+                        showError(
+                            data.meet.error ||
+                                "Meet link was not created. Admin login could not create the Meet."
+                        );
+                    }
+                }
                 handleClose();
             },
             onError: (err) => {
+                submittingRef.current = false;
                 showError(getErrorMessage(err, "Failed to create batch"));
+            },
+            onSettled: () => {
+                submittingRef.current = false;
             }
         });
     };
@@ -337,10 +357,11 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                 </div>
 
                 <div className="modal-field">
-                    <label className="modal-label">Gmeet Link</label>
+                    <label className="modal-label">Gmeet Link (optional)</label>
                     <input
                         name="meetLink"
                         className="modal-input"
+                        placeholder="Leave blank to auto-create Meet"
                         value={batchData.meetLink}
                         onChange={handleChange}
                     />
@@ -555,8 +576,17 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                 </div>
 
                 <div className="modal-actions">
-                    <button type="button" className="cancel-btn" onClick={handleClose}>Cancel</button>
-                    <button type="button" className="create-btn" onClick={handleSubmit}>Create Batch</button>
+                    <button type="button" className="cancel-btn" onClick={handleClose} disabled={isCreating}>Cancel</button>
+                    <button
+                        type="button"
+                        className="create-btn"
+                        onClick={handleSubmit}
+                        disabled={isCreating}
+                        aria-busy={isCreating}
+                        style={isCreating ? { opacity: 0.7, cursor: "wait" } : undefined}
+                    >
+                        {isCreating ? "Creating..." : "Create Batch"}
+                    </button>
                 </div>
             </div>
         </div>

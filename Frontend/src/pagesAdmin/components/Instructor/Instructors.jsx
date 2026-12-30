@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import "./Instructors.css";
 import Loader from "../../../components/common/Loader/Loader";
 import PaginationBar from "../../../components/common/PaginationBar/PaginationBar";
@@ -61,11 +61,13 @@ const Instructors = () => {
     });
   }, [instructors, search]);
 
-  useEffect(() => {
+  const [seenSearch, setSeenSearch] = useState(search);
+  if (search !== seenSearch) {
+    setSeenSearch(search);
     setCurrentPage(1);
     setSelectedIds(new Set());
     setSelectMode(false);
-  }, [search]);
+  }
 
   const totalPages = Math.ceil(filtered.length / rowsPerPage);
   const paginatedData = filtered.slice(

@@ -7,6 +7,8 @@ import { getNextClassDate } from "../utils/getNextClassDate.js";
 import {
   reconcileClassSession,
   meetSessionEnrichment,
+  ensureBatchMeetLink,
+  prepareTrainerCohostJoin,
 } from "../services/googleMeet/index.js";
 
 /** Minutes after session start before a join is marked Late */
@@ -42,9 +44,26 @@ function isJitsiMeetLink(link) {
     return /meet\.jit\.si/i.test(String(link || ""));
 }
 
-function assertGoogleMeetLink(batch, res) {
+async function ensureMeetLinkOnBatch(batchId) {
+    const batchDoc = await Batch.findById(batchId);
+    if (!batchDoc) return { batch: null, meet: { skipped: "no_batch" } };
+    const meet = await ensureBatchMeetLink(batchDoc);
+    if (meet.created || batchDoc.isModified()) {
+        await batchDoc.save();
+    }
+    return { batch: batchDoc, meet };
+}
+
+function assertGoogleMeetLink(batch, res, meetResult = null) {
     if (!requireMeetLink(batch)) {
-        res.status(400).json({ message: "No Google Meet link configured for this batch" });
+        const skipped = meetResult?.skipped;
+        const message =
+            skipped === "organizer_google_not_connected"
+                ? "Meet could not be created from the admin login. Ask admin to repair Meet access, then Start Class again."
+                : skipped === "organizer_google_scopes_missing"
+                  ? "Meet could not be created from the admin login. Ask admin to repair Meet access."
+                  : meetResult?.error || "No Google Meet link configured for this batch";
+        res.status(400).json({ message });
         return false;
     }
     if (isJitsiMeetLink(batch.meetLink)) {
@@ -112,7 +131,7 @@ export async function startClass(req, res) {
         const trainerId = req.user.id;
 
         // Validate batch
-        const batch = await Batch.findById(batchId).populate("students").lean();
+        let batch = await Batch.findById(batchId).populate("students").lean();
         if (!batch) {
             return res.status(404).json({ message: "Batch not found" });
         }
@@ -123,6 +142,16 @@ export async function startClass(req, res) {
         );
         if (!isTrainerAssigned) {
             return res.status(403).json({ message: "You are not assigned to this batch" });
+        }
+
+        const ensured = await ensureMeetLinkOnBatch(batchId);
+        const meetResult = ensured.meet;
+        batch = await Batch.findById(batchId).populate("students").lean();
+        if (!assertGoogleMeetLink(batch, res, meetResult)) return;
+
+        const trainerJoin = await prepareTrainerCohostJoin(batch, trainerId);
+        if (!trainerJoin.ok) {
+            return res.status(400).json({ message: trainerJoin.message });
         }
 
         // Check if there's already an active session (no endTime)
@@ -140,7 +169,7 @@ export async function startClass(req, res) {
 
         const now = new Date();
 
-        if (!assertGoogleMeetLink(batch, res)) return;
+        if (!assertGoogleMeetLink(batch, res, meetResult)) return;
 
         const session = await ClassSession.create({
             batch: batchId,
@@ -158,7 +187,7 @@ export async function startClass(req, res) {
                 : populatedSession;
         res.status(201).json({
             ...sessionDoc,
-            meetLink: batch.meetLink,
+            meetLink: trainerJoin.meetLink,
         });
     } catch (error) {
         console.error("Start class error:", error);
@@ -181,16 +210,11 @@ export async function joinClass(req, res) {
             return res.status(400).json({ message: "batchId is required" });
         }
 
-        const batch = await Batch.findById(batchId).populate("students").lean();
+        let batch = await Batch.findById(batchId).populate("students").lean();
         if (!batch) {
             return res.status(404).json({ message: "Batch not found" });
         }
 
-        if (!assertGoogleMeetLink(batch, res)) return;
-
-        const now = new Date();
-
-        // ── Trainer join: start session if needed, record trainerJoinedAt ──
         if (role === "trainer") {
             const isTrainerAssigned = batch.trainers.some(
                 (t) => String(t.trainer) === String(userId)
@@ -198,7 +222,28 @@ export async function joinClass(req, res) {
             if (!isTrainerAssigned) {
                 return res.status(403).json({ message: "You are not assigned to this batch" });
             }
+        }
 
+        let meetResult = null;
+        if (role === "trainer") {
+            const ensured = await ensureMeetLinkOnBatch(batchId);
+            meetResult = ensured.meet;
+            batch = await Batch.findById(batchId).populate("students").lean();
+        }
+        if (!assertGoogleMeetLink(batch, res, meetResult)) return;
+
+        let trainerJoin = null;
+        if (role === "trainer") {
+            trainerJoin = await prepareTrainerCohostJoin(batch, userId);
+            if (!trainerJoin.ok) {
+                return res.status(400).json({ message: trainerJoin.message });
+            }
+        }
+
+        const now = new Date();
+
+        // ── Trainer join: start session if needed, record trainerJoinedAt ──
+        if (role === "trainer") {
             let session = await ClassSession.findOne({ batch: batchId, endTime: null });
             const topic = normalizeCurrentTopic(currentTopic);
             let created = false;
@@ -231,7 +276,7 @@ export async function joinClass(req, res) {
 
             const populated = await populateSession(session._id);
             return res.json({
-                meetLink: batch.meetLink,
+                meetLink: trainerJoin.meetLink,
                 role: "trainer",
                 joinedAt: populated.trainerJoinedAt,
                 session: populated,

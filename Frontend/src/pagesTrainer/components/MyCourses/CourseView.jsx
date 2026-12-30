@@ -9,7 +9,6 @@ import {
   FaStar,
 } from "react-icons/fa";
 import {
-  BiChevronDown,
   BiChevronRight,
   BiTime,
   BiBook,
@@ -25,7 +24,9 @@ import SectionDetails from "../../../components/common/CourseCurriculum/SectionD
 import CoursePreviewModal from "../../../components/common/CoursePreviewModal/CoursePreviewModal";
 import { useCourse } from "../../../hooks/useCourses";
 import Loader from "../../../components/common/Loader/Loader";
+import { formatTopicLabel } from "../../../utils/curriculumLabel";
 import TrainerStatus from '../TrainerStatus';
+import ModuleNavigator from "../../../components/common/ModuleNavigator/ModuleNavigator";
 
 const THUMB_SKIP_WORDS = new Set([
   "complete", "course", "courses", "the", "a", "an", "and",
@@ -76,7 +77,7 @@ const CourseView = () => {
   const navigate = useNavigate();
   const { data: fullCourse, isLoading, isError, refetch } = useCourse(courseId);
 
-  const [expandedModules, setExpandedModules] = useState(() => new Set([0]));
+  const [selectedModuleIndex, setSelectedModuleIndex] = useState(0);
   const [expandedSection, setExpandedSection] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -97,26 +98,8 @@ const CourseView = () => {
     : "";
   const thumbLines = useMemo(() => getThumbLines(courseName), [courseName]);
 
-  const allExpanded = modules.length > 0 && expandedModules.size === modules.length;
-
-  const toggleModule = (index) => {
-    setExpandedModules((prev) => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
-    setExpandedSection((prev) => (prev?.moduleIndex === index ? null : prev));
-  };
-
-  const toggleAll = () => {
-    if (allExpanded) {
-      setExpandedModules(new Set());
-      setExpandedSection(null);
-      return;
-    }
-    setExpandedModules(new Set(modules.map((_, index) => index)));
-  };
+  const selectedModule = modules[selectedModuleIndex] || modules[0] || null;
+  const selectedIndex = modules[selectedModuleIndex] ? selectedModuleIndex : 0;
 
   const copyCourseId = async () => {
     try {
@@ -222,77 +205,69 @@ const CourseView = () => {
             <span className="cv-card-heading">
               <FaBook /> Curriculum
             </span>
-            {modules.length > 0 && (
-              <button type="button" className="cv-preview-link" onClick={toggleAll}>
-                {allExpanded ? "Collapse All" : "Expand All"}
-                <BiChevronDown className={`cv-list-icon ${allExpanded ? "is-open" : ""}`} />
-              </button>
-            )}
           </div>
 
           {modules.length === 0 && <div className="cv-empty-state">No modules found</div>}
 
-          <div className="cv-module-list">
-            {modules.map((mod, index) => {
-              const isOpen = expandedModules.has(index);
-              const sectionCount = mod.sections?.length || 0;
-              return (
-                <div key={mod.id || index} className={`cv-module-row ${isOpen ? "open" : ""}`}>
-                  <button
-                    type="button"
-                    className="cv-module-toggle"
-                    onClick={() => toggleModule(index)}
-                  >
-                    <span className="cv-module-index">{String(index + 1).padStart(2, "0")}</span>
+          {modules.length > 0 && selectedModule && (
+            <>
+              <ModuleNavigator
+                modules={modules}
+                activeIndex={selectedIndex}
+                onSelect={(index) => {
+                  setSelectedModuleIndex(index);
+                  setExpandedSection(null);
+                }}
+              />
+              <div className="cv-module-list">
+                <div className="cv-module-row open">
+                  <div className="cv-module-toggle cv-module-toggle-static">
+                    <span className="cv-module-index">{String(selectedIndex + 1).padStart(2, "0")}</span>
                     <span className="cv-module-toggle-text">
-                      <span className="cv-module-title">{mod.title || `Module ${index + 1}`}</span>
+                      <span className="cv-module-title">{selectedModule.title || `Module ${selectedIndex + 1}`}</span>
                       <span className="cv-module-sub">
-                        {sectionCount} section{sectionCount === 1 ? "" : "s"}
+                        {(selectedModule.sections?.length || 0)} section{(selectedModule.sections?.length || 0) === 1 ? "" : "s"}
                       </span>
                     </span>
                     <span className="cv-module-meta">
                       <span className="cv-module-lessons">
-                        <BiBook /> {sectionCount} Lessons
+                        <BiBook /> {selectedModule.sections?.length || 0} Lessons
                       </span>
-                      <BiChevronDown className={`cv-list-icon ${isOpen ? "is-open" : ""}`} />
                     </span>
-                  </button>
-
-                  {isOpen && (
-                    <div className="cv-module-body">
-                      {sectionCount === 0 && (
-                        <div className="cv-empty-state">No sections in this module</div>
-                      )}
-                      {mod.sections?.map((sec, idx) => {
-                        const isSectionOpen =
-                          expandedSection?.moduleIndex === index &&
-                          expandedSection?.sectionIndex === idx;
-                        return (
-                          <div key={sec._id || idx} className={`cv-section-card ${isSectionOpen ? "open" : ""}`}>
-                            <button
-                              type="button"
-                              className={`cv-section-toggle ${isSectionOpen ? "active" : ""}`}
-                              onClick={() =>
-                                setExpandedSection(isSectionOpen ? null : { moduleIndex: index, sectionIndex: idx })
-                              }
-                            >
-                              <span>{sec.sectionName || sec.title}</span>
-                              <BiChevronRight className="cv-list-icon" />
-                            </button>
-                            {isSectionOpen && (
-                              <div className="cv-section-details">
-                                <SectionDetails sec={sec} />
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                  </div>
+                  <div className="cv-module-body">
+                    {(selectedModule.sections?.length || 0) === 0 && (
+                      <div className="cv-empty-state">No sections in this module</div>
+                    )}
+                    {selectedModule.sections?.map((sec, idx) => {
+                      const isSectionOpen =
+                        expandedSection?.moduleIndex === selectedIndex &&
+                        expandedSection?.sectionIndex === idx;
+                      return (
+                        <div key={sec._id || idx} className={`cv-section-card ${isSectionOpen ? "open" : ""}`}>
+                          <button
+                            type="button"
+                            className={`cv-section-toggle ${isSectionOpen ? "active" : ""}`}
+                            onClick={() =>
+                              setExpandedSection(isSectionOpen ? null : { moduleIndex: selectedIndex, sectionIndex: idx })
+                            }
+                          >
+                            <span>{formatTopicLabel(sec.sectionName || sec.title, selectedIndex, idx)}</span>
+                            <BiChevronRight className="cv-list-icon" />
+                          </button>
+                          {isSectionOpen && (
+                            <div className="cv-section-details">
+                              <SectionDetails sec={sec} />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            </>
+          )}
         </section>
       </div>
 

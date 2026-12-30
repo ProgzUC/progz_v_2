@@ -11,6 +11,7 @@ import { getClassSessions } from "../api/classSessionApi";
 import { login as loginApi } from "../api/authApi";
 import { getAuthData } from "../utils/authStorage";
 import { showError, showSuccess } from "../utils/toast";
+import { formatTopicLabel } from "../utils/curriculumLabel";
 import "./MeetAddon.css";
 
 function normalizeRole(role) {
@@ -241,7 +242,11 @@ export default function MeetAddonSidePanel() {
             moduleIndex: modIdx,
             sectionIndex: sectionIdx,
             moduleTitle: mod.moduleTitle || mod.title || `Module ${modIdx + 1}`,
-            title: section.sectionTitle || section.title || `Topic ${sectionIdx + 1}`,
+            title: formatTopicLabel(
+              section.sectionName || section.sectionTitle || section.title || `Topic ${sectionIdx + 1}`,
+              modIdx,
+              sectionIdx
+            ),
             status: topicStatusOf(progress),
             comment: progress?.topicComment || "",
           });
@@ -409,7 +414,14 @@ export default function MeetAddonSidePanel() {
 
       {session?.currentTopic?.topicTitle ? (
         <p className="ma-banner ma-banner--topic">
-          Teaching now: <strong>{session.currentTopic.topicTitle}</strong>
+          Teaching now:{" "}
+          <strong>
+            {formatTopicLabel(
+              session.currentTopic.topicTitle,
+              session.currentTopic.moduleIndex ?? 0,
+              session.currentTopic.sectionIndex ?? 0
+            )}
+          </strong>
           {session.currentTopic.moduleTitle
             ? ` · ${session.currentTopic.moduleTitle}`
             : ""}

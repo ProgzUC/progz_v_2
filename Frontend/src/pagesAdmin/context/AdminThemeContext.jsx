@@ -343,7 +343,6 @@ export const AdminThemeProvider = ({ children }) => {
   );
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const useAdminTheme = () => {
   const ctx = useContext(AdminThemeContext);
   if (!ctx) {

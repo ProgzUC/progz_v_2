@@ -13,6 +13,7 @@ export const getGoogleDriveFileId = (url) => {
   if (!url || typeof url !== "string") return null;
   const patterns = [
     /drive\.google\.com\/file\/d\/([^/?#]+)/,
+    /docs\.google\.com\/(?:videos|file)\/d\/([^/?#]+)/,
     /drive\.google\.com\/open\?[^#]*[?&]id=([^&#]+)/,
     /drive\.google\.com\/uc\?[^#]*[?&]id=([^&#]+)/,
   ];

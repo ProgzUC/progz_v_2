@@ -1,5 +1,10 @@
 import "./ModuleNavigator.css";
 
+function moduleTitleOf(mod, index, itemPrefix) {
+  const raw = String(mod?.title || mod?.moduleName || mod?.moduleTitle || "").trim();
+  return raw || `${itemPrefix} ${index + 1}`;
+}
+
 export default function ModuleNavigator({
   modules,
   activeIndex,
@@ -10,25 +15,23 @@ export default function ModuleNavigator({
 
   return (
     <div className="module-navigator">
-      <span className="module-navigator-label">Jump to:</span>
-      <div className="module-navigator-list">
+      <span className="module-navigator-label">Modules</span>
+      <div className="module-navigator-list" role="tablist" aria-label="Modules">
         {modules.map((mod, index) => {
-          const fallback = `${itemPrefix} ${index + 1}`;
-          const label = mod.title?.trim()
-            ? mod.title.length > 18
-              ? `${mod.title.slice(0, 18)}…`
-              : mod.title
-            : fallback;
+          const label = moduleTitleOf(mod, index, itemPrefix);
+          const selected = Number(activeIndex) === index;
 
           return (
             <button
-              key={mod.id ?? index}
+              key={mod.key ?? mod.id ?? index}
               type="button"
-              className={`module-nav-chip ${activeIndex === index ? "active" : ""}`}
+              role="tab"
+              aria-selected={selected}
+              className={`module-nav-chip ${selected ? "active" : ""}`}
               onClick={() => onSelect(index)}
-              title={mod.title?.trim() || fallback}
+              title={label}
             >
-              <span className="module-nav-num">{index + 1}</span>
+              <span className="module-nav-num">{String(index + 1).padStart(2, "0")}</span>
               <span className="module-nav-text">{label}</span>
             </button>
           );

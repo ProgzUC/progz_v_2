@@ -4,6 +4,7 @@ import {
     fetchStudentCourses,
     fetchStudentBatches,
     fetchCourseProgress,
+    fetchCourseClassDays,
     fetchStudentCatalog,
     fetchStudentCatalogCourse,
 } from "../api/studentApi";
@@ -84,5 +85,12 @@ export const useCourseProgress = (courseId) =>
     useQuery({
         queryKey: ["courseProgress", courseId],
         queryFn: () => fetchCourseProgress(courseId),
+        enabled: !!courseId,
+    });
+
+export const useCourseClassDays = (courseId) =>
+    useQuery({
+        queryKey: ["courseClassDays", courseId],
+        queryFn: () => fetchCourseClassDays(courseId),
         enabled: !!courseId,
     });

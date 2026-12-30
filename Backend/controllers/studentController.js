@@ -6,8 +6,25 @@ import bcrypt from "bcryptjs";
 import { validatePassword } from "../utils/passwordValidation.js";
 import { revokeRefreshToken } from "../utils/refreshTokenStore.js";
 import { clearAuthCookies } from "../utils/cookieAuth.js";
-import { filterCompletedForCourse } from "../utils/batchCourses.js";
+import { filterCompletedForCourse, getBatchCourseIds } from "../utils/batchCourses.js";
 import { isProperlyEnrolled } from "../utils/studentCourseAccess.js";
+import {
+    findRosterBatchesForStudent,
+    findStudentBatchForCourse,
+    findStudentBatchesForCourse,
+    groupBatchesByCourse,
+    pickBatchWithLatestSession,
+    pickBatchFromLatestMap,
+    dedupeBatchesPreferLatestSession,
+    syncStudentRosterEnrollments,
+} from "../utils/studentRoster.js";
+import {
+    collapseClassSessions,
+    groupSessionsByDay,
+    mergeRecordingsOntoCurriculum,
+    recordingFromSession,
+} from "../utils/studentClassDays.js";
+import { shareDriveFileForStudents } from "../services/googleMeet/attachRecording.js";
 import {
   getNextClassDate,
   isSessionCurrentlyLive,
@@ -347,20 +364,43 @@ export async function getStudentCourses(req, res) {
     try {
         const studentId = req.user.id;
 
+        await syncStudentRosterEnrollments(studentId);
+
         const user = await User.findById(studentId)
-            .populate({ path: "enrolledCourses.course", select: "courseName modules thumbnail instructor" })
-            .populate({ path: "enrolledCourses.batch", select: "name students sectionProgress meetLink classTiming daysOfWeek status course courses" })
+            .select("enrolledCourses canAccessRecordings")
             .lean();
 
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        const batchIds = [
-            ...new Set(
-                (user.enrolledCourses || [])
-                    .map((ec) => String(ec?.batch?._id || ec?.batch || ""))
-                    .filter((id) => id && /^[a-f\d]{24}$/i.test(id))
-            ),
-        ];
+        const rosterBatches = await findRosterBatchesForStudent(
+            studentId,
+            "name students sectionProgress meetLink classTiming daysOfWeek status course courses startDate updatedAt"
+        );
+        const batchesByCourse = groupBatchesByCourse(rosterBatches);
+        const courseIds = [...batchesByCourse.keys()];
+        const courseDocs = courseIds.length
+            ? await Course.find({ _id: { $in: courseIds } })
+                  .select("courseName modules thumbnail instructor")
+                  .lean()
+            : [];
+        const courseById = new Map(courseDocs.map((course) => [String(course._id), course]));
+
+        const batchIds = rosterBatches.map((batch) => String(batch._id));
+        const latestSessionAtByBatch = new Map();
+        if (batchIds.length) {
+            const latestSessions = await ClassSession.find({
+                batch: { $in: batchIds },
+            })
+                .sort({ startTime: -1, date: -1 })
+                .select("batch startTime date")
+                .lean();
+            for (const session of latestSessions) {
+                const key = String(session.batch);
+                if (latestSessionAtByBatch.has(key)) continue;
+                const stamp = session.startTime || session.date || 0;
+                latestSessionAtByBatch.set(key, new Date(stamp).getTime() || 0);
+            }
+        }
 
         const openSessions = batchIds.length
             ? await ClassSession.find({
@@ -422,16 +462,39 @@ export async function getStudentCourses(req, res) {
             );
         }
 
+        const recordingSessions = batchIds.length
+            ? await ClassSession.find({
+                  batch: { $in: batchIds },
+                  $or: [
+                      { meetRecordingUrl: { $nin: [null, ""] } },
+                      { meetRecordingDriveFileId: { $nin: [null, ""] } },
+                  ],
+              })
+                  .select("batch meetRecordingUrl meetRecordingDriveFileId")
+                  .lean()
+            : [];
+        const recordingIdsByBatch = new Map();
+        for (const session of recordingSessions) {
+            const recording = recordingFromSession(session);
+            if (!recording) continue;
+            const key = String(session.batch);
+            if (!recordingIdsByBatch.has(key)) recordingIdsByBatch.set(key, new Set());
+            recordingIdsByBatch.get(key).add(recording.fileId || recording.url);
+        }
+
+        const enrolledAtByCourse = new Map(
+            (user.enrolledCourses || []).map((entry) => [String(entry.course), entry.enrolledAt || null])
+        );
+
         const enrolledCourses = [];
 
-        for (const ec of user.enrolledCourses || []) {
-            if (!ec) continue;
-            const courseDoc = ec.course;
-            const batch = ec.batch;
+        for (const courseId of courseIds) {
+            const courseDoc = courseById.get(String(courseId));
+            if (!courseDoc?._id) continue;
 
-            // Skip deleted courses and enrollments that are not on an active batch roster
-            if (!courseDoc || !courseDoc._id) continue;
-            if (!isProperlyEnrolled(studentId, courseDoc._id, batch)) continue;
+            const courseBatches = batchesByCourse.get(String(courseId)) || [];
+            const batch = pickBatchFromLatestMap(courseBatches, latestSessionAtByBatch);
+            if (!batch || !isProperlyEnrolled(studentId, courseDoc._id, batch)) continue;
 
             const totalSections =
                 courseDoc?.modules?.reduce(
@@ -439,17 +502,19 @@ export async function getStudentCourses(req, res) {
                     0
                 ) || 0;
 
-            let completedList = [];
-            if (batch && Array.isArray(batch.sectionProgress)) {
-                const primaryCourseId = batch.course?._id || batch.course;
-                completedList = filterCompletedForCourse(
-                    batch.sectionProgress,
+            const completedKeys = new Set();
+            for (const courseBatch of courseBatches) {
+                if (!Array.isArray(courseBatch.sectionProgress)) continue;
+                const primaryCourseId = courseBatch.course?._id || courseBatch.course;
+                filterCompletedForCourse(
+                    courseBatch.sectionProgress,
                     courseDoc._id,
                     primaryCourseId
-                );
+                ).forEach((sp) => {
+                    completedKeys.add(`${sp.moduleIndex}:${sp.sectionIndex}`);
+                });
             }
-
-            const completedLessons = completedList.length;
+            const completedLessons = completedKeys.size;
             const progressPercentage =
                 totalSections > 0
                     ? Math.round((completedLessons / totalSections) * 100)
@@ -459,9 +524,7 @@ export async function getStudentCourses(req, res) {
                 moduleName: module.title,
                 title: module.title,
                 sections: (module.sections || []).map((section, secIdx) => {
-                    const isCompleted = completedList.some(
-                        c => c.moduleIndex === modIdx && c.sectionIndex === secIdx
-                    );
+                    const isCompleted = completedKeys.has(`${modIdx}:${secIdx}`);
 
                     return {
                         sectionName: section.sectionName,
@@ -472,13 +535,20 @@ export async function getStudentCourses(req, res) {
             }));
 
             const batchId = batch?._id || null;
-            const liveSession = batchId ? liveByBatch.get(String(batchId)) : null;
+            const liveSession = courseBatches
+                .map((item) => liveByBatch.get(String(item._id)))
+                .find(Boolean) || (batchId ? liveByBatch.get(String(batchId)) : null);
             // Always use schedule clock (IST) for nextClassAt — never swap in session.startTime
             // (that caused 17:56 UTC → 11:26 PM IST on the student popup).
             const nextClassAt = resolveNextClassAt(batch);
             const nextIsToday =
                 Boolean(nextClassAt) && istDayKey(nextClassAt) === todayKey;
             const isLiveSession = Boolean(liveSession && nextIsToday);
+            const recordingIds = new Set();
+            courseBatches.forEach((item) => {
+                (recordingIdsByBatch.get(String(item._id)) || []).forEach((id) => recordingIds.add(id));
+            });
+            const recordingCount = recordingIds.size;
 
             enrolledCourses.push({
                 courseId: courseDoc?._id,
@@ -486,15 +556,17 @@ export async function getStudentCourses(req, res) {
                 thumbnail: courseDoc?.thumbnail || null,
                 courseImage: courseDoc?.thumbnail || null,
                 batchId,
+                batchIds: courseBatches.map((item) => item._id),
                 batchName: batch?.name || null,
-                meetLink: batch?.meetLink || null,
+                meetLink: batch?.meetLink || courseBatches.find((item) => item.meetLink)?.meetLink || null,
                 classTiming: batch?.classTiming || null,
                 daysOfWeek: batch?.daysOfWeek || [],
                 batchStatus: batch?.status || null,
-                enrolledAt: ec.enrolledAt,
+                enrolledAt: enrolledAtByCourse.get(String(courseDoc._id)) || null,
                 totalLessons: totalSections,
                 completedLessons,
                 progressPercentage,
+                recordingCount,
                 nextClassAt,
                 isLiveSession,
                 liveSessionId: isLiveSession ? liveSession?._id || null : null,
@@ -527,66 +599,56 @@ export async function getStudentBatches(req, res) {
     try {
         const studentId = req.user.id;
 
-        const user = await User.findById(studentId)
-            .select("enrolledCourses")
-            .populate({ path: "enrolledCourses.course", select: "courseName modules" })
-            .lean();
+        const user = await User.findById(studentId).select("_id").lean();
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        const enrollmentBatchIds = [
-            ...new Set(
-                (user.enrolledCourses || [])
-                    .map((ec) => String(ec?.batch?._id || ec?.batch || ""))
-                    .filter((id) => id && /^[a-f\d]{24}$/i.test(id))
-            ),
-        ];
-
-        const batchQuery =
-            enrollmentBatchIds.length > 0
-                ? {
-                      $or: [
-                          { students: studentId },
-                          { _id: { $in: enrollmentBatchIds } },
-                      ],
-                  }
-                : { students: studentId };
-
-        const batches = await Batch.find(batchQuery)
-            .populate("course", "courseName")
-            .populate("courses", "courseName")
+        const rawBatches = await Batch.find({ students: studentId })
+            .populate("course", "courseName modules")
+            .populate("courses", "courseName modules")
             .lean();
+        const batches = await dedupeBatchesPreferLatestSession(rawBatches);
 
         const byId = new Map(batches.map((b) => [String(b._id), b]));
         const progressByBatch = new Map();
 
-        for (const ec of user.enrolledCourses || []) {
-            const bid = String(ec?.batch || "");
-            const batch = byId.get(bid);
-            const courseDoc = ec.course;
-            if (!bid || !batch || !courseDoc?._id) continue;
-            if (!isProperlyEnrolled(studentId, courseDoc._id, batch)) continue;
+        for (const batch of batches) {
+            const bid = String(batch._id);
+            const courseDocs = [];
+            const seen = new Set();
+            const pushCourse = (courseDoc) => {
+                const id = String(courseDoc?._id || courseDoc || "");
+                if (!id || seen.has(id) || typeof courseDoc !== "object") return;
+                seen.add(id);
+                courseDocs.push(courseDoc);
+            };
+            pushCourse(batch.course);
+            (batch.courses || []).forEach(pushCourse);
 
-            const totalSections =
-                courseDoc.modules?.reduce((acc, m) => acc + (m.sections?.length || 0), 0) || 0;
-            const primaryCourseId = batch.course?._id || batch.course;
-            const completedList = Array.isArray(batch.sectionProgress)
-                ? filterCompletedForCourse(batch.sectionProgress, courseDoc._id, primaryCourseId)
-                : [];
+            for (const courseDoc of courseDocs) {
+                if (!isProperlyEnrolled(studentId, courseDoc._id, batch)) continue;
 
-            if (!progressByBatch.has(bid)) {
-                progressByBatch.set(bid, { completed: 0, total: 0, courses: [] });
+                const totalSections =
+                    courseDoc.modules?.reduce((acc, m) => acc + (m.sections?.length || 0), 0) || 0;
+                const primaryCourseId = batch.course?._id || batch.course;
+                const completedList = Array.isArray(batch.sectionProgress)
+                    ? filterCompletedForCourse(batch.sectionProgress, courseDoc._id, primaryCourseId)
+                    : [];
+
+                if (!progressByBatch.has(bid)) {
+                    progressByBatch.set(bid, { completed: 0, total: 0, courses: [] });
+                }
+                const bucket = progressByBatch.get(bid);
+                bucket.total += totalSections;
+                bucket.completed += completedList.length;
+                bucket.courses.push({
+                    courseId: courseDoc._id,
+                    courseName: courseDoc.courseName,
+                    progressPercentage:
+                        totalSections > 0
+                            ? Math.round((completedList.length / totalSections) * 100)
+                            : 0,
+                });
             }
-            const bucket = progressByBatch.get(bid);
-            bucket.total += totalSections;
-            bucket.completed += completedList.length;
-            bucket.courses.push({
-                courseId: courseDoc._id,
-                courseName: courseDoc.courseName,
-                progressPercentage:
-                    totalSections > 0
-                        ? Math.round((completedList.length / totalSections) * 100)
-                        : 0,
-            });
         }
 
         const mapped = [...byId.values()].map((batch) => {
@@ -663,12 +725,17 @@ export async function getCourseProgress(req, res) {
         const user = await User.findById(studentId).lean();
         if (!user) return res.status(404).json({ message: 'User not found' });
 
-        const enrollment = (user.enrolledCourses || []).find(ec => String(ec.course) === String(courseId)) || null;
-        const batch = enrollment?.batch
-            ? await Batch.findById(enrollment.batch).lean()
-            : null;
+        await syncStudentRosterEnrollments(studentId);
 
-        if (!isProperlyEnrolled(studentId, courseId, batch)) {
+        const enrollment = (user.enrolledCourses || []).find(ec => String(ec.course) === String(courseId)) || null;
+        const courseBatches = await findStudentBatchesForCourse(studentId, courseId);
+        const batch = (await pickBatchWithLatestSession(courseBatches))
+            || (enrollment?.batch ? await Batch.findById(enrollment.batch).lean() : null);
+
+        if (!courseBatches.length && !isProperlyEnrolled(studentId, courseId, batch)) {
+            return res.status(403).json({ message: "You are not enrolled in this course" });
+        }
+        if (!batch) {
             return res.status(403).json({ message: "You are not enrolled in this course" });
         }
 
@@ -681,27 +748,72 @@ export async function getCourseProgress(req, res) {
             0
         );
 
-        // Compute completed sections in the batch for THIS course only
-        let completedSections = 0;
-        let completedList = [];
-        if (batch && Array.isArray(batch.sectionProgress)) {
-            const primaryCourseId = batch.course?._id || batch.course;
-            completedList = filterCompletedForCourse(
-                batch.sectionProgress,
+        // Compute completed sections across the student's batches for THIS course
+        const completedMap = new Map();
+        for (const courseBatch of courseBatches.length ? courseBatches : [batch]) {
+            if (!courseBatch || !Array.isArray(courseBatch.sectionProgress)) continue;
+            const primaryCourseId = courseBatch.course?._id || courseBatch.course;
+            filterCompletedForCourse(
+                courseBatch.sectionProgress,
                 courseId,
                 primaryCourseId
-            ).map((sp) => ({
-                moduleIndex: sp.moduleIndex,
-                sectionIndex: sp.sectionIndex,
-                courseId: sp.courseId || primaryCourseId,
-                isCompleted: true,
-                completionTime: sp.completionTime,
-            }));
-            completedSections = completedList.length;
+            ).forEach((sp) => {
+                const key = `${sp.moduleIndex}:${sp.sectionIndex}`;
+                if (!completedMap.has(key)) {
+                    completedMap.set(key, {
+                        moduleIndex: sp.moduleIndex,
+                        sectionIndex: sp.sectionIndex,
+                        courseId: sp.courseId || primaryCourseId,
+                        isCompleted: true,
+                        completionTime: sp.completionTime,
+                    });
+                }
+            });
         }
+        const completedList = [...completedMap.values()];
+        const completedSections = completedList.length;
 
         const completionPercentage = totalSections > 0 ? Math.round((completedSections / totalSections) * 100) : 0;
         const canAccessRecordings = Boolean(user.canAccessRecordings);
+        const canViewRecordings = true;
+
+        const courseBatchesForRecordings = courseBatches.length ? courseBatches : [batch];
+        const batchIds = courseBatchesForRecordings.map((item) => item._id).filter(Boolean);
+        const batchNameById = new Map(
+            courseBatchesForRecordings.map((item) => [String(item._id), item.name])
+        );
+        const sessions = batchIds.length
+            ? await ClassSession.find({ batch: { $in: batchIds } })
+                .select(
+                    "batch date startTime endTime currentTopic topicsCovered meetRecordingUrl meetRecordingDriveFileId meetRecordingState meetRecordingTopic trainer"
+                )
+                .sort({ startTime: -1, date: -1 })
+                .lean()
+            : [];
+        const collapsedSessions = collapseClassSessions(sessions, batchNameById);
+        const recordingFileIds = [
+            ...new Set(
+                collapsedSessions
+                    .map((session) => recordingFromSession(session)?.fileId)
+                    .filter(Boolean)
+            ),
+        ];
+        await Promise.all(
+            recordingFileIds.map(async (fileId) => {
+                const session = collapsedSessions.find(
+                    (item) => recordingFromSession(item)?.fileId === fileId
+                );
+                const recordingBatch =
+                    courseBatchesForRecordings.find(
+                        (item) => String(item._id) === String(session?.batch)
+                    ) || courseBatchesForRecordings[0];
+                try {
+                    await shareDriveFileForStudents(fileId, recordingBatch, session?.trainer);
+                } catch (error) {
+                    console.warn("Drive share for class recording failed:", error.message || error);
+                }
+            })
+        );
 
         const batchInfo = batch
             ? {
@@ -717,23 +829,14 @@ export async function getCourseProgress(req, res) {
             }
             : null;
 
-        res.json({
-            course: {
-                _id: course._id,
-                courseId: course._id,
-                courseName: course.courseName,
-                thumbnail: course.thumbnail,
-                instructor: course.instructor,
-
-                // Full modules with section data + module-level videos (when unlocked)
-                modules: (course.modules || []).map((module, modIdx) => {
+        const mergedCurriculum = mergeRecordingsOntoCurriculum((course.modules || []).map((module, modIdx) => {
                     const sections = (module.sections || []).map((section, secIdx) => {
                         const isCompleted = completedList.some(
                             (c) => c.moduleIndex === modIdx && c.sectionIndex === secIdx
                         );
 
                         const rawVideos = section.videoReferences || section.videos || [];
-                        const videos = canAccessRecordings ? rawVideos : [];
+                        const videos = canViewRecordings ? rawVideos : [];
 
                         return {
                             sectionName: section.sectionName || section.title,
@@ -750,7 +853,8 @@ export async function getCourseProgress(req, res) {
 
                             videos,
                             videoReferences: videos,
-                            recordingsLocked: !canAccessRecordings && rawVideos.length > 0,
+                            recordingsLocked: false,
+                            canDownloadRecordings: canAccessRecordings,
 
                             isCompleted,
                         };
@@ -759,10 +863,8 @@ export async function getCourseProgress(req, res) {
                     // Module videos unlock when any lesson in the module is released
                     const moduleUnlocked = sections.some((s) => s.isCompleted === true);
                     const rawModuleVideos = module.videoReferences || module.videos || [];
-                    const moduleVideos =
-                        moduleUnlocked && canAccessRecordings ? rawModuleVideos : [];
-                    const moduleRecordingsLocked =
-                        moduleUnlocked && !canAccessRecordings && rawModuleVideos.length > 0;
+                    const moduleVideos = canViewRecordings ? rawModuleVideos : [];
+                    const moduleRecordingsLocked = false;
 
                     return {
                         moduleName: module.title || module.moduleName,
@@ -773,12 +875,24 @@ export async function getCourseProgress(req, res) {
                         moduleUnlocked,
                         sections,
                     };
-                })
+                }), collapsedSessions, courseId);
+
+        res.json({
+            course: {
+                _id: course._id,
+                courseId: course._id,
+                courseName: course.courseName,
+                thumbnail: course.thumbnail,
+                instructor: course.instructor,
+                modules: mergedCurriculum.modules,
+                unmatchedRecordings: canViewRecordings ? mergedCurriculum.unmatchedRecordings : [],
             },
             enrollment,
             enrollmentDate: enrollment?.enrolledAt,
             batch: batchInfo,
             canAccessRecordings,
+            canViewRecordings,
+            canDownloadRecordings: canAccessRecordings,
             progress: {
                 totalSections,
                 completedSections,
@@ -802,31 +916,19 @@ const catalogSelect = "courseName courseId thumbnail courseDescription courseDur
  */
 export async function getStudentCatalog(req, res) {
     try {
-        const [courses, user] = await Promise.all([
+        const [courses, rosterBatches] = await Promise.all([
             Course.find({})
                 .select(catalogSelect)
                 .populate("instructor", "name")
                 .sort({ courseName: 1 })
                 .lean(),
-            User.findById(req.user.id).select("enrolledCourses").lean(),
+            findRosterBatchesForStudent(req.user.id, "students course courses"),
         ]);
 
-        const batchIds = [...new Set(
-            (user?.enrolledCourses || []).map((entry) => entry.batch).filter(Boolean).map(String)
-        )];
-        const batches = batchIds.length
-            ? await Batch.find({ _id: { $in: batchIds } }).select("students course courses").lean()
-            : [];
-        const batchById = new Map(batches.map((batch) => [String(batch._id), batch]));
-        const enrolledIds = new Set(
-            (user?.enrolledCourses || [])
-                .filter((entry) => isProperlyEnrolled(
-                    req.user.id,
-                    entry.course,
-                    batchById.get(String(entry.batch))
-                ))
-                .map((entry) => String(entry.course))
-        );
+        const enrolledIds = new Set();
+        for (const batch of rosterBatches) {
+            getBatchCourseIds(batch).forEach((courseId) => enrolledIds.add(String(courseId)));
+        }
 
         res.json({
             courses: courses.map((course) => summarizeCatalogCourse(course, enrolledIds)),
@@ -855,24 +957,15 @@ export async function getStudentCatalogCourse(req, res) {
         const user = await User.findById(req.user.id)
             .select("enrolledCourses")
             .lean();
-        const enrolledIds = new Set(
-            (user?.enrolledCourses || []).map((entry) => String(entry.course))
-        );
+        const batch = await findStudentBatchForCourse(req.user.id, course._id);
+        const properlyEnrolled = Boolean(batch);
+        const enrolledIds = new Set(properlyEnrolled ? [String(course._id)] : []);
         const summary = summarizeCatalogCourse(course, enrolledIds);
+        summary.enrolled = properlyEnrolled;
 
         const enrollment = (user?.enrolledCourses || []).find(
             (entry) => String(entry.course) === String(course._id)
         ) || null;
-
-        let batch = null;
-        if (enrollment?.batch) {
-            batch = await Batch.findById(enrollment.batch)
-                .select("name students meetLink classTiming daysOfWeek status course courses")
-                .lean();
-        }
-        const properlyEnrolled = isProperlyEnrolled(req.user.id, course._id, batch);
-        if (!properlyEnrolled) batch = null;
-        summary.enrolled = properlyEnrolled;
 
         const modules = (course.modules || []).map((module) => ({
             title: module.title,
@@ -900,5 +993,99 @@ export async function getStudentCatalogCourse(req, res) {
             return res.status(404).json({ message: "Course not found" });
         }
         res.status(500).json({ message: "Failed to fetch course" });
+    }
+}
+
+/**
+ * @desc    Day-by-day class sessions and recordings for a student's course
+ * @route   GET /api/student/course/:courseId/class-days
+ * @access  Private (Student)
+ */
+export async function getCourseClassDays(req, res) {
+    try {
+        const studentId = req.user.id;
+        const { courseId } = req.params;
+
+        const courseBatches = await findStudentBatchesForCourse(studentId, courseId);
+        if (!courseBatches.length) {
+            return res.status(403).json({ message: "You are not enrolled in this course" });
+        }
+
+        const user = await User.findById(studentId).select("canAccessRecordings").lean();
+        const batchIds = courseBatches.map((batch) => batch._id);
+        const batchNameById = new Map(courseBatches.map((batch) => [String(batch._id), batch.name]));
+
+        const sessions = await ClassSession.find({ batch: { $in: batchIds } })
+            .select(
+                "batch date startTime endTime currentTopic topicsCovered meetRecordingUrl meetRecordingDriveFileId meetRecordingState meetRecordingTopic trainer"
+            )
+            .sort({ startTime: -1, date: -1 })
+            .lean();
+
+        const collapsed = collapseClassSessions(sessions, batchNameById);
+        const fileIds = [
+            ...new Set(
+                collapsed
+                    .map((session) => recordingFromSession(session)?.fileId)
+                    .filter(Boolean)
+            ),
+        ];
+
+        // Best-effort: make Drive recordings playable inside the student app.
+        await Promise.all(
+            fileIds.map(async (fileId) => {
+                const session = collapsed.find(
+                    (item) => recordingFromSession(item)?.fileId === fileId
+                );
+                const batch =
+                    courseBatches.find((item) => String(item._id) === String(session?.batch)) ||
+                    courseBatches[0];
+                try {
+                    await shareDriveFileForStudents(fileId, batch, session?.trainer);
+                } catch (error) {
+                    console.warn("Drive share for class recording failed:", error.message || error);
+                }
+            })
+        );
+
+        const groupedDays = groupSessionsByDay(collapsed, batchNameById);
+        const recentCutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        const recentKey = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).format(recentCutoff);
+        const days = groupedDays
+            .map((day) => ({
+                ...day,
+                sessions: (day.sessions || []).filter((session) => {
+                    if (session.recording) return true;
+                    if (session.topicTitle && !["Class session", "Class recording"].includes(session.topicTitle)) {
+                        return true;
+                    }
+                    return String(day.date) >= recentKey;
+                }),
+            }))
+            .filter((day) => day.sessions.length)
+            .map((day) => ({
+                ...day,
+                recordingCount: day.sessions.filter((session) => session.recording).length,
+            }));
+        res.json({
+            courseId,
+            canDownloadRecordings: Boolean(user?.canAccessRecordings),
+            recordingCount: new Set(
+                days.flatMap((day) =>
+                    (day.sessions || [])
+                        .map((session) => session.recording?.fileId || session.recording?.url)
+                        .filter(Boolean)
+                )
+            ).size,
+            days,
+        });
+    } catch (error) {
+        console.error("Get course class days error:", error);
+        res.status(500).json({ message: "Failed to fetch class recordings" });
     }
 }

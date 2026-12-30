@@ -66,23 +66,30 @@ const Batches = () => {
     });
   }, [batches, filterStatus, searchTerm]);
 
-  useEffect(() => {
+  const filterKey = `${filterStatus}|${searchTerm}`;
+  const [seenFilterKey, setSeenFilterKey] = useState(filterKey);
+  if (filterKey !== seenFilterKey) {
+    setSeenFilterKey(filterKey);
     setCurrentPage(1);
     setSelectedIds(new Set());
     setSelectMode(false);
-  }, [searchTerm, filterStatus]);
+  }
+
+  const editId = searchParams.get("edit");
+  if (editId && batches.length) {
+    const match = batches.find((b) => String(getBatchId(b)) === String(editId));
+    if (match && (!showEditModal || String(getBatchId(selectedBatchForEdit)) !== String(editId))) {
+      setSelectedBatchForEdit(match);
+      setShowEditModal(true);
+    }
+  }
 
   useEffect(() => {
-    const editId = searchParams.get("edit");
-    if (!editId || !batches.length) return;
-    const match = batches.find((b) => String(getBatchId(b)) === String(editId));
-    if (!match) return;
-    setSelectedBatchForEdit(match);
-    setShowEditModal(true);
+    if (!searchParams.get("edit")) return;
     const next = new URLSearchParams(searchParams);
     next.delete("edit");
     setSearchParams(next, { replace: true });
-  }, [batches, searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams]);
 
   const totalPages = Math.ceil(filteredBatches.length / rowsPerPage);
   const paginatedBatches = filteredBatches.slice(

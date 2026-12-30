@@ -30,6 +30,15 @@ export const updateTrainerProfile = data =>
 export const fetchTrainerCourses = () =>
     axiosInstance.get("/trainer/trainer-courses").then(res => res.data);
 
+export const fetchTrainerStudentRequests = () =>
+    axiosInstance.get("/trainer/students").then((res) => res.data);
+
+export const createTrainerStudentRequest = (payload) =>
+    axiosInstance.post("/trainer/students", payload).then((res) => res.data);
+
+export const cancelTrainerStudentRequest = (id) =>
+    axiosInstance.delete(`/trainer/students/${id}`).then((res) => res.data);
+
 export const fetchTrainerAnnouncements = () =>
     axiosInstance.get("/trainer/announcements").then((res) => res.data);
 

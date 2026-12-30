@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import "./Students.css";
 import { ErrorState, Skeleton } from "../../../components/common/PageState";
 import { getErrorMessage } from "../../../utils/apiError";
@@ -62,11 +62,13 @@ const Students = () => {
     });
   }, [students, search]);
 
-  useEffect(() => {
+  const [seenSearch, setSeenSearch] = useState(search);
+  if (search !== seenSearch) {
+    setSeenSearch(search);
     setCurrentPage(1);
     setSelectedIds(new Set());
     setSelectMode(false);
-  }, [search]);
+  }
 
   const totalPages = Math.ceil(filtered.length / rowsPerPage);
   const paginatedData = filtered.slice(

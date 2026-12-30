@@ -256,6 +256,24 @@
   text-decoration: underline;
 }
 
+.course-view-page .cv-module-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
+  max-width: 420px;
+  position: relative;
+  z-index: 6;
+}
+
+.course-view-page .cv-module-picker-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #64748b);
+}
+
 /* Curriculum list */
 .course-view-page .cv-drill-list {
   display: flex;

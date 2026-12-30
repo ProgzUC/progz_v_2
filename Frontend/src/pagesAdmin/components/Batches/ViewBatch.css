@@ -392,6 +392,30 @@
 }
 
 /* Modules */
+.view-batch-page .vb-module-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 14px;
+    max-width: 420px;
+}
+
+.view-batch-page .vb-module-picker-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+}
+
+.view-batch-page .module-header-static {
+    cursor: default;
+}
+
+.view-batch-page .module-header-static:hover {
+    background: var(--color-surface);
+}
+
 .view-batch-page .modules-list {
     max-width: 100%;
     display: flex;

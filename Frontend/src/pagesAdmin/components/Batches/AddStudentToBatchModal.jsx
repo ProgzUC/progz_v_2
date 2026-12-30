@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAllUsers } from "../../../hooks/useAdminUsers";
 import { useEnrollStudent } from "../../../hooks/useBatches";
@@ -15,9 +15,9 @@ const AddStudentToBatchModal = ({ batch, isOpen, onClose }) => {
     const { data: users, isLoading } = useAllUsers();
     const { mutate: enrollStudentMutation, isPending } = useEnrollStudent();
 
-    useEffect(() => {
-        if (!isOpen) setSelectedStudentId("");
-    }, [isOpen]);
+    if (!isOpen && selectedStudentId) {
+        setSelectedStudentId("");
+    }
 
     const studentsList = useMemo(() => {
         const usersArray = Array.isArray(users) ? users : [];

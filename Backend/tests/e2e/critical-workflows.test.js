@@ -110,7 +110,8 @@ test("registration, course, batch, enrollment, attendance, and password reset", 
     .send({ batchId });
   assert.equal(joined.status, 200);
   assert.equal(joined.body.status, "Present");
-  assert.equal(joined.body.session, undefined);
+  assert.ok(joined.body.session, "student join should return the live session");
+  assert.equal(String(joined.body.session.batch?._id || joined.body.session.batch), String(batchId));
 
   const attendance = await request(app)
     .get("/api/class-session/student/me")

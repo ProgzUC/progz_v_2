@@ -659,7 +659,7 @@ const CourseGrid = ({ courses, profileName }) => {
         const certData = {
             studentName: profileName,
             courseName: course.courseName || course.title,
-            completionDate: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+            completionDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
             startDate: course.enrolledAt
                 ? new Date(course.enrolledAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
                 : ""

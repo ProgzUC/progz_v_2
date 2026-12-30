@@ -8,6 +8,7 @@ import {
   getStudentCourses,
   getStudentBatches,
   getCourseProgress,
+  getCourseClassDays,
   getStudentCatalog,
   getStudentCatalogCourse,
 } from "../controllers/studentController.js";
@@ -110,6 +111,7 @@ router.get("/my-batches", protect, authorizeRoles("student"), getStudentBatches)
  *         description: Progress retrieved
  */
 router.get("/course/:courseId/progress", protect, authorizeRoles("student"), getCourseProgress);
+router.get("/course/:courseId/class-days", protect, authorizeRoles("student"), getCourseClassDays);
 router.get("/announcements", protect, authorizeRoles("student"), listPortalAnnouncements);
 
 export default router;

@@ -1,6 +1,9 @@
 export {
   isGoogleMeetConfigured,
+  isMeetApiAvailable,
   createMeetSpace,
+  configureAdminMeetSpace,
+  adminCanManageMeetSpace,
   listConferenceRecords,
   listParticipants,
   listParticipantSessions,
@@ -8,7 +11,15 @@ export {
   parseMeetingCodeFromLink,
 } from "./client.js";
 
-export { ensureBatchMeetLink } from "./ensureBatchMeet.js";
+export { ensureBatchMeetLink, backfillMissingBatchMeetLinks } from "./ensureBatchMeet.js";
+export { prepareTrainerCohostJoin, withMeetAuthUser } from "./trainerJoin.js";
+export { openMeetForJoinWithoutHost } from "./client.js";
+export {
+  syncBatchMeetCohosts,
+  syncCohostsForTrainer,
+  backfillExistingMeetCohosts,
+} from "./cohost.js";
+export { attachSessionRecordingToTopic } from "./attachRecording.js";
 
 export {
   reconcileClassSession,

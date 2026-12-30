@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
 import { BiPencil, BiVideo } from 'react-icons/bi';
@@ -13,6 +13,8 @@ import AssignTaskModal from '../Tasks/AssignTaskModal';
 import { showError, showSuccess } from "../../../utils/toast";
 import { promptInput } from "../../../utils/promptInput";
 import { isValidVideoUrl } from "../../../utils/videoUrl";
+import { formatTopicLabel } from "../../../utils/curriculumLabel";
+import ModuleNavigator from "../../../components/common/ModuleNavigator/ModuleNavigator";
 
 const BATCH_TABS = ['students', 'sections', 'attendance', 'announce'];
 
@@ -86,7 +88,7 @@ const BatchDetailsContent = ({
     const assignedModules = batch.trainerAssignment?.assignedModules || [];
     const primaryCourseId = String(batch.primaryCourseId || "");
     const [selectedCourseId, setSelectedCourseId] = useState("");
-    const [expandedModuleKey, setExpandedModuleKey] = useState("");
+    const [selectedModuleKey, setSelectedModuleKey] = useState("");
     const [assignOpen, setAssignOpen] = useState(false);
 
     const curricula = useMemo(() => {
@@ -109,16 +111,11 @@ const BatchDetailsContent = ({
             .filter((course) => course.courseId);
     }, [curricula]);
 
-    useEffect(() => {
-        if (!courseOptions.length) {
-            setSelectedCourseId("");
-            return;
-        }
-        const stillValid = courseOptions.some((c) => c.courseId === selectedCourseId);
-        if (stillValid) return;
-        const preferred = courseOptions.find((c) => c.courseId === primaryCourseId);
-        setSelectedCourseId(preferred?.courseId || courseOptions[0].courseId);
-    }, [courseOptions, primaryCourseId, selectedCourseId]);
+    const resolvedCourseId = courseOptions.some((c) => c.courseId === selectedCourseId)
+        ? selectedCourseId
+        : (courseOptions.find((c) => c.courseId === primaryCourseId)?.courseId
+            || courseOptions[0]?.courseId
+            || "");
 
     const allSections = useMemo(() => {
         const rows = [];
@@ -148,7 +145,7 @@ const BatchDetailsContent = ({
                         moduleIndex: modIdx,
                         sectionIndex: secIdx,
                         uniqueId: `${courseId}-m${modIdx}-s${secIdx}`,
-                        title: sec.sectionName || sec.title,
+                        title: formatTopicLabel(sec.sectionName || sec.title, modIdx, secIdx),
                         moduleTitle: mod.title || mod.moduleName || `Module ${modIdx + 1}`,
                         completed: !!progress?.isCompleted,
                         date: progress?.completionTime
@@ -162,9 +159,9 @@ const BatchDetailsContent = ({
     }, [curricula, assignedModules, batch.sectionProgress, primaryCourseId]);
 
     const filteredSections = useMemo(() => {
-        if (!selectedCourseId) return allSections;
-        return allSections.filter((s) => s.courseId === selectedCourseId);
-    }, [allSections, selectedCourseId]);
+        if (!resolvedCourseId) return allSections;
+        return allSections.filter((s) => s.courseId === resolvedCourseId);
+    }, [allSections, resolvedCourseId]);
 
     const sectionsByModule = useMemo(() => {
         const groups = [];
@@ -251,19 +248,9 @@ const BatchDetailsContent = ({
         }
     };
 
-    // When course filter changes, open the first module once — do not force-reopen after user closes
-    useEffect(() => {
-        if (!sectionsByModule.length) {
-            setExpandedModuleKey("");
-            return;
-        }
-        setExpandedModuleKey(sectionsByModule[0].key);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- only reset on course change / module list identity
-    }, [selectedCourseId, sectionsByModule.length, sectionsByModule[0]?.key]);
-
-    const toggleModuleExpanded = (moduleKey) => {
-        setExpandedModuleKey((prev) => (prev === moduleKey ? "" : moduleKey));
-    };
+    const resolvedModuleKey = sectionsByModule.some((group) => group.key === selectedModuleKey)
+        ? selectedModuleKey
+        : (sectionsByModule[0]?.key || "");
 
     const totalSections = filteredSections.length;
     const completedSections = filteredSections.filter((s) => s.completed).length;
@@ -472,8 +459,8 @@ const BatchDetailsContent = ({
                                             key={course.courseId}
                                             type="button"
                                             role="tab"
-                                            aria-selected={selectedCourseId === course.courseId}
-                                            className={`section-course-filter ${selectedCourseId === course.courseId ? 'active' : ''}`}
+                                            aria-selected={resolvedCourseId === course.courseId}
+                                            className={`section-course-filter ${resolvedCourseId === course.courseId ? 'active' : ''}`}
                                             onClick={() => setSelectedCourseId(course.courseId)}
                                         >
                                             {course.courseName}
@@ -488,59 +475,63 @@ const BatchDetailsContent = ({
 
                             <div className="section-items-list">
                                 {sectionsByModule.length > 0 ? (
-                                    sectionsByModule.map((group) => {
-                                        const isExpanded = expandedModuleKey === group.key;
+                                    (() => {
+                                        const group =
+                                            sectionsByModule.find((item) => item.key === resolvedModuleKey) ||
+                                            sectionsByModule[0];
                                         const unlockedCount = group.sections.filter((s) => s.completed).length;
+                                        const activeModuleIndex = Math.max(
+                                            0,
+                                            sectionsByModule.findIndex((item) => item.key === group.key)
+                                        );
                                         return (
-                                            <div
-                                                key={group.key}
-                                                className={`section-module-group ${isExpanded ? 'is-expanded' : 'is-collapsed'}`}
-                                            >
-                                                <div className="section-module-heading-row">
-                                                    <button
-                                                        type="button"
-                                                        className="section-module-heading"
-                                                        onClick={() => toggleModuleExpanded(group.key)}
-                                                        aria-expanded={isExpanded}
-                                                    >
-                                                        <span className="section-module-heading-main">
-                                                            <span className={`section-module-chevron ${isExpanded ? 'is-open' : ''}`} aria-hidden="true">
-                                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                                                    <polyline points="6 9 12 15 18 9" />
-                                                                </svg>
+                                            <>
+                                                <ModuleNavigator
+                                                    modules={sectionsByModule.map((item) => ({
+                                                        key: item.key,
+                                                        title: item.moduleTitle,
+                                                    }))}
+                                                    activeIndex={activeModuleIndex}
+                                                    onSelect={(index) => {
+                                                        const next = sectionsByModule[index];
+                                                        if (next) setSelectedModuleKey(next.key);
+                                                    }}
+                                                />
+                                                <div className="section-module-group is-expanded">
+                                                    <div className="section-module-heading-row">
+                                                        <div className="section-module-heading section-module-heading-static">
+                                                            <span className="section-module-heading-main">
+                                                                <span className="section-module-title-text">{group.moduleTitle}</span>
                                                             </span>
-                                                            <span className="section-module-title-text">{group.moduleTitle}</span>
-                                                        </span>
-                                                        <span className="section-module-count">
-                                                            {unlockedCount}/{group.sections.length}
-                                                        </span>
-                                                    </button>
-                                                    <div className="section-module-actions">
-                                                        <button
-                                                            type="button"
-                                                            className="section-module-action-btn"
-                                                            title="Edit course"
-                                                            aria-label={`Edit course for ${group.moduleTitle}`}
-                                                            onClick={() => openCourseEdit(group.courseId)}
-                                                        >
-                                                            <BiPencil />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="section-module-action-btn section-module-action-btn--video"
-                                                            title="Add module video"
-                                                            aria-label={`Add video to ${group.moduleTitle}`}
-                                                            disabled={videoMutation?.isPending}
-                                                            onClick={() => addModuleVideo(group)}
-                                                        >
-                                                            <BiVideo />
-                                                            {group.videoCount > 0 ? (
-                                                                <span className="section-module-video-count">{group.videoCount}</span>
-                                                            ) : null}
-                                                        </button>
+                                                            <span className="section-module-count">
+                                                                {unlockedCount}/{group.sections.length}
+                                                            </span>
+                                                        </div>
+                                                        <div className="section-module-actions">
+                                                            <button
+                                                                type="button"
+                                                                className="section-module-action-btn"
+                                                                title="Edit course"
+                                                                aria-label={`Edit course for ${group.moduleTitle}`}
+                                                                onClick={() => openCourseEdit(group.courseId)}
+                                                            >
+                                                                <BiPencil />
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="section-module-action-btn section-module-action-btn--video"
+                                                                title="Add module video"
+                                                                aria-label={`Add video to ${group.moduleTitle}`}
+                                                                disabled={videoMutation?.isPending}
+                                                                onClick={() => addModuleVideo(group)}
+                                                            >
+                                                                <BiVideo />
+                                                                {group.videoCount > 0 ? (
+                                                                    <span className="section-module-video-count">{group.videoCount}</span>
+                                                                ) : null}
+                                                            </button>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                {isExpanded && (
                                                     <div className="section-module-lessons">
                                                         {group.sections.map((item) => {
                                                             const isThisSectionToggling =
@@ -609,10 +600,10 @@ const BatchDetailsContent = ({
                                                             );
                                                         })}
                                                     </div>
-                                                )}
-                                            </div>
+                                                </div>
+                                            </>
                                         );
-                                    })
+                                    })()
                                 ) : (
                                     <p className="empty-message">No sections found. Assign modules or add courses to this batch.</p>
                                 )}

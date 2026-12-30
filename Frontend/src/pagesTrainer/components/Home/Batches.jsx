@@ -22,7 +22,10 @@ const Active = ({ data }) => {
 
     const recentCourse = (courses && courses.length > 0) ? courses[0] : null;
 
-    const nextClass = (data?.upcomingClasses && data.upcomingClasses.length > 0)
+    const liveUpcoming = (data?.upcomingClasses || []).find((item) => item.isLiveSession)
+        || (batches || []).find((item) => item.isLiveSession);
+    const nextClass = liveUpcoming
+        || ((data?.upcomingClasses && data.upcomingClasses.length > 0)
         ? data.upcomingClasses[0]
         : (batches.length > 0 ? {
             batchId: batches[0].batchId,
@@ -33,7 +36,7 @@ const Active = ({ data }) => {
             classTiming: batches[0].classTiming || null,
             daysOfWeek: batches[0].daysOfWeek || [],
             nextClassAt: batches[0].nextClassAt || null,
-        } : null);
+        } : null));
 
     const firstBatchId = batches[0]?.batchId;
     const previewBatches = batches.slice(0, 4);

@@ -19,6 +19,7 @@ import {
   isValidVideoUrl,
   normalizeVideoUrlForStorage,
 } from "../utils/videoUrl.js";
+import { dedupeBatchesPreferLatestSession } from "../utils/studentRoster.js";
 
 export const trainerBootstrap = async (req, res) => {
   try {
@@ -27,10 +28,11 @@ export const trainerBootstrap = async (req, res) => {
     const trainer = await User.findById(trainerId)
       .select("name email")
       .lean();
-    const batches = await Batch.find({ "trainers.trainer": trainerId })
+    const rawBatches = await Batch.find({ "trainers.trainer": trainerId })
       .populate("course", "courseName courseDuration modules")
       .populate("courses", "courseName")
       .lean();
+    const batches = await dedupeBatchesPreferLatestSession(rawBatches);
 
     const batchIds = batches.map((b) => b._id);
     const openSessions = batchIds.length
@@ -185,12 +187,12 @@ export const trainerBootstrap = async (req, res) => {
     });
 
 
-    // Soonest nextClassAt first; among ties, prefer a session that is truly live today
+    // Live classes first, then soonest upcoming start
     upcomingClasses.sort((a, b) => {
+      if (a.isLiveSession !== b.isLiveSession) return a.isLiveSession ? -1 : 1;
       const aNext = a.nextClassAt ? new Date(a.nextClassAt).getTime() : Number.POSITIVE_INFINITY;
       const bNext = b.nextClassAt ? new Date(b.nextClassAt).getTime() : Number.POSITIVE_INFINITY;
       if (aNext !== bNext) return aNext - bNext;
-      if (a.isLiveSession !== b.isLiveSession) return a.isLiveSession ? -1 : 1;
       return 0;
     });
 

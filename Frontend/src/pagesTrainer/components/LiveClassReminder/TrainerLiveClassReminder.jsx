@@ -31,8 +31,8 @@ const DISMISS_PREFIX = "progz_trainer_live_dismissed_v3:";
 const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const EARLY_LIVE_MS = 15 * 60 * 1000;
 
-function getTimeRemaining(targetDate) {
-  const total = new Date(targetDate).getTime() - Date.now();
+function getTimeRemaining(targetDate, now = Date.now()) {
+  const total = new Date(targetDate).getTime() - now;
   return {
     total,
     days: Math.max(0, Math.floor(total / (1000 * 60 * 60 * 24))),
@@ -108,6 +108,13 @@ export default function TrainerLiveClassReminder() {
   const { data: batchesData, isSuccess: batchesOk } = useTrainerBatches();
   const onClassroomPage = /\/classroom\/?$|\/classroom\//.test(location.pathname);
 
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   const classInfo = useMemo(() => {
     const byId = new Map();
     const sources = [
@@ -146,7 +153,7 @@ export default function TrainerLiveClassReminder() {
     const list = [...byId.values()].map(normalizeBatch).filter(Boolean);
     if (!list.length) return null;
 
-    const now = Date.now();
+    const now = nowMs;
     const live = list
       .filter((c) => {
         if (!isToday(c._resolvedStartMs)) return false;
@@ -168,30 +175,42 @@ export default function TrainerLiveClassReminder() {
     return list
       .slice()
       .sort((a, b) => a._resolvedStartMs - b._resolvedStartMs)[0];
-  }, [data, batchesData]);
+  }, [data, batchesData, nowMs]);
 
-  const classStartAt = useMemo(() => {
-    if (!classInfo?._resolvedStartMs) return null;
-    return new Date(classInfo._resolvedStartMs);
-  }, [classInfo?._resolvedStartMs]);
+  const classStartAt = classInfo?._resolvedStartMs
+    ? new Date(classInfo._resolvedStartMs)
+    : null;
 
-  const classTargetKey = useMemo(() => {
+  const classTargetKey = (() => {
     if (!classInfo?.batchId || !classStartAt) return null;
     const day = istDayKey(classStartAt);
     if (!day) return null;
-    // Include start clock so a batch schedule update clears stale dismiss/minimize
     const startHm = classInfo.classTiming?.startTime || String(classStartAt.getTime());
     return `${String(classInfo.batchId)}:${day}:${startHm}`;
-  }, [classInfo?.batchId, classInfo?.classTiming?.startTime, classStartAt]);
+  })();
 
   const [isMinimized, setIsMinimized] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(() =>
-    classStartAt
-      ? getTimeRemaining(classStartAt)
-      : { total: Number.POSITIVE_INFINITY, days: 0, hours: 0, minutes: 0, seconds: 0 }
-  );
+  const [seenTargetKey, setSeenTargetKey] = useState(classTargetKey);
+  if (classTargetKey !== seenTargetKey) {
+    setSeenTargetKey(classTargetKey);
+    if (!classTargetKey) {
+      setIsDismissed(false);
+      setIsMinimized(false);
+    } else {
+      const dismissed =
+        sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
+      setIsDismissed(dismissed);
+      setIsMinimized(
+        !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === "true"
+      );
+    }
+  }
+
+  const timeLeft = classStartAt
+    ? getTimeRemaining(classStartAt, nowMs)
+    : { total: Number.POSITIVE_INFINITY, days: 0, hours: 0, minutes: 0, seconds: 0 };
 
   useEffect(() => {
     const refresh = () => {
@@ -212,37 +231,6 @@ export default function TrainerLiveClassReminder() {
     };
   }, [queryClient]);
 
-  useEffect(() => {
-    if (!classTargetKey) {
-      setIsDismissed(false);
-      setIsMinimized(false);
-      return;
-    }
-    // Only honor dismiss for this exact class day; ignore old v1/v2 keys
-    const dismissed =
-      sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
-    setIsDismissed(dismissed);
-    setIsMinimized(
-      !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === "true"
-    );
-  }, [classTargetKey]);
-
-  useEffect(() => {
-    if (!classStartAt) {
-      setTimeLeft({
-        total: Number.POSITIVE_INFINITY,
-        days: 0,
-        hours: 0,
-        minutes: 0,
-        seconds: 0,
-      });
-      return;
-    }
-    const tick = () => setTimeLeft(getTimeRemaining(classStartAt));
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [classStartAt]);
 
   // Wait until at least one query resolved so we don't flash-hide on empty cache
   const dataReady = bootstrapOk || batchesOk;
@@ -252,7 +240,7 @@ export default function TrainerLiveClassReminder() {
 
   const msUntilStart = Number.isFinite(timeLeft.total)
     ? timeLeft.total
-    : classStartAt.getTime() - Date.now();
+    : classStartAt.getTime() - nowMs;
 
   const windowEndMs = getClassWindowEndMs(
     classInfo.nextClassAt,
@@ -263,7 +251,7 @@ export default function TrainerLiveClassReminder() {
   );
   const pastScheduleEnd =
     windowEndMs != null
-      ? Date.now() > windowEndMs
+      ? nowMs > windowEndMs
       : msUntilStart < -90 * 60 * 1000;
   const scheduleIsToday = isToday(classStartAt);
   const isLiveNow =

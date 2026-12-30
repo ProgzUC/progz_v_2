@@ -119,19 +119,23 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } catch (refreshErr) {
         processQueue(refreshErr);
-        clearAuthSession();
-        const path = window.location.pathname || '';
-        // Meet Add-on iframe: stay on /meet-addon (inline login) — never dump full /login page
-        if (path.startsWith('/meet-addon')) {
-          window.location.replace('/meet-addon' + (window.location.search || ''));
-          return Promise.reject(refreshErr);
-        }
-        if (
-          path !== '/login' &&
-          path !== '/' &&
-          !path.startsWith('/magic-login')
-        ) {
-          window.location.href = '/login';
+        const refreshStatus = refreshErr.response?.status;
+        // Keep the session if refresh is only rate-limited; a 429 is not a logout.
+        if (refreshStatus !== 429) {
+          clearAuthSession();
+          const path = window.location.pathname || '';
+          // Meet Add-on iframe: stay on /meet-addon (inline login) — never dump full /login page
+          if (path.startsWith('/meet-addon')) {
+            window.location.replace('/meet-addon' + (window.location.search || ''));
+            return Promise.reject(refreshErr);
+          }
+          if (
+            path !== '/login' &&
+            path !== '/' &&
+            !path.startsWith('/magic-login')
+          ) {
+            window.location.href = '/login';
+          }
         }
         return Promise.reject(refreshErr);
       } finally {

@@ -347,6 +347,25 @@
     border-top: 1px solid var(--trainer-border);
 }
 
+.section-module-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.section-module-picker-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--trainer-text-muted);
+}
+
+.section-module-heading-static {
+    cursor: default;
+}
+
 .section-module-heading-row {
     display: flex;
     align-items: center;

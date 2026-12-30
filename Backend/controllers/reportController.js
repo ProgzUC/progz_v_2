@@ -2,6 +2,7 @@ import Course from "../models/Course.js";
 import User from "../models/User.js";
 import Batch from "../models/Batch.js";
 import ClassSession from "../models/ClassSession.js";
+import PendingUser from "../models/PendingUser.js";
 import { buildDailyReport } from "../services/dailyReportService.js";
 
 const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -27,7 +28,7 @@ export const getOperationalSummary = async (req, res) => {
         const activeStudentsDocs = await Batch.distinct("students", { status: "active" });
         const activeStudents = activeStudentsDocs.length;
 
-        const pendingApprovals = await User.countDocuments({ role: 'student', status: 'inactive' });
+        const pendingApprovals = await PendingUser.countDocuments({ status: "pending" });
 
         // Attendance & Sessions
         const sessions = await ClassSession.find().lean();

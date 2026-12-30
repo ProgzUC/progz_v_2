@@ -319,7 +319,7 @@ function AttendanceTab() {
 
 function EnrollmentTab() {
   const { data, isLoading, isError, refetch } = useEnrollmentAnalytics();
-  const { bright, colors } = useAccentPaint();
+  const { bright } = useAccentPaint();
 
   const handleExport = () => {
     const rows = (Array.isArray(data?.courseDistribution) ? data.courseDistribution : []).filter(

@@ -352,7 +352,9 @@ export function notifyRegistrationPending(pendingUser) {
   notifyAdminsQuiet({
     type: NOTIFICATION_TYPES.PENDING_APPROVAL,
     title: "New registration needs review",
-    body: `${pendingUser.name || pendingUser.email} requested a ${pendingUser.role || "user"} account.`,
+    body: pendingUser.requestedBy
+      ? `${pendingUser.requestedByName || "A trainer"} added ${pendingUser.name || pendingUser.email} as a student. Approval is required.`
+      : `${pendingUser.name || pendingUser.email} requested a ${pendingUser.role || "user"} account.`,
     link: "/admin/approve-users",
     metadata: {
       pendingUserId: String(pendingUser._id),

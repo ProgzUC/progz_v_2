@@ -17,6 +17,10 @@ const GuestOnlyRoute = ({ children }) => {
     if (window.self !== window.top) {
       return <Navigate to="/meet-addon" replace />;
     }
+    const search = new URLSearchParams(window.location.search);
+    if (search.get("code") && search.get("state")) {
+      return children;
+    }
     return <Navigate to={roleHome(user.role)} replace />;
   }
 

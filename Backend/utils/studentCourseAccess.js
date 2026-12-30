@@ -1,4 +1,4 @@
-import { getBatchCourseIds } from "./batchCourses.js";
+import { batchHasCourse } from "./studentRoster.js";
 
 function sameId(left, right) {
     return String(left?._id || left || "") === String(right?._id || right || "");
@@ -10,10 +10,10 @@ export function isProperlyEnrolled(studentId, courseId, batch) {
     const onRoster = (batch.students || []).some((student) => sameId(student, studentId));
     if (!onRoster) return false;
 
-    const courseIds = new Set(getBatchCourseIds(batch));
-    if (batch.course) courseIds.add(String(batch.course._id || batch.course));
-    (batch.courses || []).forEach((course) => {
-        if (course) courseIds.add(String(course._id || course));
-    });
-    return courseIds.has(String(courseId));
+    return batchHasCourse(batch, courseId);
+}
+
+export function isOnBatchRoster(studentId, batch) {
+    if (!studentId || !batch) return false;
+    return (batch.students || []).some((student) => sameId(student, studentId));
 }

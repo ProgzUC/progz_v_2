@@ -156,6 +156,12 @@
   overflow: hidden;
 }
 
+.tcw-panel-curriculum {
+  overflow: visible;
+  position: relative;
+  z-index: 4;
+}
+
 .tcw-panel-pad {
   padding: 16px 18px;
 }
@@ -170,6 +176,23 @@
 }
 
 /* Curriculum list */
+.tcw-module-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
+  position: relative;
+  z-index: 5;
+}
+
+.tcw-module-picker-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tcw-muted);
+}
+
 .tcw-module + .tcw-module {
   margin-top: 14px;
   padding-top: 14px;
@@ -356,6 +379,8 @@
 }
 
 .tcw-btn-ghost {
+  width: 100%;
+  margin-bottom: 10px;
   background: #fff;
   border-color: var(--tcw-line);
   color: var(--tcw-ink);

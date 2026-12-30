@@ -30,8 +30,14 @@ const pendingUserSchema = new mongoose.Schema(
         status: {
             type: String,
             default: "pending",
-            enum: ["pending", "rejected"],
+            enum: ["pending", "rejected", "approved", "cancelled"],
         },
+
+        /** Set when a trainer submits the student; the account stays pending until an admin approves it. */
+        requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
+        requestedByName: String,
+        requestedBatch: { type: mongoose.Schema.Types.ObjectId, ref: "Batch", default: null },
+        requestedBatchName: String,
 
         enrolledCourses: [
             {

@@ -6,12 +6,13 @@ import {
   useClassSessions,
   useEndClass,
   useJoinClass,
-  useUpdateSessionTopic,
 } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
 import TrainerStatus from "../TrainerStatus";
 import { confirmAction } from "../../../utils/confirmAction";
 import { showError, showSuccess } from "../../../utils/toast";
+import { formatTopicLabel } from "../../../utils/curriculumLabel";
+import ModuleNavigator from "../../../components/common/ModuleNavigator/ModuleNavigator";
 import {
   clearClassroomState,
   readClassroomState,
@@ -81,7 +82,7 @@ function topicFromSession(session) {
     moduleIndex: t.moduleIndex,
     sectionIndex: t.sectionIndex,
     moduleTitle: t.moduleTitle || "",
-    title: t.topicTitle,
+    title: formatTopicLabel(t.topicTitle, t.moduleIndex, t.sectionIndex),
     status: "incomplete",
   };
 }
@@ -104,59 +105,139 @@ function formatClock(value) {
   }
 }
 
-function openMeetPopupWindow(meetUrl, batchId) {
+function meetWindowName(batchId) {
+  return `progzMeet_${batchId}`;
+}
+
+function isValidMeetUrl(meetUrl) {
   if (!meetUrl) {
     showError("No Google Meet link on this batch");
-    return null;
+    return false;
   }
   if (/meet\.jit\.si/i.test(meetUrl)) {
     showError("This batch still has a Jitsi link. Ask admin to set a Google Meet URL.");
+    return false;
+  }
+  return true;
+}
+
+function focusMeetWindow(win) {
+  if (!win) return;
+  try {
+    win.focus();
+  } catch {
+    /* ignore */
+  }
+}
+
+function navigateMeetWindow(win, meetUrl) {
+  if (!win || !meetUrl) return false;
+  try {
+    if (win.closed) return false;
+  } catch {
+    return true;
+  }
+  try {
+    win.opener = null;
+  } catch {
+    /* ignore */
+  }
+  try {
+    win.location.replace(meetUrl);
+    return true;
+  } catch {
+    try {
+      win.location.href = meetUrl;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+function launchBlankWindow(batchId) {
+  const name = meetWindowName(batchId);
+  let popup = null;
+  try {
+    popup = window.open("about:blank", name);
+  } catch {
+    popup = null;
+  }
+  if (!popup) {
+    try {
+      popup = window.open("about:blank", "_blank");
+    } catch {
+      popup = null;
+    }
+  }
+  return popup;
+}
+
+function launchMeetViaAnchor(meetUrl) {
+  try {
+    const link = document.createElement("a");
+    link.href = meetUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Open during the click so Chrome does not treat Meet as a blocked popup. */
+function openMeetPlaceholder(batchId) {
+  const existing = getMeetPopup(batchId);
+  if (existing) {
+    focusMeetWindow(existing);
+    return existing;
+  }
+
+  const popup = launchBlankWindow(batchId);
+  if (!popup) {
+    showError("Could not open Google Meet. Allow popups for this site, then try again.");
     return null;
   }
+  setMeetPopup(batchId, popup);
+  return popup;
+}
+
+function openMeetPopupWindow(meetUrl, batchId) {
+  if (!isValidMeetUrl(meetUrl)) return null;
 
   const existing = getMeetPopup(batchId);
   if (existing) {
     try {
-      existing.focus();
+      if (existing.location?.href === "about:blank") {
+        navigateMeetWindow(existing, meetUrl);
+      }
     } catch {
-      /* ignore */
+      /* already on Meet */
     }
+    focusMeetWindow(existing);
     return existing;
   }
 
-  const availW = window.screen.availWidth || window.screen.width || 1280;
-  const availH = window.screen.availHeight || window.screen.height || 800;
-  const width = Math.min(1100, Math.round(availW * 0.7));
-  const height = Math.min(720, Math.round(availH * 0.7));
-  const left = Math.max(0, Math.round((availW - width) / 2) + (window.screenX || 0));
-  const top = Math.max(0, Math.round((availH - height) / 2) + (window.screenY || 0));
-  const features = [
-    `width=${width}`,
-    `height=${height}`,
-    `left=${left}`,
-    `top=${top}`,
-    "popup=yes",
-    "menubar=no",
-    "toolbar=no",
-    "location=no",
-    "status=no",
-    "resizable=yes",
-    "scrollbars=yes",
-  ].join(",");
+  const popup = launchBlankWindow(batchId);
+  if (popup) {
+    navigateMeetWindow(popup, meetUrl);
+    setMeetPopup(batchId, popup);
+    focusMeetWindow(popup);
+    return popup;
+  }
 
-  const popup = window.open("about:blank", `progzMeet_${batchId}`, features);
-  if (!popup) {
-    showError("Popup blocked — allow popups for Progz, then try again");
-    return null;
+  if (launchMeetViaAnchor(meetUrl)) {
+    const sentinel = { closed: false, launched: true };
+    setMeetPopup(batchId, sentinel);
+    return sentinel;
   }
-  try {
-    popup.opener = null;
-    popup.location.replace(meetUrl);
-  } catch {
-    popup.location.href = meetUrl;
-  }
-  setMeetPopup(batchId, popup);
-  return popup;
+
+  showError("Could not open Google Meet. Allow popups for this site, then try again.");
+  return null;
 }
 
 /**
@@ -169,7 +250,6 @@ export default function TrainerClassroom() {
   const { data: batch, isLoading, isError, refetch } = useTrainerBatchDetails(batchId);
   const { data: sessionsPayload, refetch: refetchSessions } = useClassSessions(batchId);
   const joinClassMutation = useJoinClass();
-  const updateTopicMutation = useUpdateSessionTopic();
   const endClassMutation = useEndClass();
   const topicProgressMutation = useUpdateTopicProgress();
 
@@ -186,6 +266,7 @@ export default function TrainerClassroom() {
   const [summary, setSummary] = useState(null);
   const [localCovered, setLocalCovered] = useState([]);
   const [meetOpen, setMeetOpen] = useState(false);
+  const [selectedModuleKey, setSelectedModuleKey] = useState("");
 
   const liveSession = useMemo(() => {
     const rows = sessionsPayload?.sessions || [];
@@ -221,7 +302,7 @@ export default function TrainerClassroom() {
             moduleIndex: modIdx,
             sectionIndex: sectionIdx,
             moduleTitle: moduleTitleOf(mod, modIdx),
-            title: sectionTitleOf(section, sectionIdx),
+            title: formatTopicLabel(sectionTitleOf(section, sectionIdx), modIdx, sectionIdx),
             status: topicStatusOf(progress),
             completedAt: progress?.completionTime || progress?.topicUpdatedAt || null,
           });
@@ -254,6 +335,33 @@ export default function TrainerClassroom() {
     () => topics.find((t) => t.uniqueId === selectedId) || null,
     [topics, selectedId]
   );
+
+  const visibleModule = useMemo(
+    () => topicsByModule.find((group) => group.key === selectedModuleKey) || topicsByModule[0] || null,
+    [topicsByModule, selectedModuleKey]
+  );
+
+  useEffect(() => {
+    if (!topicsByModule.length) {
+      setSelectedModuleKey("");
+      return;
+    }
+    setSelectedModuleKey((prev) => {
+      if (prev && topicsByModule.some((group) => group.key === prev)) return prev;
+      const nextOpen = topicsByModule.find((group) =>
+        group.topics.some((topic) => topic.status !== "completed")
+      );
+      return (nextOpen || topicsByModule[0]).key;
+    });
+  }, [topicsByModule]);
+
+  useEffect(() => {
+    if (!selectedTopic) return;
+    const selectedGroup = topicsByModule.find((group) =>
+      group.topics.some((topic) => topic.uniqueId === selectedTopic.uniqueId)
+    );
+    if (selectedGroup) setSelectedModuleKey(selectedGroup.key);
+  }, [selectedTopic, topicsByModule]);
 
   const elapsedLabel = useMemo(() => {
     if (!sessionStartAt) return "00:00";
@@ -411,21 +519,35 @@ export default function TrainerClassroom() {
       showError("Select a topic before starting class");
       return;
     }
+    const knownLink = meetLink || batch?.meetLink || "";
+    const wasOpen = isMeetPopupOpen(batchId);
+    const opened = knownLink
+      ? openMeetPopupWindow(knownLink, batchId)
+      : openMeetPlaceholder(batchId);
+    if (!opened) return;
+
     setBusy(true);
     try {
       const result = await joinClassMutation.mutateAsync({
         batchId,
         currentTopic: toTopicPayload(selectedTopic),
       });
-      const link = result?.meetLink || batch?.meetLink || "";
-      const opened = openMeetPopupWindow(link, batchId);
-      if (!opened) return;
+      const link = result?.meetLink || knownLink || batch?.meetLink || "";
+      if (!isValidMeetUrl(link)) {
+        if (!wasOpen) closeMeetPopup(batchId);
+        return;
+      }
+      if (!knownLink && !navigateMeetWindow(opened, link) && !launchMeetViaAnchor(link)) {
+        showError("Could not open Google Meet. Allow popups for this site, then try again.");
+        return;
+      }
 
       await markTopicStatus(selectedTopic, "incomplete", "Teaching in live class");
       goLive(selectedTopic, result?.session, link);
       showSuccess(result?.created ? "Live meeting started" : "Joined existing live meeting");
       refetchSessions();
     } catch (err) {
+      if (!wasOpen && !knownLink) closeMeetPopup(batchId);
       showError(err.response?.data?.message || err.message || "Could not start class");
     } finally {
       setBusy(false);
@@ -437,33 +559,39 @@ export default function TrainerClassroom() {
       showError("Select the next topic to continue");
       return;
     }
-    if (!sessionId && !liveSession?._id) {
-      return handleStartClass();
-    }
-    const sid = sessionId || String(liveSession._id);
+    const knownLink = meetLink || batch?.meetLink || "";
+    const wasOpen = isMeetPopupOpen(batchId);
+    const opened = knownLink
+      ? openMeetPopupWindow(knownLink, batchId)
+      : openMeetPlaceholder(batchId);
+    if (!opened) return;
+
     setBusy(true);
     try {
+      // /join reuses the batch's active session and records currentTopic on it.
+      const result = await joinClassMutation.mutateAsync({
+        batchId,
+        currentTopic: toTopicPayload(selectedTopic),
+      });
+      const link = knownLink || result?.meetLink || batch?.meetLink || "";
+      if (!isValidMeetUrl(link)) {
+        if (!wasOpen) closeMeetPopup(batchId);
+        return;
+      }
+      if (!knownLink && !navigateMeetWindow(opened, link) && !launchMeetViaAnchor(link)) {
+        showError("Could not open Google Meet. Allow popups for this site, then try again.");
+        return;
+      }
+
       if (activeTopic && activeTopic.uniqueId !== selectedTopic.uniqueId) {
         await markTopicStatus(activeTopic, "completed");
       }
-
-      await updateTopicMutation.mutateAsync({
-        sessionId: sid,
-        currentTopic: toTopicPayload(selectedTopic),
-      });
       await markTopicStatus(selectedTopic, "incomplete", "Teaching in live class");
 
-      const link = meetLink || batch?.meetLink || "";
-      if (!isMeetPopupOpen(batchId)) {
-        const opened = openMeetPopupWindow(link, batchId);
-        if (!opened) return;
-      } else {
-        focusMeetPopup(batchId);
-      }
-
-      goLive(selectedTopic, { _id: sid, startTime: sessionStartAt }, link);
+      goLive(selectedTopic, result?.session, link);
       showSuccess("Continued with next topic — same meeting");
     } catch (err) {
+      if (!wasOpen && !knownLink) closeMeetPopup(batchId);
       showError(err.response?.data?.message || err.message || "Could not continue class");
     } finally {
       setBusy(false);
@@ -585,7 +713,6 @@ export default function TrainerClassroom() {
   const actionPending =
     busy ||
     joinClassMutation.isPending ||
-    updateTopicMutation.isPending ||
     endClassMutation.isPending;
 
   /* ── Screen 4: End Class Summary ── */
@@ -639,7 +766,11 @@ export default function TrainerClassroom() {
               <ul className="tcw-covered-list">
                 {summary.topicsCovered.map((t, idx) => (
                   <li key={`${t.topicTitle || t.title}-${idx}`}>
-                    {t.topicTitle || t.title}
+                    {formatTopicLabel(
+                      t.topicTitle || t.title,
+                      t.moduleIndex ?? 0,
+                      t.sectionIndex ?? idx
+                    )}
                   </li>
                 ))}
               </ul>
@@ -704,58 +835,72 @@ export default function TrainerClassroom() {
         ) : null}
 
         <div className="tcw-grid">
-          <section className="tcw-panel tcw-panel-pad" aria-label="Curriculum">
+          <section className="tcw-panel tcw-panel-pad tcw-panel-curriculum" aria-label="Curriculum">
             {!topicsByModule.length ? (
               <p className="tcw-empty">No curriculum topics are assigned for this batch.</p>
             ) : (
-              topicsByModule.map((group, groupIdx) => (
-                <div key={group.key} className="tcw-module">
-                  <p className="tcw-module-label">
-                    Module {groupIdx + 1} — {group.moduleTitle}
-                  </p>
-                  <ul className="tcw-topic-list">
-                    {group.topics.map((topic) => {
-                      const selected = selectedId === topic.uniqueId;
-                      const teaching =
-                        classActive && activeTopic?.uniqueId === topic.uniqueId;
-                      const markClass =
-                        topic.status === "completed"
-                          ? "is-completed"
-                          : selected
-                            ? "is-selected"
-                            : topic.status === "incomplete"
-                              ? "is-progress"
-                              : "";
-                      return (
-                        <li key={topic.uniqueId}>
-                          <button
-                            type="button"
-                            className={[
-                              "tcw-topic",
-                              selected ? "is-selected" : "",
-                              topic.status === "completed" ? "is-completed" : "",
-                              teaching ? "is-teaching" : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
-                            onClick={() => setSelectedId(topic.uniqueId)}
-                          >
-                            <span className={`tcw-mark ${markClass}`} aria-hidden />
-                            <span className="tcw-topic-name">{topic.title}</span>
-                            <span className="tcw-topic-status">
-                              {teaching
-                                ? "Teaching"
-                                : selected
-                                  ? "Selected"
-                                  : STATUS_LABEL[topic.status]}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))
+              <>
+                <ModuleNavigator
+                  modules={topicsByModule.map((group) => ({
+                    key: group.key,
+                    title: group.moduleTitle,
+                  }))}
+                  activeIndex={Math.max(
+                    0,
+                    topicsByModule.findIndex((group) => group.key === (visibleModule?.key || ""))
+                  )}
+                  onSelect={(index) => {
+                    const group = topicsByModule[index];
+                    if (group) setSelectedModuleKey(group.key);
+                  }}
+                />
+                {visibleModule ? (
+                  <div className="tcw-module">
+                    <p className="tcw-module-label">{visibleModule.moduleTitle}</p>
+                    <ul className="tcw-topic-list">
+                      {visibleModule.topics.map((topic) => {
+                        const selected = selectedId === topic.uniqueId;
+                        const teaching =
+                          classActive && activeTopic?.uniqueId === topic.uniqueId;
+                        const markClass =
+                          topic.status === "completed"
+                            ? "is-completed"
+                            : selected
+                              ? "is-selected"
+                              : topic.status === "incomplete"
+                                ? "is-progress"
+                                : "";
+                        return (
+                          <li key={topic.uniqueId}>
+                            <button
+                              type="button"
+                              className={[
+                                "tcw-topic",
+                                selected ? "is-selected" : "",
+                                topic.status === "completed" ? "is-completed" : "",
+                                teaching ? "is-teaching" : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" ")}
+                              onClick={() => setSelectedId(topic.uniqueId)}
+                            >
+                              <span className={`tcw-mark ${markClass}`} aria-hidden />
+                              <span className="tcw-topic-name">{topic.title}</span>
+                              <span className="tcw-topic-status">
+                                {teaching
+                                  ? "Teaching"
+                                  : selected
+                                    ? "Selected"
+                                    : STATUS_LABEL[topic.status]}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ) : null}
+              </>
             )}
           </section>
 
@@ -778,11 +923,11 @@ export default function TrainerClassroom() {
                       <FaVideo />
                     </div>
                     <div>
-                      <strong>Google Meet · mini window</strong>
+                      <strong>Google Meet window</strong>
                       <span>
                         {meetOpen || isMeetPopupOpen(batchId)
                           ? `Active · ${elapsedLabel}`
-                          : "Window closed — reopen from Continue / Open Meet"}
+                          : "Window closed — reopen from Continue / Open"}
                       </span>
                     </div>
                     <button type="button" onClick={handleFocusMeet}>
@@ -828,7 +973,9 @@ export default function TrainerClassroom() {
                   >
                     {busy ? "Working…" : "Start Class"}
                   </button>
-                  <p className="tcw-btn-caption">Creates the live meeting (first time only).</p>
+                  <p className="tcw-btn-caption">
+                    Opens the Meet with your login email as co-host.
+                  </p>
                 </>
               )}
             </div>

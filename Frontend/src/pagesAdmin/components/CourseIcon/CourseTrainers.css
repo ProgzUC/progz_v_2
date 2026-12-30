@@ -27,7 +27,7 @@
 .mi-modal {
   position: relative;
   width: 100%;
-  max-width: 760px;
+  max-width: 860px;
   max-height: min(90vh, 820px);
   display: flex;
   flex-direction: column;
@@ -532,6 +532,21 @@
   margin: 12px 0 0;
   font-size: 0.8rem;
   color: #94a3b8;
+}
+
+.mi-add-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mi-add-stack .mi-field-label {
+  margin-bottom: 0;
+}
+
+.mi-student-batch {
+  font-size: 0.75rem;
+  color: #64748b;
 }
 
 /* ── Buttons ── */

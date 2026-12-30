@@ -7,6 +7,7 @@ import RichTextContent from "../../../components/common/RichTextEditor/RichTextC
 import { hasMeaningfulHtml } from "../../../components/common/RichTextEditor/richTextUtils";
 import SectionDetails from "../../../components/common/CourseCurriculum/SectionDetails";
 import CoursePreviewModal from "../../../components/common/CoursePreviewModal/CoursePreviewModal";
+import ModuleNavigator from "../../../components/common/ModuleNavigator/ModuleNavigator";
 
 import { useCourse } from "../../../hooks/useCourses";
 import Loader from "../../../components/common/Loader/Loader";
@@ -14,7 +15,7 @@ import Loader from "../../../components/common/Loader/Loader";
 const CourseView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [selectedModule, setSelectedModule] = useState(null);
+  const [selectedModule, setSelectedModule] = useState(0);
   const [expandedSection, setExpandedSection] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
 
@@ -24,23 +25,15 @@ const CourseView = () => {
   if (isError) return <div className="error-state">Error: {error?.message}</div>;
   if (!course) return <div className="error-state">Course not found</div>;
 
-  const handleModuleClick = (moduleId) => {
-    setSelectedModule(moduleId);
-    setExpandedSection(null);
-  };
-
-  const backToModules = () => {
-    setSelectedModule(null);
-    setExpandedSection(null);
-  };
-
   const backToSections = () => {
     setExpandedSection(null);
   };
 
   const lessonsCount = course.modules?.reduce((acc, mod) => acc + (mod.sections?.length || 0), 0) || 0;
   const thumbnailUrl = course.thumbnail?.url || null;
-  const activeModule = selectedModule !== null ? course.modules?.[selectedModule] : null;
+  const modules = course.modules || [];
+  const selectedIndex = modules[selectedModule] ? selectedModule : 0;
+  const activeModule = modules[selectedIndex] || null;
   const activeSection =
     expandedSection !== null && activeModule ? activeModule.sections?.[expandedSection] : null;
 
@@ -122,42 +115,23 @@ const CourseView = () => {
             </button>
           </div>
 
-          {(!course.modules || course.modules.length === 0) && (
+          {modules.length === 0 && (
             <div className="cv-empty-state">No modules found</div>
           )}
 
-          {selectedModule === null && (
-            <div className="cv-drill-list">
-              {course.modules?.map((mod, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className="cv-module-toggle"
-                  onClick={() => handleModuleClick(index)}
-                >
-                  <div className="cv-module-toggle-left">
-                    <span className="cv-module-index">{String(index + 1).padStart(2, "0")}</span>
-                    <div className="cv-module-toggle-text">
-                      <span className="cv-module-title">{mod.title}</span>
-                      <span className="cv-module-meta">
-                        {mod.sections?.length || 0} section{(mod.sections?.length || 0) === 1 ? "" : "s"}
-                      </span>
-                    </div>
-                  </div>
-                  <BiChevronRight className="cv-list-icon" />
-                </button>
-              ))}
-            </div>
-          )}
-
-          {selectedModule !== null && expandedSection === null && activeModule && (
+          {modules.length > 0 && expandedSection === null && activeModule && (
             <div className="cv-drill-panel">
-              <button type="button" className="cv-drill-back" onClick={backToModules}>
-                <BiChevronLeft /> All modules
-              </button>
+              <ModuleNavigator
+                modules={modules}
+                activeIndex={selectedIndex}
+                onSelect={(index) => {
+                  setSelectedModule(index);
+                  setExpandedSection(null);
+                }}
+              />
 
               <div className="cv-active-topic">
-                <span className="cv-module-index">{String(selectedModule + 1).padStart(2, "0")}</span>
+                <span className="cv-module-index">{String(selectedIndex + 1).padStart(2, "0")}</span>
                 <div className="cv-module-toggle-text">
                   <span className="cv-module-title">{activeModule.title}</span>
                   <span className="cv-module-meta">
@@ -187,7 +161,7 @@ const CourseView = () => {
             </div>
           )}
 
-          {selectedModule !== null && expandedSection !== null && activeSection && (
+          {expandedSection !== null && activeSection && (
             <div className="cv-drill-panel">
               <button type="button" className="cv-drill-back" onClick={backToSections}>
                 <BiChevronLeft /> {activeModule?.title || "Sections"}

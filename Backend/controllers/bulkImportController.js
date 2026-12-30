@@ -6,6 +6,7 @@ import { getBatchCourseIds } from "../utils/batchCourses.js";
 import { logAuditAction } from "../utils/auditLogger.js";
 import { notifyBatchAssigned } from "../services/notificationService.js";
 import { enrollStudentIntoCourses } from "../utils/batchEnrollment.js";
+import { stripTrainerRequestFields, closeTrainerStudentRequest } from "../utils/trainerStudentRequests.js";
 import {
   randomUnusablePassword,
   attachLoginToken,
@@ -126,6 +127,7 @@ export const bulkImportStudents = async (req, res) => {
             delete userData.updatedAt;
             delete userData.__v;
             delete userData.status;
+            stripTrainerRequestFields(userData);
             userData.email = email;
             userData.role = "student";
             if (!userData.name && name) userData.name = name;
@@ -133,7 +135,7 @@ export const bulkImportStudents = async (req, res) => {
               userData.password = await randomUnusablePassword();
             }
             user = await User.create(userData);
-            await PendingUser.findByIdAndDelete(pending._id);
+            await closeTrainerStudentRequest(pending, user);
             wasCreated = true;
             summary.created += 1;
           } else {

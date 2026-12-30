@@ -4,6 +4,7 @@ import Introduction from "../../../pagesStudent/components/Introduction/Introduc
 import ImageWithFallback from "../ImageWithFallback/ImageWithFallback";
 import "../../../pagesStudent/components/mycourses/CourseCard.css";
 import "./StudentCoursePreviewView.css";
+import { formatTopicLabel } from "../../../utils/curriculumLabel";
 
 const getThumbnailUrl = (thumbnail) => {
   if (!thumbnail) return null;
@@ -163,7 +164,11 @@ function PreviewCurriculum({ modules, onOpenLesson }) {
               >
                 <div className="module-lessons-list">
                   {(module.sections || []).map((section, sIdx) => {
-                    const sectionTitle = section.sectionName || section.title || `Lesson ${sIdx + 1}`;
+                    const sectionTitle = formatTopicLabel(
+                      section.sectionName || section.title || `Lesson ${sIdx + 1}`,
+                      mIdx,
+                      sIdx
+                    );
                     return (
                       <div key={section.id || sIdx} className="lesson-row">
                         <div className="lesson-number">{sIdx + 1}</div>

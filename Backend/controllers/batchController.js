@@ -17,6 +17,7 @@ import {
   findSectionProgressIndex,
   matchesSectionProgress,
 } from "../utils/batchCourses.js";
+import { dedupeBatchesPreferLatestSession } from "../utils/studentRoster.js";
 import {
   notifyBatchAssigned,
   notifyBatchRemoved,
@@ -24,7 +25,8 @@ import {
   notifyUserApproved,
 } from "../services/notificationService.js";
 import { enrollStudentIntoCourses } from "../utils/batchEnrollment.js";
-import { ensureBatchMeetLink } from "../services/googleMeet/index.js";
+import { stripTrainerRequestFields, closeTrainerStudentRequest } from "../utils/trainerStudentRequests.js";
+import { ensureBatchMeetLink, syncBatchMeetCohosts } from "../services/googleMeet/index.js";
 
 export { enrollStudentIntoCourses };
 
@@ -58,7 +60,85 @@ const syncBatchStudentsToCourses = async (batch, previousCourseIds = []) => {
   }
 };
 
+const DUPLICATE_BATCH_WINDOW_MS = 2 * 60 * 1000;
+
+const escapeRegex = (value) => String(value || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const findActiveBatchByName = async (name, excludeId = null) => {
+  const trimmed = String(name || "").trim();
+  if (!trimmed) return null;
+  const query = {
+    name: { $regex: `^${escapeRegex(trimmed)}$`, $options: "i" },
+    status: { $nin: ["cancelled", "completed"] },
+  };
+  if (excludeId) query._id = { $ne: excludeId };
+  return Batch.findOne(query).lean();
+};
+const inFlightBatchCreates = new Map();
+
+const sortedIds = (list = []) => [...new Set((list || []).map((v) => String(v)))].sort();
+const dateKeyOf = (value) => {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? String(value) : d.toISOString();
+};
+
+const batchCreateSignature = ({ name, courseIds, trainers, students, classTiming, startDate, endDate, daysOfWeek }) =>
+  JSON.stringify([
+    String(name || "").trim().toLowerCase(),
+    sortedIds(courseIds),
+    sortedIds((trainers || []).map((t) => t?.trainer?._id || t?.trainer)),
+    sortedIds((students || []).map((s) => s?._id || s)),
+    classTiming?.startTime || "",
+    classTiming?.endTime || "",
+    dateKeyOf(startDate),
+    dateKeyOf(endDate),
+    sortedIds(daysOfWeek || []),
+  ]);
+
+/** Bulk equivalent of enrollStudentIntoCourses for a newly created batch. */
+const enrollStudentsIntoNewBatch = async (studentIds, batchId, courseIds) => {
+  const studentDocs = await User.find({ _id: { $in: studentIds } })
+    .select("_id enrolledCourses")
+    .lean();
+  if (!studentDocs.length) return;
+
+  const now = new Date();
+  const userOps = studentDocs.map((student) => {
+    const enrolledCourses = [...(student.enrolledCourses || [])];
+    for (const courseId of courseIds) {
+      const existing = enrolledCourses.find((e) => e.course?.toString() === courseId.toString());
+      if (existing) {
+        existing.batch = batchId;
+      } else {
+        enrolledCourses.push({ course: courseId, batch: batchId, enrolledAt: now });
+      }
+    }
+    return {
+      updateOne: {
+        filter: { _id: student._id },
+        update: { $set: { enrolledCourses } },
+      },
+    };
+  });
+
+  const courseOps = courseIds.map(async (courseId) => {
+    const course = await Course.findById(courseId).select("enrolledStudents.student").lean();
+    if (!course) return;
+    const already = new Set((course.enrolledStudents || []).map((e) => String(e.student)));
+    const additions = studentDocs
+      .filter((s) => !already.has(String(s._id)))
+      .map((s) => ({ student: s._id, enrolledDate: now, batchId }));
+    if (!additions.length) return;
+    await Course.updateOne({ _id: courseId }, { $push: { enrolledStudents: { $each: additions } } });
+  });
+
+  await Promise.all([User.bulkWrite(userOps), ...courseOps]);
+};
+
 export const createBatch = async (req, res) => {
+  let signature = null;
+  let releaseInFlight = null;
   try {
     const {
       name,
@@ -82,7 +162,7 @@ export const createBatch = async (req, res) => {
       });
     }
 
-    const courseDocs = await Course.find({ _id: { $in: courseIds } });
+    const courseDocs = await Course.find({ _id: { $in: courseIds } }).select("_id instructor").lean();
     if (courseDocs.length !== courseIds.length) {
       return res.status(404).json({ msg: "One or more courses not found" });
     }
@@ -96,24 +176,76 @@ export const createBatch = async (req, res) => {
     const primaryCourse = courseIds[0];
 
     // Optional: validate trainers & students existence
-    if (trainers.length) {
-      for (const t of trainers) {
-        if (!t.trainer) {
-          return res.status(400).json({ msg: "Each trainer entry must have trainer id" });
-        }
-
-        const trainerExists = await User.findById(t.trainer);
-        if (!trainerExists || !["trainer", "instructor"].includes(String(trainerExists.role).toLowerCase())) {
-          return res.status(400).json({ msg: `User is not a valid trainer: ${t.trainer}` });
-        }
+    for (const t of trainers) {
+      if (!t.trainer) {
+        return res.status(400).json({ msg: "Each trainer entry must have trainer id" });
       }
     }
 
-    if (students.length) {
-      const count = await User.countDocuments({ _id: { $in: students } });
-      if (count !== students.length) {
-        return res.status(400).json({ msg: "One or more students are invalid" });
+    const [trainerDocs, studentCount] = await Promise.all([
+      trainers.length
+        ? User.find({ _id: { $in: trainers.map((t) => t.trainer) } }).select("_id role").lean()
+        : [],
+      students.length ? User.countDocuments({ _id: { $in: students } }) : 0,
+    ]);
+
+    const trainerRoles = new Map(trainerDocs.map((u) => [String(u._id), String(u.role).toLowerCase()]));
+    for (const t of trainers) {
+      if (!["trainer", "instructor"].includes(trainerRoles.get(String(t.trainer)))) {
+        return res.status(400).json({ msg: `User is not a valid trainer: ${t.trainer}` });
       }
+    }
+
+    if (students.length && studentCount !== students.length) {
+      return res.status(400).json({ msg: "One or more students are invalid" });
+    }
+
+    const existingByName = await findActiveBatchByName(name);
+    if (existingByName) {
+      return res.status(409).json({
+        msg: `A batch named "${String(name).trim()}" already exists`,
+        batch: existingByName,
+      });
+    }
+
+    // Guard against repeated submits of the same batch
+    const requestSignature = batchCreateSignature({
+      name, courseIds, trainers, students, classTiming, startDate, endDate, daysOfWeek,
+    });
+    while (inFlightBatchCreates.has(requestSignature)) {
+      const existing = await inFlightBatchCreates.get(requestSignature);
+      if (existing) {
+        return res.status(201).json({ msg: "Batch created successfully", batch: existing });
+      }
+    }
+    signature = requestSignature;
+    inFlightBatchCreates.set(
+      signature,
+      new Promise((resolve) => {
+        releaseInFlight = resolve;
+      })
+    );
+
+    const recent = await Batch.find({
+      course: primaryCourse,
+      createdAt: { $gte: new Date(Date.now() - DUPLICATE_BATCH_WINDOW_MS) },
+    });
+    const duplicate = recent.find(
+      (b) =>
+        batchCreateSignature({
+          name: b.name,
+          courseIds: getBatchCourseIds(b),
+          trainers: b.trainers,
+          students: b.students,
+          classTiming: b.classTiming,
+          startDate: b.startDate,
+          endDate: b.endDate,
+          daysOfWeek: b.daysOfWeek,
+        }) === signature
+    );
+    if (duplicate) {
+      releaseInFlight(duplicate);
+      return res.status(201).json({ msg: "Batch created successfully", batch: duplicate });
     }
 
     const batch = await Batch.create({
@@ -142,39 +274,62 @@ export const createBatch = async (req, res) => {
       sectionProgress,
     });
 
-    // Auto-create Google Meet space when link empty and Meet API configured (no UI change)
-    const meetEnsure = await ensureBatchMeetLink(batch);
-    if (meetEnsure.created) {
-      await batch.save();
-    }
+    // Admin Google organizer creates the Meet. A pasted meetLink still wins.
+    let meetEnsure = { created: false, skipped: null };
+    const meetTask = (async () => {
+      meetEnsure = await ensureBatchMeetLink(batch);
+      if (meetEnsure.created || batch.isModified()) {
+        await batch.save();
+      }
+      if (batch.meetSpaceName) {
+        meetEnsure.cohosts = await syncBatchMeetCohosts(batch);
+      }
+    })();
 
     // Sync enrollments to User.enrolledCourses + Course.enrolledStudents before responding
-    if (students.length > 0) {
-      for (const studentId of students) {
-        const student = await User.findById(studentId);
-        if (!student) continue;
-        await enrollStudentIntoCourses(student, batch._id, courseIds);
-      }
-      await notifyBatchAssigned({ users: students, batch, assignedAs: "student" });
-    }
+    const enrollTask = students.length > 0
+      ? enrollStudentsIntoNewBatch(students, batch._id, courseIds)
+      : Promise.resolve();
 
-    if (trainers.length) {
-      await notifyBatchAssigned({
-        users: trainers.map((t) => t.trainer),
-        batch,
-        assignedAs: "trainer",
-      });
-    }
+    await Promise.all([meetTask, enrollTask]);
 
+    // Email delivery can take many seconds per recipient, so notify after responding
+    setImmediate(() => {
+      Promise.all([
+        students.length > 0
+          ? notifyBatchAssigned({ users: students, batch, assignedAs: "student" })
+          : null,
+        trainers.length
+          ? notifyBatchAssigned({
+              users: trainers.map((t) => t.trainer),
+              batch,
+              assignedAs: "trainer",
+            })
+          : null,
+      ]).catch((err) => console.error("Batch assignment notifications failed", err));
+    });
+
+    releaseInFlight(batch);
     res.status(201).json({
       msg: "Batch created successfully",
       batch,
+      meet: {
+        created: Boolean(meetEnsure.created),
+        meetLink: batch.meetLink || null,
+        skipped: meetEnsure.skipped || null,
+        error: meetEnsure.error || null,
+      },
     });
   } catch (error) {
     res.status(500).json({
       msg: "Server error",
       error: error.message,
     });
+  } finally {
+    if (signature) {
+      releaseInFlight(null);
+      inFlightBatchCreates.delete(signature);
+    }
   }
 };
 
@@ -192,7 +347,10 @@ export const getAllBatches = async (req, res) => {
             .populate("courses", "courseName")
             .populate("students", "name email")
             .populate("trainers.trainer", "name email");
-        res.json(batches);
+        const visible = isAdmin(req)
+            ? batches
+            : await dedupeBatchesPreferLatestSession(batches);
+        res.json(visible);
     } catch (error) {
         res.status(500).json({ msg: "Server error", error: error.message });
     }
@@ -601,6 +759,15 @@ export const updateBatch = async (req, res) => {
       "sectionProgress",
     ];
 
+    if (updates.name !== undefined) {
+      const existingByName = await findActiveBatchByName(updates.name, batch._id);
+      if (existingByName) {
+        return res.status(409).json({
+          msg: `A batch named "${String(updates.name).trim()}" already exists`,
+        });
+      }
+    }
+
     allowedFields.forEach((field) => {
       if (updates[field] !== undefined) {
         batch[field] = updates[field];
@@ -617,7 +784,7 @@ export const updateBatch = async (req, res) => {
       batch.markModified("classTiming");
     }
 
-    // Auto-create Meet when still empty after update (paste remains override)
+    // Admin organizer owns the class Meet. Unmanaged links are replaced when no class is live.
     await ensureBatchMeetLink(batch);
 
     // Trainers — validate + sanitize so roster is never silently wiped by bad dates/ids
@@ -672,6 +839,10 @@ export const updateBatch = async (req, res) => {
     }
 
     await batch.save();
+
+    if (batch.meetSpaceName) {
+      await syncBatchMeetCohosts(batch);
+    }
 
     // Re-enroll students into the updated course list
     if (coursesChanged) {
@@ -790,13 +961,14 @@ export const bulkEnrollStudents = async (req, res) => {
                         delete userData.updatedAt;
                         delete userData.__v;
                         delete userData.status;
+                        stripTrainerRequestFields(userData);
                         userData.email = normalizedEmail;
                         activeUser = await User.create(userData);
                         approvedCount++;
                         approvedUsers.push(activeUser);
                     }
                     finalStudentIds.add(String(activeUser._id));
-                    await PendingUser.findByIdAndDelete(pId);
+                    await closeTrainerStudentRequest(pendingUser, activeUser);
                 } else {
                     errors.push(`Pending student ID ${pId} not found.`);
                 }
@@ -823,12 +995,13 @@ export const bulkEnrollStudents = async (req, res) => {
                     delete userData.updatedAt;
                     delete userData.__v;
                     delete userData.status;
+                    stripTrainerRequestFields(userData);
                     userData.email = email;
                     activeUser = await User.create(userData);
                     approvedCount++;
                     approvedUsers.push(activeUser);
                     finalStudentIds.add(String(activeUser._id));
-                    await PendingUser.findByIdAndDelete(pendingUser._id);
+                    await closeTrainerStudentRequest(pendingUser, activeUser);
                     continue;
                 }
 

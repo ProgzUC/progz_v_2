@@ -66,18 +66,16 @@ const PersonStack = ({
   }, []);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setPositioned(false);
-      return undefined;
-    }
+    if (!open) return undefined;
 
     const ready = updatePosition();
-    if (ready) setPositioned(true);
-
     const frame = requestAnimationFrame(() => {
       updatePosition();
       setPositioned(true);
     });
+    if (ready) {
+      queueMicrotask(() => setPositioned(true));
+    }
 
     return () => cancelAnimationFrame(frame);
   }, [open, list.length, updatePosition]);
@@ -108,7 +106,7 @@ const PersonStack = ({
           ref={tooltipRef}
           id={tooltipId}
           className={`person-stack-tooltip person-stack-tooltip--portal person-stack-tooltip--${coords.placement}${
-            positioned ? " is-open" : ""
+            open && positioned ? " is-open" : ""
           }`}
           role="tooltip"
           style={{ top: coords.top, left: coords.left }}
@@ -137,10 +135,22 @@ const PersonStack = ({
       title={joined}
       aria-label={joined}
       aria-describedby={open ? tooltipId : undefined}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
-      onBlur={() => setOpen(false)}
+      onMouseEnter={() => {
+        setPositioned(false);
+        setOpen(true);
+      }}
+      onMouseLeave={() => {
+        setOpen(false);
+        setPositioned(false);
+      }}
+      onFocus={() => {
+        setPositioned(false);
+        setOpen(true);
+      }}
+      onBlur={() => {
+        setOpen(false);
+        setPositioned(false);
+      }}
     >
       <div className="person-stack-avatars" aria-hidden="true">
         {list.slice(0, maxVisible).map((name, i) => (

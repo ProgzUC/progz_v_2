@@ -34,5 +34,8 @@ export const fetchStudentCatalogCourse = (courseId) =>
 export const fetchCourseProgress = (courseId) =>
     axiosInstance.get(`/student/course/${courseId}/progress`).then(res => res.data);
 
+export const fetchCourseClassDays = (courseId) =>
+    axiosInstance.get(`/student/course/${courseId}/class-days`).then((res) => res.data);
+
 export const fetchStudentAnnouncements = () =>
     axiosInstance.get("/student/announcements").then((res) => res.data);

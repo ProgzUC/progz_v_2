@@ -55,8 +55,24 @@ const batchSchema = new mongoose.Schema(
     meetSpaceName: { type: String, default: null },
     /** meet.google.com meeting code */
     meetingCode: { type: String, default: null },
-    /** Workspace user that owns the space (delegated SA) */
+    /** Google account email that owns/hosts the space */
     meetOrganizerEmail: { type: String, default: null },
+    /** Trainer user who created/hosts the Meet space */
+    meetHostUser: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    /** Trainers assigned as Meet co-hosts for this space */
+    meetCohosts: [
+      {
+        trainer: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        googleEmail: { type: String, default: null },
+        memberName: { type: String, default: null },
+        status: { type: String, default: null },
+        assignedAt: { type: Date, default: null },
+      },
+    ],
 
     startDate: Date,
     endDate: Date,

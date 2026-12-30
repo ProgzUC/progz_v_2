@@ -21,6 +21,7 @@ import monitoringRoutes from "./routes/monitoringRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import assignmentRoutes from "./routes/assignmentRoutes.js";
 import meetEventsRoutes from "./routes/meetEventsRoutes.js";
+import googleOAuthRoutes from "./routes/googleOAuthRoutes.js";
 import { requestLogger } from "./middlewares/loggingMiddleware.js";
 import { monitorMiddleware } from "./middlewares/monitorMiddleware.js";
 import { errorHandler } from "./middlewares/errorMiddleware.js";
@@ -109,6 +110,7 @@ export function createApp() {
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/assignments", assignmentRoutes);
   app.use("/api/google", meetEventsRoutes);
+  app.use("/api/google", googleOAuthRoutes);
 
   app.get("/api/test", (req, res) => {
     res.json({ message: "Server is working", timestamp: new Date() });

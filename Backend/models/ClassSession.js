@@ -88,6 +88,13 @@ const classSessionSchema = new mongoose.Schema(
         meetRecordingUrl: { type: String, default: null },
         meetRecordingState: { type: String, default: null },
         meetRecordingSyncedAt: { type: Date, default: null },
+        meetRecordingAttachedAt: { type: Date, default: null },
+        meetRecordingTopic: {
+            courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null },
+            moduleIndex: { type: Number, default: null },
+            sectionIndex: { type: Number, default: null },
+            topicTitle: { type: String, default: "" },
+        },
 
         /** Trainer accountability vs scheduled classTiming (minutes) */
         scheduledDurationMinutes: { type: Number, default: null },

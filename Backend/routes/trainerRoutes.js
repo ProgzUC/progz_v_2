@@ -18,6 +18,12 @@ import {
   updateTrainerAnnouncement,
   deleteTrainerAnnouncement,
 } from "../controllers/announcementController.js";
+import {
+  listTrainerStudentRequests,
+  createTrainerStudentRequest,
+  cancelTrainerStudentRequest,
+} from "../controllers/trainerStudentController.js";
+import { submissionRateLimit } from "../middlewares/rateLimit.js";
 
 
 const router = express.Router();
@@ -144,6 +150,10 @@ router.get("/trainer-courses", protect, authorizeRoles("trainer"), getTrainerCou
  *       200:
  *         description: Profile updated
  */
+router.get("/students", protect, authorizeRoles("trainer"), listTrainerStudentRequests);
+router.post("/students", protect, authorizeRoles("trainer"), submissionRateLimit, createTrainerStudentRequest);
+router.delete("/students/:id", protect, authorizeRoles("trainer"), cancelTrainerStudentRequest);
+
 router.get("/trainer-profile", protect, authorizeRoles("trainer"), getTrainerprofile);
 router.put("/trainer-profile", protect, authorizeRoles("trainer"), updateTrainerprofile);
 router.get("/announcements", protect, authorizeRoles("trainer"), listPortalAnnouncements);

@@ -2,13 +2,18 @@ import ClassSession from "../../models/ClassSession.js";
 import Batch from "../../models/Batch.js";
 import User from "../../models/User.js";
 import {
-  isGoogleMeetConfigured,
+  isMeetApiAvailable,
+  isOrganizerMeetReady,
   listConferenceRecords,
   listParticipants,
   listParticipantSessions,
   listConferenceRecordings,
+  getMeetSpace,
   parseMeetingCodeFromLink,
+  runWithMeetUser,
 } from "./client.js";
+import { findOrganizerConnection } from "../googleOAuth/connections.js";
+import { attachSessionRecordingToTopic } from "./attachRecording.js";
 
 const LATE_GRACE_MINUTES = 10;
 /** Minimum fraction of scheduled class length to count as Present/Late */
@@ -129,17 +134,18 @@ function statusFromMeet({ joinedAt, minutes, conferenceStart, scheduledMinutes }
   return "Present";
 }
 
+function recordingIsReady(recording) {
+  const state = String(recording?.state || "").toUpperCase();
+  return state === "FILE_GENERATED" || state === "GENERATED";
+}
+
 function pickBestRecording(recordings) {
   if (!recordings?.length) return null;
-  const ready = recordings.find((r) => {
-    const state = String(r.state || "").toUpperCase();
-    return state === "FILE_GENERATED" || state === "GENERATED";
-  });
-  return ready || recordings[0];
+  return recordings.find((r) => recordingIsReady(r)) || null;
 }
 
 function applyRecordingToSession(session, recording) {
-  if (!recording) return false;
+  if (!recording || !recordingIsReady(recording)) return false;
   const dest = recording.driveDestination || recording.drive_destination || {};
   const fileId = dest.file || dest.fileId || null;
   const exportUri = dest.exportUri || dest.export_uri || null;
@@ -159,22 +165,35 @@ function applyRecordingToSession(session, recording) {
  * Pull Meet conference + participants into one ClassSession.
  */
 export async function reconcileClassSession(sessionId) {
-  if (!isGoogleMeetConfigured()) {
+  const session = await ClassSession.findById(sessionId);
+  if (!session) return { ok: false, error: "session_not_found" };
+
+  if (await isOrganizerMeetReady()) {
+    const organizer = await findOrganizerConnection();
+    return runWithMeetUser(organizer.user, () =>
+      reconcileClassSessionWithAuth(session)
+    );
+  }
+
+  if (!(await isMeetApiAvailable())) {
     await ClassSession.updateOne(
       { _id: sessionId },
       {
         $set: {
           meetReconcileStatus: "skipped",
-          meetReconcileError: "Google Meet not configured",
+          meetReconcileError: "Admin Google organizer account is not connected",
           meetReconciledAt: new Date(),
         },
       }
     );
-    return { ok: false, skipped: "not_configured" };
+    return { ok: false, skipped: "organizer_google_not_connected" };
   }
 
-  const session = await ClassSession.findById(sessionId);
-  if (!session) return { ok: false, error: "session_not_found" };
+  return reconcileClassSessionWithAuth(session);
+}
+
+async function reconcileClassSessionWithAuth(session) {
+  const sessionId = session._id;
 
   const batch = await Batch.findById(session.batch).lean();
   if (!batch) {
@@ -186,9 +205,30 @@ export async function reconcileClassSession(sessionId) {
   }
 
   let spaceName = batch.meetSpaceName;
-  if (!spaceName && batch.meetLink) {
-    // Without space name, filter by meeting code is limited; try listing recent for org via empty filter is too broad.
-    // Prefer space name — if missing, mark no_conference after attempt.
+  if (!spaceName && (batch.meetLink || batch.meetingCode)) {
+    try {
+      const code =
+        batch.meetingCode || parseMeetingCodeFromLink(batch.meetLink);
+      const space = code ? await getMeetSpace(code) : null;
+      if (space?.name) {
+        spaceName = space.name;
+        await Batch.updateOne(
+          { _id: batch._id },
+          {
+            $set: {
+              meetSpaceName: space.name,
+              meetingCode:
+                space.meetingCode || space.meeting_code || code || null,
+            },
+          }
+        );
+      }
+    } catch (resolveErr) {
+      console.warn(
+        `Meet space resolve failed for session ${sessionId}:`,
+        resolveErr.message || resolveErr
+      );
+    }
   }
 
   try {
@@ -325,6 +365,16 @@ export async function reconcileClassSession(sessionId) {
     try {
       const recordings = await listConferenceRecordings(conference.name);
       recordingAttached = applyRecordingToSession(session, pickBestRecording(recordings));
+      if (recordingAttached || (session.meetRecordingUrl && !session.meetRecordingAttachedAt)) {
+        try {
+          await attachSessionRecordingToTopic(session);
+        } catch (attachErr) {
+          console.warn(
+            `Meet recording topic attach failed for session ${sessionId}:`,
+            attachErr.message || attachErr
+          );
+        }
+      }
     } catch (recErr) {
       console.warn(
         `Meet recording fetch failed for session ${sessionId}:`,
@@ -356,11 +406,7 @@ export async function reconcileClassSession(sessionId) {
 /**
  * Reconcile recently ended sessions that are still pending / errored / no_conference.
  */
-export async function runMeetAttendanceReconcile({ lookbackHours = 12, limit = 40 } = {}) {
-  if (!isGoogleMeetConfigured()) {
-    return { processed: 0, skipped: "not_configured" };
-  }
-
+export async function runMeetAttendanceReconcile({ lookbackHours = 48, limit = 40 } = {}) {
   const since = new Date(Date.now() - lookbackHours * 60 * 60 * 1000);
   const sessions = await ClassSession.find({
     endTime: { $ne: null, $gte: since },
@@ -372,6 +418,13 @@ export async function runMeetAttendanceReconcile({ lookbackHours = 12, limit = 4
       {
         meetReconcileStatus: "synced",
         $or: [{ meetRecordingUrl: null }, { meetRecordingUrl: "" }, { meetRecordingUrl: { $exists: false } }],
+      },
+      {
+        meetRecordingUrl: { $nin: [null, ""] },
+        $or: [
+          { meetRecordingAttachedAt: null },
+          { meetRecordingAttachedAt: { $exists: false } },
+        ],
       },
     ],
   })

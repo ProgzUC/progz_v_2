@@ -60,7 +60,9 @@ export const createRateLimiter = (options = {}) => {
   timer.unref?.();
 
   return (req, res, next) => {
-    if (process.env.NODE_ENV === "test") return next();
+    if (process.env.NODE_ENV === "test" || process.env.NODE_ENV === "development") {
+      return next();
+    }
     if (typeof skip === "function" && skip(req)) {
       return next();
     }

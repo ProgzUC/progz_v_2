@@ -12,8 +12,9 @@ import CompilerPage from "./components/Compiler/CompilerPage";
 import MyBatches from "./components/MyBatches/MyBatches";
 import StudentTasks from "./components/Tasks/StudentTasks";
 import StudentTaskDetail from "./components/Tasks/StudentTaskDetail";
-import StudentSectionPlaceholder from "./components/Placeholder/StudentSectionPlaceholder";
 import StudentClassroomHub from "./components/Classroom/StudentClassroomHub";
+import StudentProjects from "./components/Projects/StudentProjects";
+import ClassStudio from "../pagesTrainer/components/ClassStudio/ClassStudio";
 import StudentAnnouncements from "./components/Announcements/StudentAnnouncements";
 import StudentProgress from "./components/Progress/StudentProgress";
 
@@ -60,31 +61,9 @@ export default function StudentApp() {
             <Route path="/my-attendance" element={<StudentAttendance />} />
             <Route path="/classroom/:batchId" element={<StudentClassroom />} />
             <Route path="/classroom" element={<StudentClassroomHub />} />
-            <Route
-              path="/class-studio"
-              element={
-                <StudentSectionPlaceholder
-                  icon="bi-easel2-fill"
-                  title="Class Studio"
-                  description="Interactive class slides and live studio materials from your trainers will appear here."
-                  actionLabel="Open Classroom"
-                  actionTo="/student-dashboard/classroom"
-                />
-              }
-            />
+            <Route path="/class-studio" element={<ClassStudio />} />
             <Route path="/progress" element={<StudentProgress />} />
-            <Route
-              path="/projects"
-              element={
-                <StudentSectionPlaceholder
-                  icon="bi-folder2-open"
-                  title="My Projects"
-                  description="Showcase your hands-on builds and project submissions here. Coming soon."
-                  actionLabel="View Tasks & Assignments"
-                  actionTo="/student-dashboard/tasks"
-                />
-              }
-            />
+            <Route path="/projects" element={<StudentProjects />} />
             <Route path="/announcements" element={<StudentAnnouncements />} />
           </Routes>
         </main>

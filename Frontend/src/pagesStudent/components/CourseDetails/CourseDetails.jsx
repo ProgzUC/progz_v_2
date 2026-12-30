@@ -7,6 +7,7 @@ import { formatNextClass } from "../../utils/formatNextClass";
 import ImageWithFallback from "../../../components/common/ImageWithFallback/ImageWithFallback";
 import Loader from "../../../components/common/Loader/Loader";
 import { EmptyState, ErrorState } from "../../../components/common/PageState";
+import { formatTopicLabel } from "../../../utils/curriculumLabel";
 
 export default function CourseDetails() {
   const navigate = useNavigate();
@@ -156,8 +157,10 @@ export default function CourseDetails() {
                   <p className="course-details-module-title">{module.title || `Module ${index + 1}`}</p>
                   {module.lessons?.length > 0 && (
                     <ul>
-                      {module.lessons.map((lesson) => (
-                        <li key={lesson}>{lesson}</li>
+                      {module.lessons.map((lesson, lessonIndex) => (
+                        <li key={`${lesson}-${lessonIndex}`}>
+                          {formatTopicLabel(lesson, index, lessonIndex)}
+                        </li>
                       ))}
                     </ul>
                   )}

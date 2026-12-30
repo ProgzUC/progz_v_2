@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useMemo } from "react";
 import "./introduction.css";
 import RichTextContent from "../../../components/common/RichTextEditor/RichTextContent";
-import { isHtmlEmpty } from "../../../components/common/RichTextEditor/richTextUtils";
+import { isHtmlEmpty, sanitizeHtml } from "../../../components/common/RichTextEditor/richTextUtils";
+import RecordingPlayer from "../../../components/common/RecordingPlayer/RecordingPlayer";
+import { formatLessonNotes, notesNeedStructuredLayout } from "../../../utils/formatLessonNotes";
 
 const FileItem = ({ name, url }) => {
   const handleDownload = async () => {
@@ -95,7 +97,52 @@ const FileItem = ({ name, url }) => {
   );
 };
 
-const Introduction = ({ sectionData, courseName, moduleName }) => {
+function LessonNotesBody({ html }) {
+  const safeHtml = useMemo(() => sanitizeHtml(html), [html]);
+  const structured = notesNeedStructuredLayout(safeHtml);
+  const blocks = useMemo(
+    () => (structured ? formatLessonNotes(safeHtml) : []),
+    [safeHtml, structured]
+  );
+
+  if (!structured) {
+    return <RichTextContent html={safeHtml} className="lesson-notes-rich" />;
+  }
+
+  if (!blocks.length) {
+    return <p className="lesson-notes-empty">Notes will appear here when your trainer adds them.</p>;
+  }
+
+  return (
+    <article className="lesson-notes-body">
+      {blocks.map((block, index) => {
+        if (block.type === "title") {
+          return <h3 key={`title-${index}`} className="lesson-notes-title">{block.text}</h3>;
+        }
+        if (block.type === "label") {
+          return <p key={`label-${index}`} className="lesson-notes-label">{block.text}</p>;
+        }
+        if (block.type === "code") {
+          return (
+            <pre key={`code-${index}`} className="lesson-notes-code">
+              <code>{block.text}</code>
+            </pre>
+          );
+        }
+        if (block.type === "list") {
+          return (
+            <ul key={`list-${index}`} className="lesson-notes-list">
+              {block.items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          );
+        }
+        return <p key={`p-${index}`} className="lesson-notes-p">{block.text}</p>;
+      })}
+    </article>
+  );
+}
+
+const Introduction = ({ sectionData, courseName, moduleName, canDownload = false, embedded = false }) => {
   if (!sectionData) return <div className="p-5">Loading lesson data...</div>;
 
   // Extract data with fallbacks
@@ -122,191 +169,124 @@ const Introduction = ({ sectionData, courseName, moduleName }) => {
   const challengeFiles = codeChallengeFiles.length > 0 ? codeChallengeFiles : codeChallengeFile;
   const classVideos = videos.length > 0 ? videos : videoReferences;
   const recordingsLocked = Boolean(sectionData.recordingsLocked);
-
-  const mainVideo = classVideos.length > 0 ? (typeof classVideos[0] === 'string' ? { url: classVideos[0] } : classVideos[0]) : null;
-
-  const handlePlayVideo = () => {
-    if (mainVideo?.url) {
-      window.open(mainVideo.url, "_blank");
-    }
-  };
-
-  const handleDownloadVideo = async () => {
-    const url = mainVideo?.url;
-    if (!url) return;
-
-    const name = mainVideo?.name || mainVideo?.fileName || "class-recording";
-
-    if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {
-      const downloadUrl = url.replace("/upload/", "/upload/fl_attachment/");
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.setAttribute("download", name);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      return;
-    }
-
-    try {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = name;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(blobUrl);
-    } catch {
-      window.open(url, "_blank");
-    }
-  };
+  const allowDownload = Boolean(canDownload || sectionData.canDownloadRecordings);
 
   return (
     <div className="intro-container">
 
-      <p className="breadcrumb">
-        My Courses / {courseName} / <strong>{moduleName}</strong>
-      </p>
+      {embedded ? null : (
+        <>
+          <p className="breadcrumb">
+            My Courses / {courseName} / <strong>{moduleName}</strong>
+          </p>
+          <h1 className="intro-title">{displayTitle}</h1>
+        </>
+      )}
 
-      <h1 className="intro-title">{displayTitle}</h1>
-
-      {/* ============= LEARNING MATERIALS ============= */}
-      <div className="section-card">
-
-        <div className="section-header">
-          <div className="section-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
-              stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z" />
-              <polyline points="6 2 6 7" />
-              <polyline points="10 2 10 7" />
-              <polyline points="14 2 14 7" />
-            </svg>
+      <section className="lesson-block lesson-block--recording">
+        <header className="lesson-block-head">
+          <span className="lesson-block-icon" aria-hidden="true">
+            <i className="bi bi-camera-video-fill"></i>
+          </span>
+          <div>
+            <h2>Class recording</h2>
+            <p>{classVideos.length ? "Watch the class first, then read the notes." : "The class video will appear here after it is uploaded."}</p>
           </div>
-
-          <h2>Learning Materials</h2>
-        </div>
-
-        {isHtmlEmpty(notesHtml) ? (
-          <p className="section-description">No description available.</p>
-        ) : (
-          <RichTextContent html={notesHtml} className="section-description" />
-        )}
-
-        <div className="file-row">
-          {materials.length > 0 ? materials.map((file, index) => (
-            // Handle if file is just a string (URL) or object
-            <FileItem
-              key={index}
-              name={typeof file === 'string' ? "Material File" : (file.name || file.fileName || "Material File")}
-              url={typeof file === 'string' ? file : file.url}
-            />
-          )) : (
-            <p className="text-muted small">No files attached.</p>
-          )}
-        </div>
-      </div>
-
-      {/* ============= CODE CHALLENGE ============= */}
-      <div className="section-card" style={{ minHeight: '150px' }}>
-
-        <div className="section-header">
-          <div className="section-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
-              stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 21 12 15 6" />
-              <polyline points="9 6 3 12 9 18" />
-            </svg>
-          </div>
-
-          <h2>Code Challenge</h2>
-        </div>
-
-        {isHtmlEmpty(challengeHtml) ? (
-          <p className="section-description">No instructions provided.</p>
-        ) : (
-          <RichTextContent html={challengeHtml} className="section-description" />
-        )}
-
-        <div className="file-row">
-          {challengeFiles.length > 0 ? challengeFiles.map((file, index) => (
-            <FileItem
-              key={index}
-              name={typeof file === 'string' ? "Challenge File" : (file.name || file.fileName || "Challenge File")}
-              url={typeof file === 'string' ? file : file.url}
-            />
-          )) : (
-            <p className="text-muted small">No challenge files.</p>
-          )}
-        </div>
-      </div>
-
-      {/* ============= CLASS RECORDINGS ============= */}
-      <div className="section-card">
-
-        <div className="section-header">
-          <div className="section-icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none"
-              stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="6" width="15" height="12" rx="2" ry="2" />
-              <polygon points="17 10 22 7 22 17 17 14" />
-            </svg>
-          </div>
-
-          <h2>Class Recordings</h2>
-        </div>
+        </header>
 
         {recordingsLocked ? (
-          <p className="text-muted p-3 recordings-locked">
+          <p className="lesson-notes-empty recordings-locked">
             Recordings are available for this lesson, but your account does not have access yet.
-            Ask your admin to enable <strong>Class recordings</strong> permission.
+            Ask your admin to enable Class recordings permission.
           </p>
-        ) : mainVideo ? (
-          <>
-            <p className="section-description">
-              <strong>Link:</strong>{" "}
-              <a href={mainVideo.url} className="recording-link" target="_blank" rel="noopener noreferrer">
-                {mainVideo.url}
-              </a>
-            </p>
-
-            <div className="video-card">
-              <div className="video-thumbnail-container" onClick={handlePlayVideo} style={{ cursor: 'pointer' }}>
-                <div style={{ width: '100%', height: '100%', background: '#000', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ color: '#fff' }}>Video Preview</span>
-                </div>
-                <div className="play-overlay">▶</div>
-              </div>
-
-              <div className="video-info">
-                <h3 className="video-title">Class Recording</h3>
-                <div className="video-actions">
-                  <button type="button" className="play-button" onClick={handlePlayVideo}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ marginRight: '6px' }}>
-                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                    Play
-                  </button>
-                  <button type="button" className="download-button" onClick={handleDownloadVideo}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
-                      <path d="M12 3v14" />
-                      <polyline points="6 12 12 18 18 12" />
-                      <path d="M5 21h14a2 2 0 0 0 2-2v-1" />
-                    </svg>
-                    Download
-                  </button>
-                </div>
-              </div>
-            </div>
-          </>
+        ) : classVideos.length > 0 ? (
+          <div className="lesson-recordings-stack">
+            {classVideos.map((video, index) => {
+              const url = typeof video === "string" ? video : video?.url;
+              if (!url) return null;
+              return (
+                <RecordingPlayer
+                  key={`${url}-${index}`}
+                  video={url}
+                  title={typeof video === "object" && video.title ? video.title : `Class recording ${index + 1}`}
+                  canDownload={allowDownload}
+                />
+              );
+            })}
+          </div>
         ) : (
-          <p className="text-muted p-3">No recordings available for this session.</p>
+          <p className="lesson-notes-empty">No recording for this topic yet.</p>
+        )}
+      </section>
+
+      <section className="lesson-block lesson-block--notes">
+        <header className="lesson-block-head">
+          <span className="lesson-block-icon" aria-hidden="true">
+            <i className="bi bi-journal-text"></i>
+          </span>
+          <div>
+            <h2>Notes</h2>
+            <p>Read the class notes after the recording.</p>
+          </div>
+        </header>
+
+        {isHtmlEmpty(notesHtml) ? (
+          <p className="lesson-notes-empty">Notes will appear here when your trainer adds them.</p>
+        ) : (
+          <LessonNotesBody html={notesHtml} />
         )}
 
-      </div>
+        {materials.length > 0 ? (
+          <div className="lesson-notes-files">
+            <p className="lesson-notes-files-label">Study files</p>
+            <div className="file-row">
+              {materials.map((file, index) => (
+                <FileItem
+                  key={index}
+                  name={typeof file === "string" ? "Material File" : (file.name || file.fileName || file.originalName || "Material File")}
+                  url={typeof file === "string" ? file : file.url}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </section>
+
+      {embedded ? null : (
+      <>
+      <section className="lesson-block">
+        <header className="lesson-block-head">
+          <span className="lesson-block-icon" aria-hidden="true">
+            <i className="bi bi-code-slash"></i>
+          </span>
+          <div>
+            <h2>Code Challenge</h2>
+            <p>Practice after you finish the recording and notes.</p>
+          </div>
+        </header>
+
+        {isHtmlEmpty(challengeHtml) ? (
+          <p className="lesson-notes-empty">No instructions provided.</p>
+        ) : (
+          <RichTextContent html={challengeHtml} className="lesson-notes-rich" />
+        )}
+
+        {challengeFiles.length > 0 ? (
+          <div className="lesson-notes-files">
+            <div className="file-row">
+              {challengeFiles.map((file, index) => (
+                <FileItem
+                  key={index}
+                  name={typeof file === "string" ? "Challenge File" : (file.name || file.fileName || "Challenge File")}
+                  url={typeof file === "string" ? file : file.url}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </section>
+      </>
+      )}
 
     </div>
   );

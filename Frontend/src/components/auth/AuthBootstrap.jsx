@@ -13,6 +13,9 @@ const redirectForRole = (role) => {
   const path = window.location.pathname || "";
   // Meet Add-on iframes must stay on /meet-addon (do not bounce to dashboard)
   if (path.startsWith("/meet-addon")) return;
+  // Keep Google OAuth ?code=&state= on the landing URL until exchange finishes
+  const search = new URLSearchParams(window.location.search);
+  if (search.get("code") && search.get("state")) return;
 
   const normalizedRole = String(role || "").trim().toLowerCase();
   const destination = roleHome[normalizedRole === "instructor" ? "trainer" : normalizedRole];

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { LuEye, LuCheck, LuX } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -53,16 +53,20 @@ const ApproveUser = () => {
       const matchesSearch =
         (user.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
         (user.source || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (user.requestedByName || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
         (user.zenCourseName || "").toLowerCase().includes(searchTerm.toLowerCase());
       return matchesTab && matchesSearch;
     });
   }, [pendingUsers, activeTab, searchTerm]);
 
-  useEffect(() => {
+  const filterKey = `${activeTab}|${searchTerm}`;
+  const [seenFilterKey, setSeenFilterKey] = useState(filterKey);
+  if (filterKey !== seenFilterKey) {
+    setSeenFilterKey(filterKey);
     setCurrentPage(1);
     setSelectedIds(new Set());
     setSelectMode(false);
-  }, [searchTerm, activeTab]);
+  }
 
   const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
   const paginatedData = filteredUsers.slice(
@@ -212,7 +216,7 @@ const ApproveUser = () => {
       <header className="page-hero">
         <h1 className="page-title">Approve users</h1>
         <p className="page-subtitle">
-          Review pending registrations and approve or reject students and trainers.
+          Review pending registrations, including students added by trainers, and approve or reject them.
         </p>
       </header>
 
@@ -408,7 +412,11 @@ const ApproveUser = () => {
                               <span className="person-name">{name}</span>
                             </div>
                           </td>
-                          <td className="col-source">{user.source || "—"}</td>
+                          <td className="col-source">
+                            {user.requestedByName
+                              ? `Trainer · ${user.requestedByName}`
+                              : user.source || "—"}
+                          </td>
                           {activeTab === "student" && (
                             <td className="col-zen">{user.zenCourseName || "—"}</td>
                           )}

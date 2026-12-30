@@ -11,6 +11,7 @@ import GuestOnlyRoute from "./components/auth/GuestOnlyRoute";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Unauthorized from "./components/auth/Unauthorized";
 import Loader from "./components/common/Loader/Loader";
+import GoogleOAuthReturnHandler from "./components/auth/GoogleOAuthReturnHandler";
 
 const TrainerApp = lazy(() => import("./pagesTrainer/TrainerApp"));
 const StudentApp = lazy(() => import("./pagesStudent/StudentApp"));
@@ -27,6 +28,7 @@ const App = () => {
   return (
     <BrowserRouter>
       <AuthBootstrap>
+        <GoogleOAuthReturnHandler />
         <Suspense fallback={<Loader message="Loading…" />}>
           <Routes>
             <Route path="/" element={<GuestOnlyRoute><SignIn /></GuestOnlyRoute>} />

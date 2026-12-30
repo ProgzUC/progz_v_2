@@ -472,7 +472,7 @@ export const runWeeklyAdminDigest = async () => {
   if (parts.weekday !== "Monday") return { skipped: true };
 
   const [pending, students] = await Promise.all([
-    PendingUser.countDocuments(),
+    PendingUser.countDocuments({ status: "pending" }),
     User.find({ role: "student" }).select("_id").lean(),
   ]);
   const atRisk = await attendanceStatsForStudents(students.map((s) => s._id));

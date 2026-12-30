@@ -27,13 +27,12 @@ const CourseMultiSelect = ({
   const visibleChips = selectedCourses.slice(0, 2);
   const extraCount = Math.max(0, selectedCourses.length - visibleChips.length);
 
-  const filteredCourses = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return coursesList;
-    return coursesList.filter((c) =>
-      String(c.courseName || "").toLowerCase().includes(q)
-    );
-  }, [coursesList, query]);
+  const queryText = query.trim().toLowerCase();
+  const filteredCourses = !queryText
+    ? coursesList
+    : coursesList.filter((c) =>
+        String(c.courseName || "").toLowerCase().includes(queryText)
+      );
 
   useEffect(() => {
     if (!open) return undefined;
@@ -62,9 +61,9 @@ const CourseMultiSelect = ({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    setQuery("");
-    requestAnimationFrame(() => searchRef.current?.focus());
+    if (!open) return undefined;
+    const frame = requestAnimationFrame(() => searchRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   return (
@@ -72,7 +71,13 @@ const CourseMultiSelect = ({
       <button
         type="button"
         className={`course-multi-select-trigger ${open ? "open" : ""}`}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() =>
+          setOpen((wasOpen) => {
+            const nextOpen = !wasOpen;
+            if (nextOpen) setQuery("");
+            return nextOpen;
+          })
+        }
         aria-haspopup="listbox"
         aria-expanded={open}
       >

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "./AttendanceReport.css";
 import { useBatchAttendanceReport } from "../../../hooks/useClassSession";
 import { useBatches } from "../../../hooks/useBatches";
@@ -12,31 +12,22 @@ import { Link } from "react-router-dom";
 
 export default function AttendanceReport() {
   const [selectedBatchId, setSelectedBatchId] = useState("");
-  const [autoSelected, setAutoSelected] = useState(false);
 
   const { data: batchesData, isLoading: batchesLoading, isError: batchesError, refetch: refetchBatches } = useBatches();
-  const { data, isLoading, isError, refetch } = useBatchAttendanceReport(selectedBatchId);
-
   const batches = batchesData || [];
-  const studentCount = data?.studentReports?.length || 0;
+  const resolvedBatchId = selectedBatchId || batches[0]?._id || "";
+  const { data, isLoading, isError, refetch } = useBatchAttendanceReport(resolvedBatchId);
 
-  useEffect(() => {
-    if (autoSelected || batchesLoading || !batches.length) return;
-    if (!selectedBatchId) {
-      setSelectedBatchId(batches[0]._id);
-      setAutoSelected(true);
-    }
-  }, [batches, batchesLoading, selectedBatchId, autoSelected]);
+  const studentCount = data?.studentReports?.length || 0;
 
   const handleBatchChange = (e) => {
     setSelectedBatchId(e.target.value);
-    setAutoSelected(true);
   };
 
   const handleExport = async () => {
-    if (!selectedBatchId) return;
+    if (!resolvedBatchId) return;
     try {
-      await downloadAttendanceCSV(selectedBatchId);
+      await downloadAttendanceCSV(resolvedBatchId);
       showSuccess("Attendance file is downloading.");
     } catch (error) {
       showError(getErrorMessage(error, "Attendance could not be exported."));
@@ -78,7 +69,7 @@ export default function AttendanceReport() {
               <AppSelect
                 id="batch-select"
                 className="batch-dropdown"
-                value={selectedBatchId}
+                value={resolvedBatchId}
                 onChange={handleBatchChange}
                 disabled={batchesLoading || batches.length === 0}
                 aria-label="Select batch"
@@ -103,7 +94,7 @@ export default function AttendanceReport() {
               type="button"
               className="export-btn"
               onClick={handleExport}
-              disabled={!selectedBatchId || isLoading || studentCount === 0}
+              disabled={!resolvedBatchId || isLoading || studentCount === 0}
             >
               <i className="bi bi-download" aria-hidden="true" />
               Export CSV
@@ -117,7 +108,7 @@ export default function AttendanceReport() {
             message="Attendance needs at least one batch. Try again."
             onRetry={() => refetchBatches()}
           />
-        ) : batchesLoading && !selectedBatchId ? (
+        ) : batchesLoading && !resolvedBatchId ? (
           <div className="empty-panel">
             <Loader message="Loading batches..." inline />
           </div>
@@ -129,7 +120,7 @@ export default function AttendanceReport() {
               icon="bi-collection"
             />
           </div>
-        ) : !selectedBatchId || isLoading ? (
+        ) : !resolvedBatchId || isLoading ? (
           <div className="empty-panel">
             <Loader message="Generating attendance report..." inline />
           </div>

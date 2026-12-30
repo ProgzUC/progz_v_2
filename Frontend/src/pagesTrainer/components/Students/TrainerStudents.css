@@ -1,0 +1,264 @@
+.trainer-students-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  box-sizing: border-box;
+  color: var(--color-text);
+}
+
+.ts-hero {
+  margin-bottom: 18px;
+}
+
+.ts-kicker {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary-bright, #10a879);
+}
+
+.ts-hero h1,
+.ts-form h2,
+.ts-list h2,
+.ts-created h2 {
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+.ts-hero h1 {
+  font-size: 1.7rem;
+}
+
+.ts-hero p,
+.ts-list-head p,
+.ts-created p,
+.ts-note {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary, #64748b);
+  line-height: 1.5;
+}
+
+.ts-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ts-card {
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
+}
+
+.ts-form,
+.ts-created,
+.ts-list {
+  padding: 20px;
+}
+
+.ts-form {
+  display: grid;
+  gap: 14px;
+}
+
+.ts-form h2,
+.ts-list h2 {
+  font-size: 1.05rem;
+}
+
+.ts-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ts-form label span {
+  font-weight: 500;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.ts-form input {
+  width: 100%;
+  height: 42px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 10px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 500;
+  background: #fff;
+}
+
+.ts-form .app-select-trigger {
+  min-height: 42px;
+  border-radius: 10px;
+}
+
+.ts-submit,
+.ts-password button,
+.ts-filters button,
+.ts-cancel {
+  font: inherit;
+  cursor: pointer;
+}
+
+.ts-submit {
+  height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-primary, #0b3d2e);
+  color: #fff;
+  font-weight: 700;
+}
+
+.ts-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.ts-created h2 {
+  margin-top: 4px;
+  font-size: 1.2rem;
+}
+
+.ts-password {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ts-password code {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.ts-password button,
+.ts-cancel {
+  border: 1px solid var(--color-border, #e2e8f0);
+  background: #fff;
+  border-radius: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-weight: 700;
+  color: var(--color-primary, #0b3d2e);
+}
+
+.ts-list-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.ts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ts-filters button {
+  border: 1px solid var(--color-border, #e2e8f0);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.ts-filters button.active {
+  background: var(--color-primary, #0b3d2e);
+  border-color: var(--color-primary, #0b3d2e);
+  color: #fff;
+}
+
+.ts-table-wrap {
+  overflow-x: auto;
+}
+
+.ts-list table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.ts-list th,
+.ts-list td {
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  font-size: 13.5px;
+  vertical-align: middle;
+}
+
+.ts-list th {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.ts-list td strong,
+.ts-list td span {
+  display: block;
+}
+
+.ts-list td span {
+  color: var(--color-text-secondary, #64748b);
+  font-size: 12.5px;
+}
+
+.ts-status {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.ts-status.is-pending {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.ts-status.is-approved {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.ts-status.is-rejected,
+.ts-status.is-cancelled {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.ts-empty {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary, #64748b);
+}
+
+@media (max-width: 860px) {
+  .ts-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .trainer-students-page {
+    padding: 16px 14px 40px;
+  }
+}

@@ -29,6 +29,46 @@ const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const EARLY_LIVE_MS = 15 * 60 * 1000;
 const MINIMIZED_KEY = "progz_live_minimized_v3";
 const DISMISS_PREFIX = "progz_live_dismissed_v3:";
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** How long a newly created batch is spotlighted ahead of older batches */
+const NEW_BATCH_WINDOW_MS = DAY_MS;
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function istDayKey(value) {
+  if (value == null || value === "") return "";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: CLASS_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/** Batch creation time, read from the Mongo ObjectId when createdAt is absent. */
+function batchCreatedMs(batch) {
+  const created = batch?.createdAt ? new Date(batch.createdAt).getTime() : NaN;
+  if (Number.isFinite(created)) return created;
+  const id = String(batch?.batchId || "");
+  return /^[a-f\d]{24}$/i.test(id) ? parseInt(id.slice(0, 8), 16) * 1000 : 0;
+}
+
+const newestFirst = (a, b) =>
+  b._createdMs - a._createdMs || String(b.batchId).localeCompare(String(a.batchId));
+
+/** True when no scheduled class of this batch has finished since it was created. */
+function isFirstClassSinceCreation(batch) {
+  const durationMs = batch._windowEndMs - batch._resolvedStartMs;
+  const days = batch.daysOfWeek?.length ? batch.daysOfWeek : WEEKDAYS;
+  for (let i = 1; i <= 7; i++) {
+    const prevStart = batch._resolvedStartMs - i * DAY_MS;
+    if (prevStart + durationMs <= batch._createdMs) return true;
+    const weekday = new Intl.DateTimeFormat("en-US", { timeZone: CLASS_TZ, weekday: "long" }).format(prevStart);
+    if (days.includes(weekday)) return false;
+  }
+  return true;
+}
 
 // Helper: Calculate diff and format components
 function getTimeRemaining(targetDate) {
@@ -70,10 +110,11 @@ export default function LiveClassReminder() {
   const location = useLocation();
   const queryClient = useQueryClient();
   const { data, isSuccess: coursesOk } = useStudentCourses();
-  const { data: batchesData, isSuccess: batchesOk } = useStudentBatches();
+  const { data: batchesData, isSuccess: batchesOk, isError: batchesFailed } = useStudentBatches();
   const onClassroomPage = /\/classroom\//.test(location.pathname);
+  const [refreshTick, setRefreshTick] = useState(0);
 
-  // Popup only: pick soonest class from My Batches (same list as the cards),
+  // Popup only: pick a class from My Batches (same list as the cards),
   // then enrich names/meet from enrolled courses. Do not trust courses-only nextClass.
   const classInfo = useMemo(() => {
     const batchRows = batchesData?.activeBatches || [];
@@ -128,18 +169,34 @@ export default function LiveClassReminder() {
         raw.timing
       );
       if (!start) continue;
+
+      // Skip batches whose schedule has already run past their end date
+      const batchEndDay = istDayKey(raw.endDate);
+      if (batchEndDay && istDayKey(start) > batchEndDay) continue;
+
+      const nextClassAt = start.toISOString();
+      const windowEndMs = getClassWindowEndMs(
+        nextClassAt,
+        classTiming?.endTime,
+        CLASS_TZ,
+        classTiming,
+        daysOfWeek
+      );
+      const courseNames = (raw.courseNames || []).filter(Boolean);
       list.push({
         ...raw,
         batchId: raw.batchId,
         classTiming,
         daysOfWeek,
         courseName:
+          courseNames.join(", ") ||
           raw.courseName ||
-          raw.courseNames?.[0] ||
           raw.courses?.[0]?.courseName ||
           null,
-        nextClassAt: start.toISOString(),
+        nextClassAt,
         _resolvedStartMs: start.getTime(),
+        _windowEndMs: windowEndMs ?? start.getTime() + 90 * 60 * 1000,
+        _createdMs: batchCreatedMs(raw),
       });
     }
     if (!list.length) return null;
@@ -148,24 +205,32 @@ export default function LiveClassReminder() {
     const live = list
       .filter((c) => {
         if (!isToday(c._resolvedStartMs)) return false;
-        const endMs = getClassWindowEndMs(
-          c.nextClassAt,
-          c.classTiming?.endTime,
-          CLASS_TZ,
-          c.classTiming,
-          c.daysOfWeek
-        );
-        if (endMs != null && now > endMs) return false;
+        if (now > c._windowEndMs) return false;
         const untilStart = c._resolvedStartMs - now;
         // LIVE only after start, or ≤15 min early when trainer already opened session
         if (untilStart <= 0) return true;
         return Boolean(c.isLiveSession) && untilStart <= EARLY_LIVE_MS;
       })
-      .sort((a, b) => a._resolvedStartMs - b._resolvedStartMs);
+      .sort(newestFirst);
+
+    // Spotlight a newly created batch until its first class is over
+    const newest = list.slice().sort(newestFirst)[0];
+    if (
+      newest._createdMs &&
+      now - newest._createdMs <= NEW_BATCH_WINDOW_MS &&
+      newest._resolvedStartMs - now <= UPCOMING_WINDOW_MS &&
+      isFirstClassSinceCreation(newest)
+    ) {
+      return newest;
+    }
+
+    // Overlapping live classes: show the most recently created batch
     if (live[0]) return live[0];
 
-    return list.sort((a, b) => a._resolvedStartMs - b._resolvedStartMs)[0];
-  }, [data, batchesData]);
+    return list.sort((a, b) => a._resolvedStartMs - b._resolvedStartMs || newestFirst(a, b))[0];
+    // refreshTick re-evaluates the schedule even when the fetched data is unchanged
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, batchesData, refreshTick]);
 
   const classStartAt = useMemo(() => {
     if (classInfo?._resolvedStartMs) return new Date(classInfo._resolvedStartMs);
@@ -215,6 +280,7 @@ export default function LiveClassReminder() {
     const refresh = () => {
       queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
       queryClient.invalidateQueries({ queryKey: ["studentBatches"] });
+      setRefreshTick((t) => t + 1);
     };
     refresh();
     const timer = setInterval(refresh, 15_000);
@@ -241,7 +307,7 @@ export default function LiveClassReminder() {
       sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
     setIsDismissed(dismissed);
     setIsMinimized(
-      !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === "true"
+      !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === classTargetKey
     );
   }, [classTargetKey]);
 
@@ -268,7 +334,7 @@ export default function LiveClassReminder() {
   }, [classStartAt]);
 
   // Wait for my-batches when possible so popup matches the batch cards
-  const dataReady = batchesOk || coursesOk;
+  const dataReady = batchesOk || Boolean(batchesData) || (batchesFailed && coursesOk);
   if (!dataReady || !classInfo || !classStartAt || isDismissed || onClassroomPage) {
     return null;
   }
@@ -318,7 +384,8 @@ export default function LiveClassReminder() {
     e.stopPropagation();
     const next = !isMinimized;
     setIsMinimized(next);
-    sessionStorage.setItem(MINIMIZED_KEY, String(next));
+    if (next && classTargetKey) sessionStorage.setItem(MINIMIZED_KEY, classTargetKey);
+    else sessionStorage.removeItem(MINIMIZED_KEY);
   };
 
   const handleDismiss = (e) => {

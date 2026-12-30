@@ -4,6 +4,7 @@ import "./CourseCard.css";
 import Introduction from "../Introduction/Introduction";
 import { useStudentCourses, useCourseProgress } from "../../../hooks/useStudentCourses";
 import { useJoinClass } from "../../../hooks/useClassSession";
+import RecordingPlayer from "../../../components/common/RecordingPlayer/RecordingPlayer";
 import Loader from "../../../components/common/Loader/Loader";
 import { EmptyState, ErrorState, Skeleton } from "../../../components/common/PageState";
 import ImageWithFallback from "../../../components/common/ImageWithFallback/ImageWithFallback";
@@ -11,6 +12,8 @@ import { BiCodeAlt } from "react-icons/bi";
 import { formatNextClass, formatScheduleHm } from "../../utils/formatNextClass";
 import { isHtmlEmpty } from "../../../components/common/RichTextEditor/richTextUtils";
 import { showError, showSuccess } from "../../../utils/toast";
+import { formatTopicLabel } from "../../../utils/curriculumLabel";
+import ModuleNavigator from "../../../components/common/ModuleNavigator/ModuleNavigator";
 
 const THUMB_SKIP_WORDS = new Set([
     "complete", "course", "courses", "the", "a", "an", "and",
@@ -186,53 +189,115 @@ function LargeCourseCard({ course, onContinue }) {
     );
 }
 
+function topicVideos(section) {
+    const list = section?.videos?.length ? section.videos : (section?.videoReferences || []);
+    return (list || []).filter((item) => (typeof item === "string" ? item : item?.url || item?.previewUrl));
+}
+
+function topicHasNotes(section) {
+    return !isHtmlEmpty(section?.learningMaterialNotes || section?.notes || "");
+}
+
 /* ----------------------------------------------
    LESSON ROW
 ---------------------------------------------- */
-function LessonRow({ title, isLocked, onOpen, section }) {
+function LessonRow({
+    title,
+    isLocked,
+    isOpen,
+    onToggle,
+    section,
+    courseName,
+    moduleName,
+    canDownload,
+}) {
     const handlePractice = (e) => {
         e.stopPropagation();
         if (isLocked) return;
         window.open(import.meta.env.VITE_COMPILER_BASE_URL || "/", "_blank");
     };
 
-    // Determine if it's a coding lesson
     const challengeHtml = section?.codeChallengeInstructions || section?.challengeInstructions || "";
     const challengeFiles = [
         ...(section?.codeChallengeFile || []),
         ...(section?.codeChallengeFiles || []),
         ...(section?.challengeFiles || []),
     ];
-    // Use lessonType if available, otherwise fallback to old logic
-    const isCodingLesson = section?.lessonType 
-        ? section.lessonType === "Coding Practice" 
+    const isCodingLesson = section?.lessonType
+        ? section.lessonType === "Coding Practice"
         : (!isHtmlEmpty(challengeHtml) || challengeFiles.length > 0);
+    const videos = topicVideos(section);
+    const hasNotes = topicHasNotes(section);
 
     return (
-        <div className="lesson-row">
-            <i className="bi bi-circle lesson-circle-icon"></i>
-            <div className="lesson-title">{title}</div>
+        <div className={`lesson-topic ${isOpen ? "is-open" : ""}`}>
+            <div
+                className={`lesson-row ${isLocked ? "is-locked" : ""}`}
+                onClick={() => {
+                    if (!isLocked) onToggle();
+                }}
+                role="button"
+                tabIndex={isLocked ? -1 : 0}
+                onKeyDown={(e) => {
+                    if (isLocked) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onToggle();
+                    }
+                }}
+            >
+                <i className={`bi ${isLocked ? "bi-lock-fill" : isOpen ? "bi-chevron-down" : "bi-chevron-right"} lesson-circle-icon`}></i>
+                <div className="lesson-copy">
+                    <div className="lesson-title">{title}</div>
+                    <div className="lesson-meta">
+                        {videos.length ? (
+                            <span className="lesson-rec-badge">
+                                {videos.length} recording{videos.length === 1 ? "" : "s"}
+                            </span>
+                        ) : (
+                            <span>No recording yet</span>
+                        )}
+                        {hasNotes ? <span>Notes</span> : <span>No notes yet</span>}
+                    </div>
+                </div>
 
-            <div className="lesson-action">
-                {isCodingLesson && (
-                    <button
-                        type="button"
-                        className="practice-btn"
-                        onClick={handlePractice}
-                        disabled={isLocked}
-                        title={isLocked ? "Trainer has not released this lesson yet" : "Practice in compiler"}
-                    >
-                        <BiCodeAlt className="practice-icon" />
-                        Practice
-                    </button>
-                )}
+                <div className="lesson-action">
+                    {isCodingLesson && (
+                        <button
+                            type="button"
+                            className="practice-btn"
+                            onClick={handlePractice}
+                            disabled={isLocked}
+                            title={isLocked ? "Trainer has not released this lesson yet" : "Practice in compiler"}
+                        >
+                            <BiCodeAlt className="practice-icon" />
+                            Practice
+                        </button>
+                    )}
 
-                {isLocked ? (
-                    <i className="bi bi-lock-fill lock-icon"></i>
-                ) : (
-                    <button type="button" className="open-btn" onClick={onOpen}>Open</button>
-                )}
+                    {isLocked ? (
+                        <i className="bi bi-lock-fill lock-icon"></i>
+                    ) : (
+                        <span className="open-btn">{isOpen ? "Hide" : "Open"}</span>
+                    )}
+                </div>
             </div>
+
+            {isOpen && !isLocked ? (
+                <div className="lesson-topic-panel">
+                    <Introduction
+                        embedded
+                        sectionData={{
+                            ...section,
+                            sectionName: title,
+                            title,
+                        }}
+                        courseName={courseName}
+                        moduleName={moduleName}
+                        canDownload={canDownload}
+                    />
+                </div>
+            ) : null}
         </div>
     );
 }
@@ -240,119 +305,166 @@ function LessonRow({ title, isLocked, onOpen, section }) {
 /* ----------------------------------------------
    COURSE CURRICULUM (ACCORDION STYLE)
 ---------------------------------------------- */
-function CourseCurriculum({ modules, setViewLesson }) {
-    const [expandedModuleIdx, setExpandedModuleIdx] = useState(-1);
+function firstRecordingTopicKey(modules) {
+    for (let mIdx = 0; mIdx < (modules || []).length; mIdx += 1) {
+        const sections = modules[mIdx].sections || [];
+        for (let sIdx = 0; sIdx < sections.length; sIdx += 1) {
+            if (topicVideos(sections[sIdx]).length) return `${mIdx}-${sIdx}`;
+        }
+    }
+    return null;
+}
 
-    const toggleModule = (index) => {
-        setExpandedModuleIdx(prev => prev === index ? -1 : index);
-    };
+function initialModuleIndex(modules, focusTopic) {
+    if (focusTopic?.moduleIndex != null && modules?.[focusTopic.moduleIndex]) {
+        return Number(focusTopic.moduleIndex);
+    }
+    const recordingKey = firstRecordingTopicKey(modules);
+    if (recordingKey) return Number(recordingKey.split("-")[0]) || 0;
+    const firstOpen = (modules || []).findIndex((mod) =>
+        (mod.sections || []).some((section) => section.isCompleted !== true)
+    );
+    return firstOpen >= 0 ? firstOpen : 0;
+}
+
+function CourseCurriculum({ modules, courseName, canDownload, focusTopic, unmatchedRecordings = [] }) {
+    const [selectedModuleIndex, setSelectedModuleIndex] = useState(() =>
+        initialModuleIndex(modules, focusTopic)
+    );
+    const [openTopicKey, setOpenTopicKey] = useState(() => {
+        if (focusTopic?.moduleIndex != null && focusTopic?.sectionIndex != null) {
+            return `${focusTopic.moduleIndex}-${focusTopic.sectionIndex}`;
+        }
+        return firstRecordingTopicKey(modules);
+    });
+
+    const focusKey =
+        focusTopic?.moduleIndex != null && focusTopic?.sectionIndex != null
+            ? `${focusTopic.moduleIndex}-${focusTopic.sectionIndex}`
+            : "";
+    const [seenFocusKey, setSeenFocusKey] = useState(focusKey);
+    if (focusKey && focusKey !== seenFocusKey) {
+        setSeenFocusKey(focusKey);
+        setSelectedModuleIndex(Number(focusTopic.moduleIndex));
+        setOpenTopicKey(focusKey);
+    }
+    if (modules?.length && !modules[selectedModuleIndex]) {
+        setSelectedModuleIndex(0);
+    }
 
     if (!modules || modules.length === 0) return null;
 
     const totalLessons = modules.reduce((acc, m) => acc + (m.sections?.length || 0), 0);
+    const recordingCount = modules.reduce(
+        (acc, module) =>
+            acc + (module.sections || []).reduce((sum, section) => sum + topicVideos(section).length, 0),
+        unmatchedRecordings.length
+    );
+
+    const selectedIndex = modules[selectedModuleIndex] ? selectedModuleIndex : 0;
+    const selectedModule = modules[selectedIndex];
+    const lessonCount = selectedModule.sections?.length || 0;
+    const completedCount = (selectedModule.sections || []).filter((s) => s.isCompleted === true).length;
+    const isModuleComplete = lessonCount > 0 && completedCount === lessonCount;
+    const moduleRecordingCount = (selectedModule.sections || []).reduce(
+        (sum, section) => sum + topicVideos(section).length,
+        0
+    );
+    const moduleTitle = selectedModule.moduleName || selectedModule.title || `Module ${selectedIndex + 1}`;
 
     return (
         <div className="course-curriculum-container">
             <div className="curriculum-header-row">
-                <p className="curriculum-main-title">Course Curriculum</p>
-                <span className="curriculum-stats">{modules.length} modules · {totalLessons} lessons</span>
+                <p className="curriculum-main-title">Curriculum</p>
+                <span className="curriculum-stats">
+                    {modules.length} modules · {totalLessons} topics
+                    {recordingCount ? ` · ${recordingCount} recording${recordingCount === 1 ? "" : "s"}` : ""}
+                </span>
             </div>
+
+            <ModuleNavigator
+                modules={modules}
+                activeIndex={selectedIndex}
+                onSelect={(nextIndex) => {
+                    setSelectedModuleIndex(nextIndex);
+                    setOpenTopicKey((prev) =>
+                        prev && prev.startsWith(`${nextIndex}-`) ? prev : null
+                    );
+                }}
+            />
 
             <div className="curriculum-accordion">
-                {modules.map((module, mIdx) => {
-                    const isExpanded = expandedModuleIdx === mIdx;
-                    const lessonCount = module.sections?.length || 0;
-                    const completedCount = (module.sections || []).filter((s) => s.isCompleted === true).length;
-                    const isModuleComplete = lessonCount > 0 && completedCount === lessonCount;
-                    const moduleNum = String(mIdx + 1).padStart(2, '0');
-
-                    return (
-                        <div key={mIdx} className={`module-accordion-item ${isExpanded ? 'active' : ''} ${isModuleComplete ? 'is-complete' : ''}`}>
-                            <button
-                                className="module-header"
-                                onClick={() => toggleModule(mIdx)}
-                                aria-expanded={isExpanded}
-                            >
-                                <span className="module-num">{moduleNum}</span>
-                                <div className="module-header-copy">
-                                    <span className="module-title">{module.moduleName || module.title}</span>
-                                    <span className="module-meta">{lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}</span>
-                                </div>
-                                <span className={`module-status ${isModuleComplete ? 'complete' : ''}`}>
-                                    {isModuleComplete ? 'Completed' : ''}
-                                </span>
-                            </button>
-
-                            <div
-                                className="module-body"
-                                style={{
-                                    maxHeight: isExpanded ? '2000px' : '0',
-                                    opacity: isExpanded ? 1 : 0
-                                }}
-                            >
-                                <div className="module-lessons-list">
-                                    {(() => {
-                                        const moduleVideos = module.videos || module.videoReferences || [];
-                                        const moduleUnlocked = module.moduleUnlocked === true
-                                            || (module.sections || []).some((s) => s.isCompleted === true);
-                                        const moduleLocked = Boolean(module.recordingsLocked);
-
-                                        if (!moduleUnlocked || (moduleVideos.length === 0 && !moduleLocked)) {
-                                            return null;
-                                        }
-
-                                        return (
-                                            <div className="module-videos-block">
-                                                <p className="module-videos-label">Module videos</p>
-                                                {moduleLocked ? (
-                                                    <p className="module-videos-locked">
-                                                        Recordings are locked. Ask admin to enable recording access.
-                                                    </p>
-                                                ) : (
-                                                    <ul className="module-videos-list">
-                                                        {moduleVideos.map((url, vIdx) => {
-                                                            const href = typeof url === "string" ? url : url?.url;
-                                                            if (!href) return null;
-                                                            return (
-                                                                <li key={`${mIdx}-mv-${vIdx}`}>
-                                                                    <a
-                                                                        href={href}
-                                                                        target="_blank"
-                                                                        rel="noopener noreferrer"
-                                                                        className="module-video-link"
-                                                                    >
-                                                                        <i className="bi bi-play-circle" aria-hidden="true"></i>
-                                                                        Video {vIdx + 1}
-                                                                    </a>
-                                                                </li>
-                                                            );
-                                                        })}
-                                                    </ul>
-                                                )}
-                                            </div>
-                                        );
-                                    })()}
-                                    {module.sections?.map((section, sIdx) => {
-                                        const sectionTitle = section.sectionName || section.title;
-                                        const isReleased = section.isCompleted === true;
-                                        const isLocked = !isReleased;
-
-                                        return (
-                                            <LessonRow
-                                                key={sIdx}
-                                                title={sectionTitle}
-                                                isLocked={isLocked}
-                                                section={section}
-                                                onOpen={() => setViewLesson(section)}
-                                            />
-                                        );
-                                    })}
-                                </div>
-                            </div>
+                <div
+                    className={`module-accordion-item active ${isModuleComplete ? "is-complete" : ""}`}
+                >
+                    <div className="module-header module-header-static">
+                        <span className="module-num">{String(selectedIndex + 1).padStart(2, "0")}</span>
+                        <div className="module-header-copy">
+                            <span className="module-title">{moduleTitle}</span>
+                            <span className="module-meta">
+                                {lessonCount} {lessonCount === 1 ? "topic" : "topics"}
+                                {moduleRecordingCount
+                                    ? ` · ${moduleRecordingCount} recording${moduleRecordingCount === 1 ? "" : "s"}`
+                                    : ""}
+                            </span>
                         </div>
-                    );
-                })}
+                        <span className={`module-status ${isModuleComplete ? "complete" : ""}`}>
+                            {isModuleComplete ? "Completed" : ""}
+                        </span>
+                    </div>
+
+                    <div className="module-body module-body-open">
+                        <div className="module-lessons-list">
+                            {selectedModule.sections?.map((section, sIdx) => {
+                                const sectionTitle = formatTopicLabel(
+                                    section.sectionName || section.title,
+                                    selectedIndex,
+                                    sIdx
+                                );
+                                const videos = topicVideos(section);
+                                const isReleased = section.isCompleted === true;
+                                const isLocked = !isReleased && videos.length === 0;
+                                const topicKey = `${selectedIndex}-${sIdx}`;
+
+                                return (
+                                    <LessonRow
+                                        key={topicKey}
+                                        title={sectionTitle}
+                                        isLocked={isLocked}
+                                        isOpen={openTopicKey === topicKey}
+                                        section={section}
+                                        courseName={courseName}
+                                        moduleName={moduleTitle}
+                                        canDownload={canDownload}
+                                        onToggle={() =>
+                                            setOpenTopicKey((prev) => (prev === topicKey ? null : topicKey))
+                                        }
+                                    />
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            {unmatchedRecordings.length ? (
+                <div className="unmatched-recordings-block">
+                    <p className="curriculum-main-title">Other class recordings</p>
+                    <p className="curriculum-stats unmatched-recordings-copy">
+                        These recordings are not tagged to a topic yet.
+                    </p>
+                    <div className="lesson-recordings-stack">
+                        {unmatchedRecordings.map((video, index) => (
+                            <RecordingPlayer
+                                key={`unmatched-${index}`}
+                                video={video}
+                                title={`Class recording ${index + 1}`}
+                                canDownload={canDownload}
+                            />
+                        ))}
+                    </div>
+                </div>
+            ) : null}
         </div>
     );
 }
@@ -370,7 +482,6 @@ export default function MyCourses() {
 
     const navigate = useNavigate();
     const [selectedCourseId, setSelectedCourseId] = useState(null);
-    const [showMobileDetails, setShowMobileDetails] = useState(false);
     const [viewLesson, setViewLesson] = useState(null);
     const openedContinueKey = useRef("");
 
@@ -383,6 +494,7 @@ export default function MyCourses() {
 
     // Fetch details for selected course to get modules/sections
     const { data: courseDetails, isLoading: detailsLoading } = useCourseProgress(selectedCourse?.courseId);
+    const [focusTopic, setFocusTopic] = useState(null);
 
     const location = useLocation();
 
@@ -400,10 +512,9 @@ export default function MyCourses() {
             if (isReset) {
                 setSelectedCourseId(null);
                 setViewLesson(null);
-                setShowMobileDetails(false);
+                setFocusTopic(null);
             } else if (stateCourseId && findCourseIndex(stateCourseId) !== -1) {
                 setSelectedCourseId(stateCourseId);
-                setShowMobileDetails(true);
             }
         }
     }, [courses, location.state]);
@@ -438,6 +549,8 @@ export default function MyCourses() {
             nextClassAt: courseDetails?.batch?.nextClassAt || selectedCourse.nextClassAt || null,
             continueLesson: selectedCourse.continueLesson || null,
             batchInfo: courseDetails?.batch || null,
+            canDownloadRecordings: Boolean(courseDetails?.canDownloadRecordings || courseDetails?.canAccessRecordings),
+            unmatchedRecordings: courseDetails?.course?.unmatchedRecordings || [],
         };
     })() : null;
 
@@ -449,7 +562,14 @@ export default function MyCourses() {
         const target = displayCourse.continueLesson;
         const section = displayCourse.modules?.[target?.moduleIndex]?.sections?.[target?.sectionIndex];
         openedContinueKey.current = courseKey;
-        if (section?.isCompleted) setViewLesson(section);
+        if (section) {
+            setFocusTopic({ moduleIndex: target.moduleIndex, sectionIndex: target.sectionIndex });
+            setViewLesson({
+                ...section,
+                moduleName: displayCourse.modules?.[target.moduleIndex]?.moduleName,
+                sectionName: formatTopicLabel(section.sectionName || section.title, target.moduleIndex, target.sectionIndex),
+            });
+        }
     }, [location.state, detailsLoading, displayCourse]);
 
     if (listLoading) {
@@ -487,15 +607,15 @@ export default function MyCourses() {
 
     const selectCourse = (courseId) => {
         setSelectedCourseId(courseId);
-        setShowMobileDetails(true);
         setViewLesson(null);
+        setFocusTopic(null);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     const backToCourseGrid = () => {
         setSelectedCourseId(null);
         setViewLesson(null);
-        setShowMobileDetails(false);
+        setFocusTopic(null);
         if (location.state?.fromProfile) {
             navigate("/student-dashboard/profile");
         } else {
@@ -511,7 +631,7 @@ export default function MyCourses() {
                     <header className="mc-grid-header">
                         <div>
                             <h1>My Courses</h1>
-                            <p>Select a course to open its module-wise curriculum and lessons.</p>
+                            <p>Select a course to open the curriculum, notes, and class recordings.</p>
                         </div>
                         <span className="mc-count-pill">{courses.length} Enrolled</span>
                     </header>
@@ -559,6 +679,12 @@ export default function MyCourses() {
                                             <i className="bi bi-journal-text" aria-hidden="true"></i>
                                             {completedLessons} of {totalLessons} lessons completed
                                         </p>
+                                        {course.recordingCount ? (
+                                            <p className="mc-card-lessons">
+                                                <i className="bi bi-camera-video" aria-hidden="true"></i>
+                                                {course.recordingCount} class {course.recordingCount === 1 ? "recording" : "recordings"}
+                                            </p>
+                                        ) : null}
 
                                         <div className="mc-progress-track">
                                             <div
@@ -570,7 +696,7 @@ export default function MyCourses() {
 
                                     <div className="mc-card-footer">
                                         <span className="mc-open-cta">
-                                            View Curriculum
+                                            Open course
                                             <i className="bi bi-arrow-right" aria-hidden="true"></i>
                                         </span>
                                     </div>
@@ -585,7 +711,7 @@ export default function MyCourses() {
 
     // STEP 2: Course selected — show Curriculum-wise Course View (or Lesson View)
     return (
-        <div className="container-fluid student-mycourses-page student-mycourses-page--detail">
+        <div className="container-fluid student-mycourses-page student-mycourses-page--detail mobile-show-details">
             <div className="mc-detail-shell">
                 <div className="right-section">
                     {viewLesson ? (
@@ -606,7 +732,12 @@ export default function MyCourses() {
                             <Introduction
                                 sectionData={viewLesson}
                                 courseName={displayCourse.courseName}
-                                moduleName={displayCourse.modules.find(m => m.sections.some(s => s === viewLesson))?.moduleName || ""}
+                                moduleName={viewLesson.moduleName || displayCourse.modules.find((m, mIdx) =>
+                                    (m.sections || []).some((s, sIdx) =>
+                                        formatTopicLabel(s.sectionName || s.title, mIdx, sIdx) === (viewLesson.sectionName || viewLesson.title)
+                                    )
+                                )?.moduleName || ""}
+                                canDownload={displayCourse.canDownloadRecordings}
                             />
                         </div>
                     ) : (
@@ -627,7 +758,20 @@ export default function MyCourses() {
                                 onContinue={() => {
                                     const target = displayCourse.continueLesson;
                                     const section = displayCourse.modules?.[target?.moduleIndex]?.sections?.[target?.sectionIndex];
-                                    if (section?.isCompleted) setViewLesson(section);
+                                    if (!section) return;
+                                    setFocusTopic({
+                                        moduleIndex: target.moduleIndex,
+                                        sectionIndex: target.sectionIndex,
+                                    });
+                                    setViewLesson({
+                                        ...section,
+                                        moduleName: displayCourse.modules?.[target.moduleIndex]?.moduleName,
+                                        sectionName: formatTopicLabel(
+                                            section.sectionName || section.title,
+                                            target.moduleIndex,
+                                            target.sectionIndex
+                                        ),
+                                    });
                                 }}
                             />
 
@@ -635,8 +779,12 @@ export default function MyCourses() {
                                 <Loader message="Loading curriculum..." />
                             ) : displayCourse.modules && displayCourse.modules.length > 0 ? (
                                 <CourseCurriculum
+                                    key={String(displayCourse.courseId)}
                                     modules={displayCourse.modules}
-                                    setViewLesson={setViewLesson}
+                                    courseName={displayCourse.courseName}
+                                    canDownload={displayCourse.canDownloadRecordings}
+                                    focusTopic={focusTopic}
+                                    unmatchedRecordings={displayCourse.unmatchedRecordings}
                                 />
                             ) : (
                                 <p style={{ textAlign: 'center', padding: '40px', color: '#999' }}>

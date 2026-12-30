@@ -23,9 +23,9 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
     const { mutate: updateBatchMutation, isPending: isSaving } = useUpdateBatch();
     const { data: users } = useAllUsers();
 
-    const usersArray = Array.isArray(users) ? users : [];
-    const instructorsList = usersArray.filter(isTrainerRole);
-    const studentsList = usersArray.filter(isStudentRole);
+    const usersArray = useMemo(() => (Array.isArray(users) ? users : []), [users]);
+    const instructorsList = useMemo(() => usersArray.filter(isTrainerRole), [usersArray]);
+    const studentsList = useMemo(() => usersArray.filter(isStudentRole), [usersArray]);
 
     const [batchData, setBatchData] = useState(() => hydrateBatchForm(batch));
     const [studentSearch, setStudentSearch] = useState("");
@@ -342,6 +342,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                     <input
                         name="meetLink"
                         className="modal-input"
+                        placeholder="Leave blank to auto-create Meet"
                         value={batchData.meetLink}
                         onChange={handleChange}
                     />

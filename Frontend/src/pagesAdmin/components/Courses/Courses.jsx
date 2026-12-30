@@ -174,13 +174,6 @@ const Courses = () => {
                 <tbody>
                   {paginated.length > 0 ? (
                     paginated.map((course, index) => {
-                      const count =
-                        course.enrolledCount ??
-                        course.enrolledStudents?.length ??
-                        course.totalEnrolled ??
-                        course.studentsCount ??
-                        0;
-
                       return (
                         <tr key={course._id}>
                           <td className="col-sno">{(page - 1) * rowsPerPage + index + 1}</td>
@@ -196,9 +189,12 @@ const Courses = () => {
                           </td>
 
                           <td>
-                            <span className="enrolled-badge">
-                              {count} {count === 1 ? "student" : "students"}
-                            </span>
+                            <PersonStack
+                              names={course.studentNames || []}
+                              emptyLabel="No students"
+                              singularLabel="student"
+                              pluralLabel="students"
+                            />
                           </td>
 
                           <td className="actions-cell">
@@ -222,7 +218,7 @@ const Courses = () => {
                               <button
                                 type="button"
                                 className="admin-action-btn"
-                                aria-label={`Manage instructors for ${course.courseName}`}
+                                aria-label={`Manage instructors and students for ${course.courseName}`}
                                 onClick={() => usersHandler(course)}
                               >
                                 <LuUserPlus aria-hidden="true" />

@@ -123,7 +123,7 @@ export const initCronJobs = () => {
             console.error("❌ Missed-class admin alert job failed:", error);
         }
         try {
-            await runMeetAttendanceReconcile({ lookbackHours: 12, limit: 40 });
+            await runMeetAttendanceReconcile({ lookbackHours: 48, limit: 40 });
         } catch (error) {
             console.error("❌ Meet attendance reconcile job failed:", error);
         }

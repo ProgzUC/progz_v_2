@@ -12,11 +12,21 @@ export function setMeetPopup(batchId, win) {
   popups.set(key, win);
 }
 
+function meetHandleAlive(win) {
+  if (!win) return false;
+  try {
+    return !win.closed;
+  } catch {
+    // Google Meet uses COOP, so the opener may not be able to inspect the tab.
+    return true;
+  }
+}
+
 export function getMeetPopup(batchId) {
   if (!batchId) return null;
   const win = popups.get(String(batchId));
   if (!win) return null;
-  if (win.closed) {
+  if (!meetHandleAlive(win)) {
     popups.delete(String(batchId));
     return null;
   }

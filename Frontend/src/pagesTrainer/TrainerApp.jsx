@@ -24,6 +24,7 @@ import TrainerDailyReport from './components/reports/TrainerDailyReport'
 import TrainerTasks from './components/Tasks/TrainerTasks'
 import TrainerTaskDetail from './components/Tasks/TrainerTaskDetail'
 import ClassStudio from './components/ClassStudio/ClassStudio'
+import TrainerStudents from './components/Students/TrainerStudents'
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -109,6 +110,7 @@ function TrainerApp() {
         <main className={`main-content${hideChrome ? " main-content--classroom" : ""}`}>
           <Routes>
             <Route index element={<Dashboard />} />
+            <Route path="students" element={<TrainerStudents />} />
             <Route path="batches" element={<MyBatchs />} />
             <Route path="batches/:batchId" element={<BatchDetails />} />
             <Route path="batches/:batchId/classroom" element={<TrainerClassroom />} />

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useBatch } from "../../../hooks/useBatches";
 import { useCourse } from "../../../hooks/useCourses";
@@ -26,23 +26,34 @@ import {
   getNextClassAtFromSchedule,
 } from "../../../pagesStudent/utils/formatNextClass";
 import "./ViewBatch.css";
+import { formatTopicLabel } from "../../../utils/curriculumLabel";
+import { createBatchMeet } from "../../../api/googleApi";
+import { showError, showSuccess } from "../../../utils/toast";
+import ModuleNavigator from "../../../components/common/ModuleNavigator/ModuleNavigator";
 
 const ViewBatch = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data: batch, isLoading, isError } = useBatch(id);
+  const { data: batch, isLoading, isError, refetch } = useBatch(id);
+  const [creatingMeet, setCreatingMeet] = useState(false);
   const { data: course } = useCourse(batch?.course?._id || batch?.course);
   const { data: attendanceReport, isLoading: attendanceLoading } =
     useBatchAttendanceReport(id);
   const { data: sessionsData, isLoading: sessionsLoading } = useClassSessions(id);
 
-  const [expandedModules, setExpandedModules] = useState({});
+  const [selectedModuleIndex, setSelectedModuleIndex] = useState(0);
 
-  const toggleModule = (moduleIndex) => {
-    setExpandedModules((prev) => ({
-      ...prev,
-      [moduleIndex]: !prev[moduleIndex],
-    }));
+  const handleCreateMeet = async () => {
+    try {
+      setCreatingMeet(true);
+      const result = await createBatchMeet(id);
+      showSuccess(result?.msg || "Google Meet created");
+      await refetch();
+    } catch (error) {
+      showError(error.response?.data?.message || "Could not create Google Meet");
+    } finally {
+      setCreatingMeet(false);
+    }
   };
 
   const getStatusClass = (status) => {
@@ -151,6 +162,15 @@ const ViewBatch = () => {
     return count;
   }, [course]);
 
+  useEffect(() => {
+    const count = course?.modules?.length || 0;
+    if (!count) {
+      setSelectedModuleIndex(0);
+      return;
+    }
+    setSelectedModuleIndex((prev) => (prev >= 0 && prev < count ? prev : 0));
+  }, [course]);
+
   if (isLoading) return <Loader />;
   if (isError || !batch)
     return <div className="error-message">Failed to load batch details.</div>;
@@ -204,7 +224,16 @@ const ViewBatch = () => {
               >
                 <FaExternalLinkAlt /> Open Meet
               </a>
-            ) : null}
+            ) : (
+              <button
+                type="button"
+                className="vb-action-btn vb-action-primary"
+                onClick={handleCreateMeet}
+                disabled={creatingMeet}
+              >
+                <FaVideo /> {creatingMeet ? "Creating Meet..." : "Create Meet"}
+              </button>
+            )}
             <button
               type="button"
               className="vb-action-btn"
@@ -432,23 +461,24 @@ const ViewBatch = () => {
           <h2 className="card-title">
             <FaBook /> Course Content, Topics & Recordings
           </h2>
-          <div className="modules-list">
-            {course.modules.map((module, modIdx) => {
-              const trainer = getTrainerForModule(modIdx);
-              const isExpanded = expandedModules[modIdx];
-              const moduleVideos =
-                module.videoReferences || module.videos || [];
+          <ModuleNavigator
+            modules={course.modules}
+            activeIndex={selectedModuleIndex}
+            onSelect={setSelectedModuleIndex}
+          />
+          {(() => {
+            const modIdx = selectedModuleIndex;
+            const module = course.modules[modIdx];
+            if (!module) return null;
+            const trainer = getTrainerForModule(modIdx);
+            const moduleVideos =
+              module.videoReferences || module.videos || [];
 
-              return (
-                <div key={modIdx} className="module-item">
-                  <div
-                    className="module-header"
-                    onClick={() => toggleModule(modIdx)}
-                  >
+            return (
+              <div className="modules-list">
+                <div className="module-item">
+                  <div className="module-header module-header-static">
                     <div className="module-title-section">
-                      <span className="expand-icon">
-                        {isExpanded ? "▼" : "▶"}
-                      </span>
                       <h3>
                         Module {modIdx + 1}: {module.title}
                       </h3>
@@ -466,126 +496,124 @@ const ViewBatch = () => {
                     )}
                   </div>
 
-                  {isExpanded && (
-                    <div className="module-content">
-                      {module.description && (
-                        <p className="module-description">
-                          {module.description}
-                        </p>
-                      )}
+                  <div className="module-content">
+                    {module.description && (
+                      <p className="module-description">
+                        {module.description}
+                      </p>
+                    )}
 
-                      {moduleVideos.length > 0 ? (
-                        <div className="vb-video-list">
-                          <strong>Module recordings</strong>
-                          <ul>
-                            {moduleVideos.map((url, i) => (
-                              <li key={`${modIdx}-mv-${i}`}>
-                                <a
-                                  href={url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  Video {i + 1}
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : null}
-
-                      {module.sections && module.sections.length > 0 && (
-                        <div className="sections-list">
-                          <h4>Sections / Topics</h4>
-                          {module.sections.map((section, secIdx) => {
-                            const completion = getSectionCompletion(
-                              modIdx,
-                              secIdx
-                            );
-                            const isCompleted = completion?.isCompleted;
-                            const topicStatus =
-                              completion?.topicStatus || "pending";
-                            const topicComment = completion?.topicComment || "";
-                            const sectionTitle =
-                              typeof section === "object"
-                                ? section.title ||
-                                  section.name ||
-                                  section.sectionName ||
-                                  "Untitled Section"
-                                : section;
-                            const sectionVideos =
-                              section.videoReferences || section.videos || [];
-
-                            return (
-                              <div
-                                key={secIdx}
-                                className={`section-item ${
-                                  isCompleted ? "completed" : ""
-                                }`}
+                    {moduleVideos.length > 0 ? (
+                      <div className="vb-video-list">
+                        <strong>Module recordings</strong>
+                        <ul>
+                          {moduleVideos.map((url, i) => (
+                            <li key={`${modIdx}-mv-${i}`}>
+                              <a
+                                href={url}
+                                target="_blank"
+                                rel="noopener noreferrer"
                               >
-                                <div className="section-header">
-                                  <div className="section-title">
-                                    {isCompleted ? (
-                                      <FaCheckCircle className="status-icon completed" />
-                                    ) : (
-                                      <FaTimesCircle className="status-icon pending" />
-                                    )}
-                                    <span>{sectionTitle}</span>
-                                    <span
-                                      className={`vb-topic-pill vb-topic-${topicStatus}`}
-                                    >
-                                      {topicStatus}
-                                    </span>
-                                    {sectionVideos.length > 0 ? (
-                                      <span className="vb-chip">
-                                        <FaVideo /> {sectionVideos.length}
-                                      </span>
-                                    ) : null}
-                                  </div>
-                                  {isCompleted && completion && (
-                                    <div className="completion-info">
-                                      <span className="completed-by">
-                                        Unlocked by:{" "}
-                                        {getTrainerName(completion.completedBy)}
-                                      </span>
-                                      <span className="completed-date">
-                                        {formatDateTime(
-                                          completion.completionTime
-                                        )}
-                                      </span>
-                                    </div>
+                                Video {i + 1}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+
+                    {module.sections && module.sections.length > 0 && (
+                      <div className="sections-list">
+                        <h4>Sections / Topics</h4>
+                        {module.sections.map((section, secIdx) => {
+                          const completion = getSectionCompletion(
+                            modIdx,
+                            secIdx
+                          );
+                          const isCompleted = completion?.isCompleted;
+                          const topicStatus =
+                            completion?.topicStatus || "pending";
+                          const topicComment = completion?.topicComment || "";
+                          const sectionTitle =
+                            typeof section === "object"
+                              ? section.title ||
+                                section.name ||
+                                section.sectionName ||
+                                "Untitled Section"
+                              : section;
+                          const sectionVideos =
+                            section.videoReferences || section.videos || [];
+
+                          return (
+                            <div
+                              key={secIdx}
+                              className={`section-item ${
+                                isCompleted ? "completed" : ""
+                              }`}
+                            >
+                              <div className="section-header">
+                                <div className="section-title">
+                                  {isCompleted ? (
+                                    <FaCheckCircle className="status-icon completed" />
+                                  ) : (
+                                    <FaTimesCircle className="status-icon pending" />
                                   )}
+                                  <span>{formatTopicLabel(sectionTitle, modIdx, secIdx)}</span>
+                                  <span
+                                    className={`vb-topic-pill vb-topic-${topicStatus}`}
+                                  >
+                                    {topicStatus}
+                                  </span>
+                                  {sectionVideos.length > 0 ? (
+                                    <span className="vb-chip">
+                                      <FaVideo /> {sectionVideos.length}
+                                    </span>
+                                  ) : null}
                                 </div>
-                                {topicComment ? (
-                                  <p className="vb-topic-comment">
-                                    Trainer note: {topicComment}
-                                  </p>
-                                ) : null}
-                                {sectionVideos.length > 0 ? (
-                                  <ul className="vb-inline-videos">
-                                    {sectionVideos.map((url, i) => (
-                                      <li key={`${modIdx}-${secIdx}-v-${i}`}>
-                                        <a
-                                          href={url}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                        >
-                                          Recording {i + 1}
-                                        </a>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                ) : null}
+                                {isCompleted && completion && (
+                                  <div className="completion-info">
+                                    <span className="completed-by">
+                                      Unlocked by:{" "}
+                                      {getTrainerName(completion.completedBy)}
+                                    </span>
+                                    <span className="completed-date">
+                                      {formatDateTime(
+                                        completion.completionTime
+                                      )}
+                                    </span>
+                                  </div>
+                                )}
                               </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                              {topicComment ? (
+                                <p className="vb-topic-comment">
+                                  Trainer note: {topicComment}
+                                </p>
+                              ) : null}
+                              {sectionVideos.length > 0 ? (
+                                <ul className="vb-inline-videos">
+                                  {sectionVideos.map((url, i) => (
+                                    <li key={`${modIdx}-${secIdx}-v-${i}`}>
+                                      <a
+                                        href={url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        Recording {i + 1}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 

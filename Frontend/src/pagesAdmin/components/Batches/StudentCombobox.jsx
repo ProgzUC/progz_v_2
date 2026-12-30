@@ -69,9 +69,6 @@ const StudentCombobox = ({
     return () => document.removeEventListener("mousedown", onPointer);
   }, [open]);
 
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query, open]);
 
   useEffect(() => {
     if (!open || !listRef.current) return;
@@ -182,9 +179,13 @@ const StudentCombobox = ({
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
+                setActiveIndex(0);
                 if (!open) setOpen(true);
               }}
-              onFocus={() => setOpen(true)}
+              onFocus={() => {
+                setOpen(true);
+                setActiveIndex(0);
+              }}
               onKeyDown={onKeyDown}
               autoComplete="off"
             />

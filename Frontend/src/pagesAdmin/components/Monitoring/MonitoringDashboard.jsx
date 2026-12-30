@@ -20,7 +20,7 @@ import {
   CartesianGrid
 } from "recharts";
 import { confirmDelete } from "../../../utils/confirmDelete";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import AppSelect from "../../../components/common/AppSelect/AppSelect";
 import { ErrorState } from "../../../components/common/PageState";
 import { getErrorMessage } from "../../../utils/apiError";
@@ -260,7 +260,7 @@ export default function MonitoringDashboard() {
       <AnimatePresence mode="wait">
         {/* TAB 1: PERFORMANCE */}
         {activeTab === "performance" && (
-          <motion.div
+          <Motion.div
             key="performance"
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -496,12 +496,12 @@ export default function MonitoringDashboard() {
                 </div>
               </>
             )}
-          </motion.div>
+          </Motion.div>
         )}
 
         {/* TAB 2: AUDIT LOGS */}
         {activeTab === "audit" && (
-          <motion.div
+          <Motion.div
             key="audit"
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -671,12 +671,12 @@ export default function MonitoringDashboard() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </Motion.div>
         )}
 
         {/* TAB 3: ERROR TRACKER */}
         {activeTab === "errors" && (
-          <motion.div
+          <Motion.div
             key="errors"
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -824,7 +824,7 @@ export default function MonitoringDashboard() {
                           {expandedErrorId === log._id && (
                             <tr className="expanded-row-bg">
                               <td colSpan="7">
-                                <motion.div
+                                <Motion.div
                                   initial={{ opacity: 0 }}
                                   animate={{ opacity: 1 }}
                                   transition={{ duration: 0.2 }}
@@ -844,7 +844,7 @@ export default function MonitoringDashboard() {
                                   </div>
                                   <h4>Stack Trace:</h4>
                                   <pre className="monospace">{log.stack || "No stack trace available."}</pre>
-                                </motion.div>
+                                </Motion.div>
                               </td>
                             </tr>
                           )}
@@ -880,7 +880,7 @@ export default function MonitoringDashboard() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
 
@@ -889,7 +889,7 @@ export default function MonitoringDashboard() {
         {selectedAudit && (
           <ModalPortal>
             <div className="audit-modal-overlay" onClick={() => setSelectedAudit(null)}>
-              <motion.div
+              <Motion.div
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
@@ -936,7 +936,7 @@ export default function MonitoringDashboard() {
                     </pre>
                   </div>
                 </div>
-              </motion.div>
+              </Motion.div>
             </div>
           </ModalPortal>
         )}

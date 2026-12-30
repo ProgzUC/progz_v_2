@@ -2,6 +2,7 @@ import Course from "../models/Course.js";
 import CourseVersion from "../models/CourseVersion.js";
 import RecycleBin from "../models/RecycleBin.js";
 import User from "../models/User.js";
+import Batch from "../models/Batch.js";
 import {
   isAdmin,
   canManageCourse,
@@ -10,6 +11,7 @@ import {
   getUserId,
 } from "../utils/authorizationHelpers.js";
 import { logAuditAction } from "../utils/auditLogger.js";
+import { getBatchCourseIds } from "../utils/batchCourses.js";
 
 // @desc    Create a new course
 // @route   POST /api/courses
@@ -72,30 +74,58 @@ export const getAllCourses = async (req, res) => {
       .populate("instructor", "name email")
       .lean();
 
-    // Query User model to get enrolled student count per course
-    const enrollmentCounts = await User.aggregate([
-      { $unwind: "$enrolledCourses" },
-      {
-        $group: {
-          _id: "$enrolledCourses.course",
-          count: { $sum: 1 }
-        }
-      }
+    const [students, batches] = await Promise.all([
+      User.find({ role: "student" }).select("name enrolledCourses").lean(),
+      Batch.find({}).select("course courses students").populate("students", "name").lean(),
     ]);
 
-    const countMap = {};
-    enrollmentCounts.forEach(item => {
-      if (item._id) countMap[item._id.toString()] = item.count;
+    const studentNameById = new Map(
+      students.map((student) => [String(student._id), student.name || "Student"])
+    );
+    const studentsByCourse = new Map();
+
+    const addStudentToCourse = (courseId, studentId, name) => {
+      const cid = String(courseId || "");
+      const sid = String(studentId || "");
+      if (!cid || !sid) return;
+      if (!studentsByCourse.has(cid)) studentsByCourse.set(cid, new Map());
+      const currentName = studentsByCourse.get(cid).get(sid);
+      const nextName = name || studentNameById.get(sid) || currentName || "Student";
+      studentsByCourse.get(cid).set(sid, nextName);
+    };
+
+    students.forEach((student) => {
+      (student.enrolledCourses || []).forEach((entry) => {
+        addStudentToCourse(entry?.course, student._id, student.name);
+      });
     });
 
-    // Format to include count and exclude full array
+    batches.forEach((batch) => {
+      getBatchCourseIds(batch).forEach((courseId) => {
+        (batch.students || []).forEach((student) => {
+          addStudentToCourse(courseId, student?._id || student, student?.name);
+        });
+      });
+    });
+
     const formattedCourses = courses.map((course) => {
+      const courseKey = course._id.toString();
+      const namedStudents = studentsByCourse.get(courseKey) || new Map();
+
+      (course.enrolledStudents || []).forEach((entry) => {
+        const studentId = entry?.student?._id || entry?.student;
+        addStudentToCourse(courseKey, studentId, entry?.student?.name);
+      });
+
+      const studentNames = [...(studentsByCourse.get(courseKey) || namedStudents).values()].sort((a, b) =>
+        String(a).localeCompare(String(b), undefined, { sensitivity: "base" })
+      );
       const enrolledFromCourse = course.enrolledStudents?.length || 0;
-      const enrolledFromUsers = countMap[course._id.toString()] || 0;
       const { enrolledStudents, ...rest } = course;
       return {
         ...rest,
-        enrolledCount: Math.max(enrolledFromUsers, enrolledFromCourse),
+        enrolledCount: Math.max(studentNames.length, enrolledFromCourse),
+        studentNames,
       };
     });
 

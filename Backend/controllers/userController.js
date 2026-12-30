@@ -10,6 +10,12 @@ import {
     notifyUserRejected,
     notifyRegistrationPending,
 } from "../services/notificationService.js";
+import {
+    stripTrainerRequestFields,
+    settleTrainerStudentRequest,
+    closeTrainerStudentRequest,
+    notifyTrainerStudentRejected,
+} from "../utils/trainerStudentRequests.js";
 
 const SELF_REGISTER_ROLES = ["student", "trainer"];
 const ALL_ROLES = ["admin", "trainer", "student"];
@@ -82,11 +88,13 @@ export const registerUser = async (req, res) => {
 
         // Check if user exists in PendingUser collection
         const existingPending = await PendingUser.findOne({ email: normalizedEmail });
-        if (existingPending) {
+        if (existingPending && !["rejected", "cancelled"].includes(existingPending.status)) {
             return sendError(res, 400, "Registration request already pending for this email", {
                 code: "EMAIL_PENDING",
             });
         }
+        // A closed trainer request must not block the student from registering later
+        if (existingPending) await PendingUser.findByIdAndDelete(existingPending._id);
 
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -137,7 +145,7 @@ export const adminCreateUser = async (req, res) => {
 
         // Check if user exists in PendingUser collection
         const existingPending = await PendingUser.findOne({ email: normalizedEmail });
-        if (existingPending) {
+        if (existingPending && !existingPending.requestedBy) {
             // Remove the pending request since admin is creating them directly now
             await PendingUser.findByIdAndDelete(existingPending._id);
         }
@@ -163,6 +171,9 @@ export const adminCreateUser = async (req, res) => {
 
         // Save directly to User
         const newUser = await User.create(userData);
+        if (existingPending?.requestedBy) {
+            await closeTrainerStudentRequest(existingPending, newUser);
+        }
         notifyUserApproved(newUser);
 
         res.status(201).json({
@@ -194,6 +205,10 @@ export const approveUser = async (req, res) => {
             });
         }
 
+        if (pendingUser.status && pendingUser.status !== "pending") {
+            return res.status(400).json({ msg: "This registration is no longer waiting for approval" });
+        }
+
         const normalizedEmail = String(pendingUser.email || "").trim().toLowerCase();
 
         // Check availability again
@@ -212,12 +227,20 @@ export const approveUser = async (req, res) => {
         delete userData.updatedAt;
         delete userData.__v;
         delete userData.status; // PendingUser specific
+        stripTrainerRequestFields(userData);
         userData.email = normalizedEmail;
 
         const newUser = await User.create(userData);
 
-        // Remove from PendingUser
-        await PendingUser.findByIdAndDelete(id);
+        // Trainer-submitted requests stay on record so the trainer can see the outcome
+        if (pendingUser.requestedBy) {
+            pendingUser.status = "approved";
+            await pendingUser.save();
+        } else {
+            await PendingUser.findByIdAndDelete(id);
+        }
+
+        await settleTrainerStudentRequest(pendingUser, newUser);
 
         await logAuditAction({
             req,
@@ -250,8 +273,32 @@ export const approveUser = async (req, res) => {
 export const getAllUsers = async (req, res) => {
     try {
         // Fetch all users excluding passwords and excluding admin users if needed
-        const users = await User.find({ role: { $ne: "admin" } }).sort({ createdAt: -1 }).select("-password");
-        res.status(200).json(users);
+        const users = await User.find({ role: { $ne: "admin" } })
+            .sort({ createdAt: -1 })
+            .select("-password")
+            .lean();
+        const emails = users.map((u) => String(u.email || "").toLowerCase()).filter(Boolean);
+        const requests = emails.length
+            ? await PendingUser.find({
+                  email: { $in: emails },
+                  requestedBy: { $ne: null },
+                  status: "approved",
+              })
+                  .select("email requestedByName requestedBatchName")
+                  .lean()
+            : [];
+        const byEmail = new Map(requests.map((r) => [String(r.email).toLowerCase(), r]));
+        res.status(200).json(
+            users.map((user) => {
+                const request = byEmail.get(String(user.email || "").toLowerCase());
+                if (!request) return user;
+                return {
+                    ...user,
+                    addedByTrainer: request.requestedByName || "Trainer",
+                    requestedBatchName: request.requestedBatchName || "",
+                };
+            })
+        );
     } catch (error) {
         res.status(500).json({ msg: error.message });
     }
@@ -260,7 +307,7 @@ export const getAllUsers = async (req, res) => {
 // Admin: Get all pending users
 export const getAllPendingUsers = async (req, res) => {
     try {
-        const pendingUsers = await PendingUser.find()
+        const pendingUsers = await PendingUser.find({ status: { $nin: ["approved", "rejected", "cancelled"] } })
             .sort({ createdAt: -1 })
             .select("-password");
         res.status(200).json(pendingUsers);
@@ -279,15 +326,25 @@ export const rejectUser = async (req, res) => {
             return res.status(404).json({ msg: "Pending user request not found" });
         }
 
+        if (pendingUser.status && pendingUser.status !== "pending") {
+            return res.status(400).json({ msg: "This registration is no longer waiting for approval" });
+        }
+
         const rejected = {
             email: pendingUser.email,
             name: pendingUser.name,
             role: pendingUser.role,
         };
 
-        await PendingUser.findByIdAndDelete(id);
+        if (pendingUser.requestedBy) {
+            pendingUser.status = "rejected";
+            await pendingUser.save();
+        } else {
+            await PendingUser.findByIdAndDelete(id);
+        }
 
         notifyUserRejected(rejected);
+        notifyTrainerStudentRejected(pendingUser);
 
         await logAuditAction({
             req,

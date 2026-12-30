@@ -74,17 +74,10 @@ const AppSelect = ({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    setQuery("");
-    setActiveIndex(0);
-    if (enableSearch) {
-      requestAnimationFrame(() => searchRef.current?.focus());
-    }
+    if (!open || !enableSearch) return undefined;
+    const frame = requestAnimationFrame(() => searchRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [open, enableSearch]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
 
   useEffect(() => {
     if (!open || !listRef.current) return;
@@ -143,7 +136,17 @@ const AppSelect = ({
         aria-expanded={open}
         aria-controls={listId}
         aria-label={ariaLabel}
-        onClick={() => !disabled && setOpen((v) => !v)}
+        onClick={() => {
+          if (disabled) return;
+          setOpen((wasOpen) => {
+            const nextOpen = !wasOpen;
+            if (nextOpen) {
+              setQuery("");
+              setActiveIndex(0);
+            }
+            return nextOpen;
+          });
+        }}
       >
         <span className={`app-select-value ${selected ? "" : "is-placeholder"}`}>
           {displayLabel}
@@ -164,7 +167,10 @@ const AppSelect = ({
                 className="app-select-search-input"
                 value={query}
                 placeholder={searchPlaceholder}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
                 onKeyDown={onSearchKeyDown}
                 aria-label={searchPlaceholder}
                 autoComplete="off"
@@ -176,6 +182,7 @@ const AppSelect = ({
                   aria-label="Clear search"
                   onClick={() => {
                     setQuery("");
+                    setActiveIndex(0);
                     searchRef.current?.focus();
                   }}
                 >

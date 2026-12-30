@@ -2,6 +2,13 @@ import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./UserDetailView.css";
 
+const Field = ({ label, value, full = false }) => (
+  <div className={`ud-field ${full ? "is-full" : ""}`}>
+    <label>{label}</label>
+    <p>{value || "—"}</p>
+  </div>
+);
+
 const UserDetailView = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,13 +39,6 @@ const UserDetailView = () => {
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() || "")
     .join("") || "U";
-
-  const Field = ({ label, value, full = false }) => (
-    <div className={`ud-field ${full ? "is-full" : ""}`}>
-      <label>{label}</label>
-      <p>{value || "—"}</p>
-    </div>
-  );
 
   return (
     <div className="ud-page">
@@ -76,6 +76,8 @@ const UserDetailView = () => {
           <h2>Role</h2>
           <div className="ud-grid">
             <Field label="Requested role" value={user.role} />
+            {user.requestedByName ? <Field label="Added by trainer" value={user.requestedByName} /> : null}
+            {user.requestedBatchName ? <Field label="Requested batch" value={user.requestedBatchName} /> : null}
           </div>
         </section>
 
