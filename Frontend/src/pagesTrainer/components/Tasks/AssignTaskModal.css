@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(6, 24, 18, 0.56);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15,9 +15,9 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
 }
 
@@ -26,16 +26,14 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px 12px;
-  border-bottom: 1px solid #eef2f7;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .assign-task-kicker {
   margin: 0 0 4px;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 750;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #059669;
+  color: var(--color-primary);
 }
 
 .assign-task-header h2 {
@@ -49,7 +47,7 @@
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
-  color: #64748b;
+  color: var(--color-text-secondary);
 }
 
 .assign-task-body {
@@ -67,17 +65,17 @@
   flex-direction: column;
   gap: 6px;
   font-size: 13px;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .assign-field input,
 .assign-field textarea {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   font: inherit;
-  color: #0f172a;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
 }
 
 .assign-grid-2 {
@@ -103,14 +101,14 @@
 .assign-file-list button {
   border: none;
   background: none;
-  color: #b91c1c;
+  color: var(--color-error);
   cursor: pointer;
   font-weight: 600;
 }
 
 .assign-students {
-  border: 1px solid #eef2f7;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   padding: 12px;
 }
 
@@ -135,13 +133,13 @@
   align-items: flex-start;
   gap: 8px;
   font-size: 13px;
-  color: #0f172a;
+  color: var(--color-text);
   cursor: pointer;
 }
 
 .assign-check small {
   display: block;
-  color: #64748b;
+  color: var(--color-text-secondary);
 }
 
 .assign-task-footer {
@@ -149,8 +147,8 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 14px 20px 18px;
-  border-top: 1px solid #eef2f7;
-  background: #fff;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
   flex-shrink: 0;
   position: sticky;
   bottom: 0;
@@ -159,20 +157,20 @@
 
 .assign-task-footer .btn-ghost,
 .assign-task-footer .btn-primary {
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 10px 16px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .assign-task-footer .btn-ghost {
-  border: 1px solid #e2e8f0;
-  background: #fff;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .assign-task-footer .btn-primary {
   border: none;
-  background: #10a879;
+  background: var(--color-primary);
   color: #fff;
 }
 

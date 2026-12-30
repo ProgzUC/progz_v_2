@@ -20,7 +20,7 @@
 
 .admin-daily-page .page-title {
   font-size: 1.65rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0 0 6px;
   letter-spacing: -0.03em;
   line-height: 1.25;
@@ -47,10 +47,10 @@
   gap: 6px;
   padding: 7px 12px;
   border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  font-size: 12.5px;
-  color: #475569;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 
 .admin-daily-page .meta-pill strong {
@@ -69,10 +69,10 @@
 }
 
 .admin-daily-page .content-card {
-  background: #fff;
+  background: var(--color-surface);
   padding: 22px 24px 26px;
-  border-radius: 18px;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
   overflow: hidden;
   min-height: 420px;
@@ -86,12 +86,12 @@
   flex-wrap: wrap;
   margin-bottom: 18px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .admin-daily-page .card-title {
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -99,7 +99,7 @@
 .admin-daily-page .card-hint {
   margin: 4px 0 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--color-text-secondary);
 }
 
 .admin-daily-page .toolbar-controls {
@@ -116,26 +116,26 @@
   gap: 7px;
   min-height: 40px;
   padding: 0 13px;
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #475569;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .admin-daily-page .auto-refresh-btn.is-on {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #047857;
+  background: var(--color-success-bg);
+  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  color: var(--color-primary);
 }
 
 .admin-daily-page .refresh-btn:hover:not(:disabled) {
-  background: #ecfdf5;
-  border-color: #10a879;
-  color: #047857;
+  background: var(--color-success-bg);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .admin-daily-page .refresh-btn:disabled {
@@ -157,7 +157,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #10b981;
+  background: var(--color-primary);
   display: inline-block;
   flex-shrink: 0;
   box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
@@ -180,27 +180,27 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 700;
-  color: #64748b;
+  color: var(--color-text-secondary);
 }
 
 .admin-daily-page .date-field input {
   min-width: 160px;
   min-height: 40px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 6px 12px;
   font: inherit;
-  background: #f8fafc;
+  background: var(--color-bg-muted);
   color: var(--color-text);
 }
 
 .admin-daily-page .date-field input:focus {
   outline: none;
-  border-color: var(--color-primary-muted, #6ee7b7);
-  background: #fff;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-bright, #10a879) 14%, transparent);
+  border-color: var(--color-primary-muted, color-mix(in srgb, var(--color-success) 35%, transparent));
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-bright, var(--color-primary)) 14%, transparent);
 }
 
 /* 5 KPI Cards */
@@ -212,9 +212,9 @@
 }
 
 .admin-daily-page .tracker-kpi {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 14px 16px;
   text-align: left;
   cursor: pointer;
@@ -223,53 +223,52 @@
 }
 
 .admin-daily-page .tracker-kpi:hover {
-  transform: translateY(-1px);
-  border-color: #cbd5e1;
+  border-color: var(--color-border-strong);
 }
 
 .admin-daily-page .tracker-kpi.is-active {
-  background: #ecfdf5;
-  border-color: #10a879;
+  background: var(--color-success-bg);
+  border-color: var(--color-primary);
 }
 
 .admin-daily-page .tracker-kpi span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 700;
-  color: #64748b;
+  color: var(--color-text-secondary);
   margin-bottom: 6px;
 }
 
 .admin-daily-page .tracker-kpi strong {
   display: block;
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--color-text);
 }
 
 .admin-daily-page .tracker-kpi.tone-live strong {
-  color: #047857;
+  color: var(--color-primary);
 }
 
 .admin-daily-page .tracker-kpi.tone-completed strong {
-  color: #0b3d2e;
+  color: var(--color-primary);
 }
 
 .admin-daily-page .tracker-kpi.tone-upcoming strong {
-  color: #0369a1;
+  color: var(--color-info);
 }
 
 .admin-daily-page .tracker-kpi.tone-missed strong {
-  color: #b91c1c;
+  color: var(--color-error);
 }
 
 .admin-daily-page .tracker-kpi.tone-missed.is-active {
-  background: #fef2f2;
-  border-color: #ef4444;
+  background: var(--color-error-bg);
+  border-color: var(--color-error);
 }
 
 /* Filter Bar */
@@ -295,9 +294,9 @@
   gap: 7px;
   padding: 7px 13px;
   border-radius: 999px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  color: #475569;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -305,21 +304,21 @@
 }
 
 .admin-daily-page .filter-pill span {
-  background: #f1f5f9;
+  background: var(--color-bg-muted);
   border-radius: 999px;
   padding: 1px 7px;
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
 .admin-daily-page .filter-pill.active {
-  background: #ecfdf5;
-  border-color: #10a879;
-  color: #047857;
+  background: var(--color-success-bg);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .admin-daily-page .filter-pill.active span {
-  background: #10a879;
+  background: var(--color-primary);
   color: #ffffff;
 }
 
@@ -333,7 +332,7 @@
 .admin-daily-page .tracker-search i {
   position: absolute;
   left: 12px;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
@@ -341,9 +340,9 @@
   width: 100%;
   min-height: 38px;
   padding: 0 12px 0 34px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: #f8fafc;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-muted);
   font: inherit;
   font-size: 13px;
   color: var(--color-text);
@@ -353,8 +352,8 @@
 .admin-daily-page .table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .admin-daily-page .tracker-table {
@@ -368,17 +367,15 @@
 .admin-daily-page .tracker-table td {
   text-align: left;
   padding: 13px 14px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
 }
 
 .admin-daily-page .tracker-table th {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-weight: 700;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  background: #f8fafc;
+  font-size: 0.8125rem;
+  background: var(--color-bg-muted);
   white-space: nowrap;
 }
 
@@ -387,7 +384,7 @@
 }
 
 .admin-daily-page .tracker-table tbody tr.row-is-live {
-  background: rgba(236, 253, 245, 0.5);
+  background: color-mix(in srgb, var(--color-success-bg) 50%, transparent);
 }
 
 .admin-daily-page .cell-batch,
@@ -412,8 +409,8 @@
 .admin-daily-page .cell-sub,
 .admin-daily-page .cell-att span,
 .admin-daily-page .muted-tag {
-  font-size: 12px;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 
 .admin-daily-page .timing-text {
@@ -425,10 +422,10 @@
   display: inline-block;
   align-self: flex-start;
   font-style: normal;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: #b45309;
-  background: #fef3c7;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
   padding: 2px 7px;
   border-radius: 999px;
 }
@@ -439,29 +436,29 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .admin-daily-page .status-pill.is-live {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--color-success-bg);
+  color: var(--color-primary);
 }
 
 .admin-daily-page .status-pill.is-completed {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--color-success-bg);
+  color: var(--color-primary);
 }
 
 .admin-daily-page .status-pill.is-upcoming {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--color-info-bg);
+  color: var(--color-info);
 }
 
 .admin-daily-page .status-pill.is-missed {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--color-error-bg);
+  color: var(--color-error);
 }
 
 .admin-daily-page .row-actions {
@@ -475,18 +472,18 @@
   align-items: center;
   gap: 6px;
   padding: 6px 11px;
-  border-radius: 9px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   color: var(--color-text);
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .admin-daily-page .action-btn:hover {
-  background: #f1f5f9;
+  background: var(--color-bg-muted);
 }
 
 .admin-daily-page .action-btn--live {

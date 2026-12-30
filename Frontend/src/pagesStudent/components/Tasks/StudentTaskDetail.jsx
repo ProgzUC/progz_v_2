@@ -55,7 +55,7 @@ export default function StudentTaskDetail() {
       setFiles((prev) => [...prev, ...uploaded].slice(0, 5));
       showSuccess("File uploaded");
     } catch (err) {
-      showError(getErrorMessage(err, "Upload failed"));
+      showError(getErrorMessage(err, "Couldn't upload the file. Try again."));
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -77,19 +77,19 @@ export default function StudentTaskDetail() {
       setFiles([]);
       setComments("");
     } catch (err) {
-      showError(getErrorMessage(err, "Submit failed"));
+      showError(getErrorMessage(err, "Couldn't submit the task. Try again."));
     }
   };
 
   return (
-    <div className="student-tasks-page">
-      <header className="student-tasks-hero">
-        <Link to="/student-dashboard/tasks" className="student-tasks-back">
-          ← My Assignments
+    <div className="pz-frame student-tasks-page">
+      <header className="pz-page-head is-stacked">
+        <Link to="/student-dashboard/tasks" className="pz-back">
+          <i className="bi bi-arrow-left" aria-hidden="true" /> All tasks
         </Link>
         <h1>{data.title}</h1>
         <p>
-          Trainer {data.createdBy?.name || "—"} · {data.batch?.name || "Batch"}
+          {data.batch?.name || "Batch"}, set by {data.createdBy?.name || "your trainer"}
         </p>
       </header>
 
@@ -102,15 +102,13 @@ export default function StudentTaskDetail() {
             <div>
               <dt>Assigned</dt>
               <dd>
-                {new Date(data.publishedAt || data.createdAt).toLocaleString("en-IN", {
-                  timeZone: "Asia/Kolkata",
-                })}
+                {new Date(data.publishedAt || data.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
               </dd>
             </div>
             <div>
               <dt>Due date</dt>
               <dd>
-                {new Date(data.dueAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                {new Date(data.dueAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
               </dd>
             </div>
             <div>
@@ -165,9 +163,7 @@ export default function StudentTaskDetail() {
             <p className="submit-status">
               Current status: <strong>{submission.status}</strong>
               {submission.submittedAt
-                ? ` · ${new Date(submission.submittedAt).toLocaleString("en-IN", {
-                    timeZone: "Asia/Kolkata",
-                  })}`
+                ? ` · ${new Date(submission.submittedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}`
                 : ""}
             </p>
           ) : null}

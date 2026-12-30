@@ -84,7 +84,7 @@ const EducationDetails = ({ formData, setFormData, onBack, onSubmit }) => {
 
     return (
         <div className="education-details-container">
-            <h2 className="section-title">Education & Employment Details</h2>
+            <h2 className="section-title">Education and work</h2>
             <form className="details-form">
                 <div className="form-grid">
                     {educationConfig.map((field) => (
@@ -119,8 +119,8 @@ const EducationDetails = ({ formData, setFormData, onBack, onSubmit }) => {
                     ))}
                 </div>
                 <div className="form-actions">
-                    <button type="button" className="btn-cancel" onClick={onBack}>Cancel</button>
-                    <button type="button" className="btn-submit" onClick={handleSubmitClick}>Create Registration</button>
+                    <button type="button" className="pz-btn" onClick={onBack}>Back</button>
+                    <button type="button" className="pz-btn is-primary" onClick={handleSubmitClick}>{formData.role === "student" ? "Add student" : "Add instructor"}</button>
                 </div>
             </form>
         </div>

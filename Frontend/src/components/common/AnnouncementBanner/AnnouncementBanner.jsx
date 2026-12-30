@@ -50,14 +50,21 @@ export default function AnnouncementBanner({ source }) {
   };
 
   return (
-    <aside className="portal-announce" role="status">
-      <div className="portal-announce-copy">
-        <strong>{item.title}</strong>
-        {item.body ? <p>{item.body}</p> : null}
-      </div>
-      <button type="button" className="portal-announce-close" onClick={dismiss} aria-label="Dismiss announcement">
-        ×
-      </button>
-    </aside>
+    <div className="portal-announce-wrap">
+      <aside className="portal-announce" aria-label="Announcement">
+        <i className="bi bi-megaphone" aria-hidden="true" />
+        <p>
+          <strong>{/[.!?]$/.test(item.title) ? item.title : `${item.title}.`}</strong> {item.body}
+        </p>
+        <button
+          type="button"
+          className="pz-icon-btn"
+          onClick={dismiss}
+          aria-label="Dismiss announcement"
+        >
+          <i className="bi bi-x-lg" aria-hidden="true" />
+        </button>
+      </aside>
+    </div>
   );
 }

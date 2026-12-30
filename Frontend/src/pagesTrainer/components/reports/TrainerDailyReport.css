@@ -25,11 +25,9 @@
 
 .tdr-kicker {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #64748b;
+  color: var(--color-text-secondary);
 }
 
 .tdr-hero h1 {
@@ -40,7 +38,7 @@
 
 .tdr-hero p {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-secondary);
   max-width: 42rem;
 }
 
@@ -48,19 +46,19 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-secondary);
 }
 
 .tdr-date input {
   min-width: 180px;
   min-height: 42px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   padding: 8px 12px;
   font: inherit;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .tdr-kpis {
@@ -79,7 +77,7 @@
   min-width: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 
 .tdr-kpis article:last-child {
@@ -88,8 +86,8 @@
 
 .tdr-kpis span {
   display: block;
-  font-size: 12px;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
   margin-bottom: 6px;
   white-space: nowrap;
   overflow: hidden;
@@ -110,9 +108,9 @@
 }
 
 .tdr-card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: 18px;
   min-width: 0;
 }
@@ -131,8 +129,8 @@
 }
 
 .tdr-card li {
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   padding: 12px;
   display: grid;
   gap: 4px;
@@ -156,14 +154,14 @@
 }
 
 .tdr-card li span {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 
 .tdr-join-btn {
   flex-shrink: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   min-height: 36px;
   padding: 8px 14px;
   background: var(--color-primary);
@@ -181,42 +179,41 @@
 .tdr-join-btn--sm {
   min-height: 32px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 0.8125rem;
 }
 
 .tdr-muted {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 
 .tdr-table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .tdr-table-wrap table {
   width: 100%;
-  min-width: 640px;
+  min-width: 560px;
   border-collapse: collapse;
   font-size: 13px;
-  table-layout: fixed;
 }
 
 .tdr-table-wrap th,
 .tdr-table-wrap td {
   text-align: left;
-  padding: 12px 14px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
 }
 
 .tdr-table-wrap th {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-weight: 600;
-  font-size: 12px;
-  background: #f8fafc;
+  font-size: 0.8125rem;
+  background: var(--color-bg-muted);
   white-space: nowrap;
 }
 
@@ -242,24 +239,24 @@
   min-width: 64px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 650;
 }
 
 .tdr-status.is-live {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--color-success-bg);
+  color: var(--color-primary);
 }
 
 .tdr-status.is-ended {
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
 }
 
 .tdr-fetching {
   margin: 0 0 12px;
-  font-size: 12px;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 900px) {
@@ -272,7 +269,6 @@
     align-items: stretch;
   }
 
-  .tdr-kpis,
   .tdr-grid {
     grid-template-columns: 1fr;
   }

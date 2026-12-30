@@ -145,11 +145,12 @@ const CertificateView = () => {
     }
 
     return (
-        <div className="certificate-gallery-page">
-            <header className="certificate-gallery-header">
-                <p className="certificate-gallery-kicker">Achievements</p>
-                <h1>Certificates &amp; Portfolio</h1>
-                <p>Open a certificate for any course you have completed.</p>
+        <div className="pz-frame certificate-gallery-page">
+            <header className="pz-page-head">
+                <div>
+                    <h1>Certificates</h1>
+                <p>You get a certificate for every course you finish</p>
+                </div>
             </header>
 
             {completedCourses.length === 0 ? (

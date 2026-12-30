@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { FiLock, FiEye, FiEyeOff } from "react-icons/fi";
-import pattern from "../../assets/login/pattern.png";
-import "./Auth.css";
+import AuthLayout from "../AuthLayout";
+import PasswordField from "../PasswordField";
 import { resetPassword } from "../../api/authApi";
 import { showError, showSuccess } from "../../utils/toast";
 
@@ -15,54 +14,23 @@ const ResetPassword = () => {
         newPassword: "",
         confirmPassword: "",
     });
-    const [showResetPass, setShowResetPass] = useState({
-        new: false,
-        confirm: false,
-    });
 
     const [loading, setLoading] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({});
-
-    const resetFields = [
-        {
-            id: "newPassword",
-            label: "New Password",
-            type: showResetPass.new ? "text" : "password",
-            placeholder: "Enter new password",
-            value: resetData.newPassword,
-            name: "newPassword",
-            icon: <FiLock />,
-            isPassword: true,
-            showPass: showResetPass.new,
-            togglePass: () => setShowResetPass((prev) => ({ ...prev, new: !prev.new })),
-        },
-        {
-            id: "confirmPassword",
-            label: "Confirm Password",
-            type: showResetPass.confirm ? "text" : "password",
-            placeholder: "Confirm new password",
-            value: resetData.confirmPassword,
-            name: "confirmPassword",
-            icon: <FiLock />,
-            isPassword: true,
-            showPass: showResetPass.confirm,
-            togglePass: () => setShowResetPass((prev) => ({ ...prev, confirm: !prev.confirm })),
-        },
-    ];
 
     const handleResetSubmit = async (e) => {
         e.preventDefault();
 
         const next = {};
         if (!resetData.newPassword) {
-            next.newPassword = "Password is required";
+            next.newPassword = "Choose a password.";
         } else if (resetData.newPassword.length < 8) {
-            next.newPassword = "Password must be at least 8 characters";
+            next.newPassword = "Use at least 8 characters.";
         }
         if (!resetData.confirmPassword) {
-            next.confirmPassword = "Please confirm your password";
+            next.confirmPassword = "Type the password again.";
         } else if (resetData.newPassword !== resetData.confirmPassword) {
-            next.confirmPassword = "Passwords do not match";
+            next.confirmPassword = "The two passwords are different.";
         }
         setFieldErrors(next);
         if (Object.keys(next).length > 0) return;
@@ -70,10 +38,10 @@ const ResetPassword = () => {
         setLoading(true);
         try {
             const res = await resetPassword({ password: resetData.newPassword }, token);
-            showSuccess(res.msg || "Password reset successfully! You can now login.");
+            showSuccess(res.msg || "Password changed. Log in with the new one.");
             navigate("/");
         } catch (err) {
-            showError(err.message || "Failed to reset password");
+            showError(err.message || "Couldn't change the password. Ask for a new link and try again.");
         } finally {
             setLoading(false);
         }
@@ -86,58 +54,30 @@ const ResetPassword = () => {
         }
     };
 
-    const renderInputs = (fields, handleChange) => {
-        return fields.map((field) => (
-            <div className={`auth-input-group ${fieldErrors[field.name] ? "has-error" : ""}`} key={field.id}>
-                <label>{field.label}</label>
-                <div className="input-wrapper">
-                    <span className="input-icon">{field.icon}</span>
-                    <input
-                        type={field.type}
-                        placeholder={field.placeholder}
-                        value={field.value}
-                        name={field.name}
-                        onChange={(e) =>
-                            handleChange
-                                ? handleChange(field.name, e.target.value)
-                                : field.setValue(e.target.value)
-                        }
-                    />
-                    {field.isPassword && (
-                        <div className="eye-icon" onClick={field.togglePass}>
-                            {field.showPass ? <FiEye /> : <FiEyeOff />}
-                        </div>
-                    )}
-                </div>
-                {fieldErrors[field.name] && (
-                    <span className="field-error">{fieldErrors[field.name]}</span>
-                )}
-            </div>
-        ));
-    };
-
     return (
-        <div className="auth-page-layout">
-        <div className="auth-container">
-            {/* LEFT PANEL */}
-            <div className="auth-left">
-                <h2 className="auth-title">Reset Password 🔑</h2>
-                <p className="auth-subtitle">Enter your new password below.</p>
-
-                <form onSubmit={handleResetSubmit} className="auth-form">
-                    {renderInputs(resetFields, handleResetDataChange)}
-                    <button className="login-btn" type="submit" disabled={loading}>
-                        {loading ? "Updating..." : "Set New Password"}
-                    </button>
-                </form>
-            </div>
-
-            {/* RIGHT PANEL */}
-            <div className="auth-right">
-                <img src={pattern} alt="pattern" className="pattern" />
-            </div>
-        </div>
-        </div>
+        <AuthLayout title="Set a new password" subtitle="Use at least 8 characters.">
+            <form onSubmit={handleResetSubmit} className="auth-form" noValidate>
+                <PasswordField
+                    id="newPassword"
+                    label="New password"
+                    autoComplete="new-password"
+                    value={resetData.newPassword}
+                    onChange={(e) => handleResetDataChange("newPassword", e.target.value)}
+                    error={fieldErrors.newPassword}
+                />
+                <PasswordField
+                    id="confirmPassword"
+                    label="Type it again"
+                    autoComplete="new-password"
+                    value={resetData.confirmPassword}
+                    onChange={(e) => handleResetDataChange("confirmPassword", e.target.value)}
+                    error={fieldErrors.confirmPassword}
+                />
+                <button className="pz-btn is-primary" type="submit" disabled={loading}>
+                    {loading ? "Saving…" : "Save new password"}
+                </button>
+            </form>
+        </AuthLayout>
     );
 };
 

@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import { ToastContainer } from "react-toastify";
+import "./ToastHost.css";
 
 /**
  * Mount toast UI on document.body so alerts are never trapped under
@@ -17,11 +18,9 @@ export default function ToastHost() {
       pauseOnFocusLoss
       draggable={false}
       hideProgressBar
-      theme="colored"
+      theme="light"
       limit={4}
       autoClose={false}
-      style={{ zIndex: 2147483000 }}
-      toastStyle={{ zIndex: 2147483000 }}
     />,
     document.body
   );

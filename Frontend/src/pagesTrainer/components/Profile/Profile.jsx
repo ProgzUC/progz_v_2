@@ -151,9 +151,9 @@ const Profile = () => {
             await updatePrefs.mutateAsync(localPrefs);
             setIsDirty(false);
             setLastSaved(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-            showSuccess('Alert preferences saved successfully');
+            showSuccess('Alert settings saved');
         } catch (err) {
-            showError(err.message || 'Could not save preferences');
+            showError(err.message || "Couldn't save the preferences. Try again.");
         } finally {
             setIsSaving(false);
         }
@@ -198,7 +198,7 @@ const Profile = () => {
     }
 
     return (
-        <div className="profile-wrapper">
+        <div className="pz-frame profile-wrapper">
             <div className="profile-container">
                 {/* Header Row */}
                 <div className="profile-header">
@@ -253,7 +253,7 @@ const Profile = () => {
                             onClick={() => navigate('/trainer-dashboard/profile/edit')}
                         >
                             <FaEdit />
-                            <span>Edit Profile</span>
+                            <span>Edit profile</span>
                         </button>
 
                         <button
@@ -334,7 +334,7 @@ const Profile = () => {
                                             <FaCalendarAlt />
                                         </div>
                                         <div className="profile-info-text">
-                                            <span className="profile-info-label">Date of Birth</span>
+                                            <span className="profile-info-label">Date of birth</span>
                                             <strong className="profile-info-value">{profileData.dob || '—'}</strong>
                                         </div>
                                     </div>

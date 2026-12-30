@@ -13,11 +13,10 @@ const VersionHistory = ({ courseId, isOpen, onClose, onRollback }) => {
 
     const handleRollbackClick = async (version) => {
         const ok = await confirmAction({
-            title: "Rollback to this version?",
-            text: `Are you sure you want to revert to the version from ${new Date(version.createdAt).toLocaleString()}? Unsaved changes will be lost.`,
-            icon: "warning",
-            confirmButtonColor: "#3085d6",
-            confirmButtonText: "Yes, rollback!",
+            title: "Go back to this version?",
+            text: `The course goes back to how it was on ${new Date(version.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}. Changes you have not saved are lost.`,
+            tone: "warning",
+            confirmButtonText: "Use this version",
         });
         if (!ok) return;
         onRollback(version._id);

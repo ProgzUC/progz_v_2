@@ -5,9 +5,9 @@
   align-items: center;
   flex-wrap: wrap;
   padding: 18px 20px;
-  border: 1px solid var(--color-border, #e5e7eb);
-  border-radius: 14px;
-  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, var(--color-border));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface, var(--color-surface));
 }
 
 .google-connect-copy h3 {
@@ -17,7 +17,7 @@
 
 .google-connect-copy p {
   margin: 0;
-  color: var(--color-text-secondary, #64748b);
+  color: var(--color-text-secondary, var(--color-text-secondary));
   max-width: 62ch;
   line-height: 1.45;
 }
@@ -28,27 +28,27 @@
 }
 
 .google-connect-status.is-on {
-  color: #0b3d2e;
+  color: var(--color-primary);
 }
 
 .google-connect-warn {
   margin-top: 8px !important;
-  color: #b45309 !important;
+  color: var(--color-warning) !important;
 }
 
 .google-connect-btn {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 10px 16px;
   font-weight: 700;
   cursor: pointer;
-  background: var(--color-primary, #0b3d2e);
+  background: var(--color-primary, var(--color-primary));
   color: #fff;
 }
 
 .google-connect-btn.is-secondary {
-  background: #eef2f6;
-  color: #0f172a;
+  background: var(--color-bg-muted);
+  color: var(--color-text);
 }
 
 .google-connect-btn:disabled {

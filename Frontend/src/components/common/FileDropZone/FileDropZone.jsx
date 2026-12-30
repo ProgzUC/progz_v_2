@@ -77,7 +77,7 @@ export default function FileDropZone({
           : "No valid files found. Try images, PDF, or documents."
       );
     } catch (err) {
-      setDropError(err.message || "Failed to process dropped file.");
+      setDropError(err.message || "Couldn't process the dropped file. Try again.");
     }
   };
 

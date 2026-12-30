@@ -62,7 +62,7 @@
     padding: 16px 48px;
     font-size: 18px;
     font-weight: 600;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -74,7 +74,6 @@
 
 .start-class-btn:hover {
     background: var(--trainer-primary-hover);
-    transform: translateY(-2px);
     box-shadow: var(--trainer-shadow-lg);
 }
 
@@ -115,7 +114,7 @@
 
 .todays-class-card--compact .todays-class-card__meta {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     color: var(--trainer-text-muted);
 }
 
@@ -169,7 +168,7 @@
 .todays-class-card__icon {
     width: 48px;
     height: 48px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     background: var(--trainer-primary-light);
     color: var(--trainer-primary);
     display: flex;
@@ -224,10 +223,8 @@
 }
 
 .todays-class-meta-label {
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
     color: var(--trainer-text-muted);
 }
 
@@ -252,7 +249,7 @@
     gap: 12px;
     padding: 14px 16px;
     margin: 0 0 10px;
-    background: var(--trainer-page-bg, #f8fafc);
+    background: var(--trainer-page-bg, var(--color-bg-muted));
     border: 1px solid var(--trainer-border);
     border-radius: var(--trainer-radius-md);
     cursor: pointer;
@@ -274,7 +271,7 @@
 .quick-action-row__icon {
     width: 40px;
     height: 40px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     background: var(--trainer-card-bg);
     border: 1px solid var(--trainer-border);
     color: var(--trainer-primary);
@@ -300,7 +297,7 @@
 }
 
 .quick-action-row__text span {
-    font-size: 12px;
+    font-size: 0.8125rem;
     color: var(--trainer-text-muted);
 }
 
@@ -312,7 +309,7 @@
 
 /* Session Header */
 .session-header {
-    background: linear-gradient(135deg, var(--trainer-primary) 0%, var(--color-success) 100%);
+    background: var(--color-primary);
     color: var(--color-text-on-primary);
     padding: var(--trainer-spacing-lg);
     border-radius: var(--trainer-radius-lg);
@@ -353,7 +350,7 @@
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.16);
     border: 1px solid rgba(255, 255, 255, 0.28);
-    font-size: 12.5px;
+    font-size: 0.8125rem;
     line-height: 1.3;
 }
 
@@ -400,14 +397,13 @@
 }
 
 .summary-card:hover {
-    transform: translateY(-4px);
     box-shadow: var(--trainer-shadow-md);
 }
 
 .summary-card .card-icon {
     width: 48px;
     height: 48px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -420,7 +416,7 @@
 }
 
 .summary-card.late .card-icon {
-    background: #fffbeb;
+    background: var(--color-warning-bg);
     color: var(--color-warning);
 }
 
@@ -437,11 +433,9 @@
 }
 
 .summary-card .card-content p {
-    font-size: 12px;
+    font-size: 0.8125rem;
     color: var(--trainer-text-muted);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 /* Attendance Controls */
@@ -537,7 +531,6 @@
 
 .student-attendance-row:hover {
     background: var(--color-primary-light);
-    box-shadow: inset 3px 0 0 var(--color-primary-muted);
 }
 
 .student-info {
@@ -566,7 +559,7 @@
 }
 
 .student-number {
-    font-size: 12px;
+    font-size: 0.8125rem;
     color: var(--trainer-text-muted);
 }
 
@@ -582,7 +575,7 @@
     color: var(--trainer-text-muted);
     min-height: 40px;
     padding: 10px 16px;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -679,7 +672,6 @@
 
 .end-class-btn:hover:not(:disabled) {
     background: #c2410c;
-    transform: translateY(-2px);
     box-shadow: var(--trainer-shadow-md);
 }
 

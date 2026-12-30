@@ -1,16 +1,14 @@
 .student-classroom {
-  --sc-ink: #1c1917;
-  --sc-muted: #78716c;
-  --sc-line: #e7e0d5;
-  --sc-accent: #0f766e;
+  --sc-ink: var(--color-text);
+  --sc-muted: var(--color-text-secondary);
+  --sc-line: var(--color-border);
+  --sc-accent: var(--color-primary);
 
   min-height: 100vh;
   min-height: 100dvh;
   margin-top: 0;
   padding: 16px clamp(12px, 3vw, 28px) 28px;
-  background:
-    radial-gradient(ellipse 70% 40% at 0% 0%, rgba(15, 118, 110, 0.08), transparent 50%),
-    linear-gradient(180deg, #faf8f5 0%, #f3efe8 100%);
+  background: var(--color-bg);
   color: var(--sc-ink);
   display: flex;
   flex-direction: column;
@@ -19,19 +17,23 @@
 
 .student-classroom--error,
 .student-classroom--waiting {
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
 }
 
 .student-classroom--error h1,
 .student-classroom--waiting h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .student-classroom--error p {
   margin: 0;
-  color: #b91c1c;
+  color: var(--color-error);
 }
 
 .student-classroom--waiting p {
@@ -53,7 +55,7 @@
   align-items: center;
   gap: 8px;
   border: 1px solid var(--sc-line);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--sc-ink);
   border-radius: 999px;
   padding: 8px 14px;
@@ -69,9 +71,7 @@
 
 .sc-kicker {
   margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: var(--sc-muted);
 }
 
@@ -84,29 +84,27 @@
   padding: 8px 12px;
   border-radius: 999px;
   background: #e7e5e4;
-  color: #44403c;
+  color: var(--color-text);
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 .sc-status.is-marked {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--color-success-bg);
+  color: var(--color-primary);
 }
 
 .sc-meet {
   flex: 1;
   min-height: 420px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--sc-line);
-  background: #0f172a;
+  background: #0b3d2e;
 }
 
 .sc-meet--google {
-  background:
-    radial-gradient(circle at 20% 20%, rgba(15, 118, 110, 0.18), transparent 45%),
-    linear-gradient(160deg, #0f172a, #1e293b);
+  background: #0b3d2e;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -115,12 +113,12 @@
 .sc-google-card {
   max-width: 34rem;
   text-align: center;
-  color: #e2e8f0;
+  color: #fff;
 }
 
 .sc-google-icon {
   font-size: 2.4rem;
-  color: #5eead4;
+  color: #7dcbb0;
 }
 
 .sc-google-card h2 {
@@ -130,7 +128,7 @@
 
 .sc-google-card p {
   margin: 0 0 18px;
-  color: #94a3b8;
+  color: #d3e6dd;
   line-height: 1.5;
 }
 
@@ -139,10 +137,10 @@
   align-items: center;
   gap: 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 12px 18px;
-  background: #0f766e;
-  color: #fff;
+  background: #fff;
+  color: #0b3d2e;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -155,8 +153,8 @@
 
 .sc-link {
   margin: 14px 0 0;
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: #d3e6dd;
   word-break: break-all;
 }
 

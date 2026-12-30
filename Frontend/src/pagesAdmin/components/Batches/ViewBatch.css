@@ -32,7 +32,6 @@
 
 .view-batch-page .back-btn:hover {
     background: var(--color-primary-hover) !important;
-    transform: translateY(-2px) !important;
     box-shadow: 0 4px 12px rgba(16, 163, 88, 0.2) !important;
 }
 
@@ -60,10 +59,10 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    border: 1px solid var(--color-border, #d7e3dc);
-    background: #fff;
-    color: var(--color-text, #0b3d2e);
-    border-radius: 999px;
+    border: 1px solid var(--color-border, var(--color-border));
+    background: var(--color-surface);
+    color: var(--color-text, var(--color-primary));
+    border-radius: var(--radius-sm);
     padding: 8px 14px;
     font-size: 0.82rem;
     font-weight: 600;
@@ -72,19 +71,19 @@
 }
 
 .view-batch-page .vb-action-btn:hover {
-    border-color: var(--color-primary-bright, #10a879);
-    color: var(--color-primary, #0b3d2e);
+    border-color: var(--color-primary-bright, var(--color-primary));
+    color: var(--color-primary, var(--color-primary));
 }
 
 .view-batch-page .vb-action-primary {
-    background: var(--color-primary, #0b3d2e);
-    border-color: var(--color-primary, #0b3d2e);
+    background: var(--color-primary, var(--color-surface-dark));
+    border-color: var(--color-primary, var(--color-primary));
     color: #fff;
 }
 
 .view-batch-page .vb-action-primary:hover {
-    background: var(--color-primary-bright, #10a879);
-    border-color: var(--color-primary-bright, #10a879);
+    background: var(--color-primary-bright, var(--color-primary));
+    border-color: var(--color-primary-bright, var(--color-primary));
     color: #fff;
 }
 
@@ -96,9 +95,9 @@
 }
 
 .view-batch-page .vb-summary-strip article {
-    background: var(--color-surface, #fff);
-    border: 1px solid var(--color-border, #d7e3dc);
-    border-radius: 12px;
+    background: var(--color-surface, var(--color-surface));
+    border: 1px solid var(--color-border, var(--color-border));
+    border-radius: var(--radius-md);
     padding: 14px 16px;
     display: flex;
     flex-direction: column;
@@ -106,28 +105,26 @@
 }
 
 .view-batch-page .vb-summary-strip span {
-    font-size: 0.75rem;
-    color: var(--color-text-muted, #5f6b66);
+    font-size: 0.8125rem;
+    color: var(--color-text-muted, var(--color-text-secondary));
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 
 .view-batch-page .vb-summary-strip strong {
     font-size: 0.95rem;
-    color: var(--color-text, #0b3d2e);
+    color: var(--color-text, var(--color-primary));
     font-weight: 700;
 }
 
 .view-batch-page .vb-summary-strip em {
     font-style: normal;
-    font-size: 0.8rem;
-    color: var(--color-text-muted, #5f6b66);
+    font-size: 0.8125rem;
+    color: var(--color-text-muted, var(--color-text-secondary));
 }
 
 .view-batch-page .vb-muted {
     margin: 0 0 12px;
-    color: var(--color-text-muted, #5f6b66);
+    color: var(--color-text-muted, var(--color-text-secondary));
     font-size: 0.9rem;
 }
 
@@ -145,25 +142,25 @@
 .view-batch-page .vb-table td {
     text-align: left;
     padding: 10px 12px;
-    border-bottom: 1px solid var(--color-border, #e5eee9);
+    border-bottom: 1px solid var(--color-border, var(--color-border));
     vertical-align: top;
 }
 
 .view-batch-page .vb-table th {
-    color: var(--color-text-muted, #5f6b66);
+    color: var(--color-text-muted, var(--color-text-secondary));
     font-weight: 600;
 }
 
 .view-batch-page .vb-sub {
-    font-size: 0.78rem;
-    color: var(--color-text-muted, #5f6b66);
+    font-size: 0.8125rem;
+    color: var(--color-text-muted, var(--color-text-secondary));
     margin-top: 2px;
 }
 
 .view-batch-page .vb-recent-sessions {
     margin-top: 20px;
     padding-top: 16px;
-    border-top: 1px solid var(--color-border, #e5eee9);
+    border-top: 1px solid var(--color-border, var(--color-border));
 }
 
 .view-batch-page .vb-recent-sessions h3 {
@@ -186,7 +183,7 @@
     gap: 12px;
     flex-wrap: wrap;
     font-size: 0.88rem;
-    color: var(--color-text, #0b3d2e);
+    color: var(--color-text, var(--color-primary));
 }
 
 .view-batch-page .vb-chip {
@@ -196,9 +193,9 @@
     margin-left: 8px;
     padding: 2px 8px;
     border-radius: 999px;
-    background: var(--color-primary-light, #e7f5ef);
-    color: var(--color-primary, #0b3d2e);
-    font-size: 0.72rem;
+    background: var(--color-primary-light, var(--color-success-bg));
+    color: var(--color-primary, var(--color-primary));
+    font-size: 0.8125rem;
     font-weight: 700;
 }
 
@@ -206,30 +203,30 @@
     margin-left: 8px;
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: capitalize;
 }
 
 .view-batch-page .vb-topic-completed {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--color-success-bg);
+    color: var(--color-primary);
 }
 
 .view-batch-page .vb-topic-incomplete {
-    background: #ffedd5;
-    color: #9a3412;
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
 }
 
 .view-batch-page .vb-topic-pending {
-    background: #f1f5f9;
-    color: #475569;
+    background: var(--color-bg-muted);
+    color: var(--color-text-secondary);
 }
 
 .view-batch-page .vb-topic-comment {
     margin: 6px 0 0 28px;
     font-size: 0.82rem;
-    color: var(--color-text-muted, #5f6b66);
+    color: var(--color-text-muted, var(--color-text-secondary));
 }
 
 .view-batch-page .vb-video-list,
@@ -247,7 +244,7 @@
 
 .view-batch-page .vb-video-list a,
 .view-batch-page .vb-inline-videos a {
-    color: var(--color-primary-bright, #10a879);
+    color: var(--color-primary-bright, var(--color-primary));
     font-weight: 600;
     font-size: 0.82rem;
 }
@@ -260,7 +257,7 @@
 
 .view-batch-page .view-batch-card {
     background: var(--color-surface);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     padding: 24px;
     margin-bottom: 24px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -364,8 +361,8 @@
     background: var(--color-success);
     color: var(--color-text-on-primary);
     padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 11px;
+    border-radius: var(--radius-md);
+    font-size: 0.75rem;
     font-weight: 600;
 }
 
@@ -401,10 +398,8 @@
 }
 
 .view-batch-page .vb-module-picker-label {
-    font-size: 12px;
+    font-size: 0.8125rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--color-text-secondary);
 }
 
@@ -450,7 +445,7 @@
 }
 
 .view-batch-page .expand-icon {
-    font-size: 12px;
+    font-size: 0.8125rem;
     color: var(--color-text-secondary);
 }
 
@@ -493,7 +488,7 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     margin-bottom: 8px;
-    background: #fafafa;
+    background: var(--color-bg-muted);
 }
 
 .view-batch-page .section-item.completed {
@@ -533,7 +528,7 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 2px;
-    font-size: 12px;
+    font-size: 0.8125rem;
 }
 
 .view-batch-page .completed-by {
@@ -583,7 +578,7 @@
 }
 
 .view-batch-page .student-email {
-    font-size: 12px;
+    font-size: 0.8125rem;
     color: var(--color-text-secondary);
 }
 
@@ -613,7 +608,7 @@
 
 .view-batch-page .status-active {
     background: var(--color-success-bg);
-    color: #065f46;
+    color: var(--color-primary);
 }
 
 .view-batch-page .status-active .dot {
@@ -622,7 +617,7 @@
 
 .view-batch-page .status-completed {
     background: var(--color-primary-soft);
-    color: #718096;
+    color: var(--color-text-secondary);
 }
 
 .view-batch-page .status-completed .dot {
@@ -631,7 +626,7 @@
 
 .view-batch-page .status-upcoming {
     background: var(--color-warning-bg);
-    color: #92400e;
+    color: var(--color-warning);
 }
 
 .view-batch-page .status-upcoming .dot {

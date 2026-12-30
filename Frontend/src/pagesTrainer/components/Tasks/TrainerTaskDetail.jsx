@@ -48,21 +48,21 @@ export default function TrainerTaskDetail() {
       });
       showSuccess(status === "needs_changes" ? "Asked for changes" : "Feedback saved");
     } catch (err) {
-      showError(getErrorMessage(err, "Could not save feedback"));
+      showError(getErrorMessage(err, "Couldn't save the feedback. Try again."));
     }
   };
 
   return (
-    <div className="trainer-tasks-page">
-      <header className="trainer-tasks-hero">
+    <div className="pz-frame trainer-tasks-page">
+      <header className="pz-page-head">
         <div>
-          <Link to="/trainer-dashboard/tasks" className="trainer-tasks-back">
-            ← All tasks
+          <Link to="/trainer-dashboard/tasks" className="pz-back">
+            <i className="bi bi-arrow-left" aria-hidden="true" /> All tasks
           </Link>
           <h1>{data.title}</h1>
           <p>
-            {data.batch?.name || "Batch"} · Due{" "}
-            {new Date(data.dueAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+            {data.batch?.name || "Batch"}, due{" "}
+            {new Date(data.dueAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
           </p>
         </div>
       </header>
@@ -86,7 +86,7 @@ export default function TrainerTaskDetail() {
       <section className="trainer-tasks-card">
         <h2 className="trainer-tasks-section-title">Student submissions</h2>
         <div className="trainer-tasks-table-wrap">
-          <table>
+          <table className="pz-table">
             <thead>
               <tr>
                 <th>Student</th>

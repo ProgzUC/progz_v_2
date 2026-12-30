@@ -62,7 +62,7 @@ export default function AttendanceHistory({ batchId }) {
             <div className="history-header">
                 <h2>
                     <i className="bi bi-calendar2-check"></i>
-                    Attendance History
+                    Attendance history
                 </h2>
 
                 <div className="date-filters">
@@ -103,12 +103,12 @@ export default function AttendanceHistory({ batchId }) {
                         <table className="attendance-history-table">
                             <thead>
                                 <tr>
-                                    <th>Date & Session</th>
-                                    <th>Trainer Joined</th>
-                                    <th>Class Ended</th>
+                                    <th>Date and session</th>
+                                    <th>Trainer joined</th>
+                                    <th>Class ended</th>
                                     <th>Trainer</th>
                                     <th>Duration</th>
-                                    <th>Attendance Summary</th>
+                                    <th>Attendance</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>

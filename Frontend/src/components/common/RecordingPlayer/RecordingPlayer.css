@@ -10,9 +10,9 @@
     width: 100%;
     aspect-ratio: 16 / 9;
     background: #0f172a;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
-    border: 1px solid var(--color-border, #e5e7eb);
+    border: 1px solid var(--color-border, var(--color-border));
 }
 
 .rp-frame {
@@ -51,28 +51,28 @@
     margin: 0;
     font-size: 15px;
     font-weight: 700;
-    color: var(--color-text, #111827);
+    color: var(--color-text, var(--color-text));
 }
 
 .rp-hint {
     margin: 2px 0 0;
-    font-size: 12px;
-    color: var(--color-text-secondary, #6b7280);
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary, var(--color-text-secondary));
 }
 
 .rp-download {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    border: 1px solid var(--color-border, #e5e7eb);
-    background: #fff;
-    color: var(--color-text, #111827);
-    border-radius: 10px;
+    border: 1px solid var(--color-border, var(--color-border));
+    background: var(--color-surface);
+    color: var(--color-text, var(--color-text));
+    border-radius: var(--radius-sm);
     padding: 8px 12px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .rp-player--compact .rp-frame-wrap {
-    border-radius: 12px;
+    border-radius: var(--radius-md);
 }

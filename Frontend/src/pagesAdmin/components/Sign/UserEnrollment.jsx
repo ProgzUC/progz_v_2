@@ -35,7 +35,7 @@ const UserEnrollment = ({ subtitle }) => {
 
         createUser(payload, {
             onSuccess: () => {
-                showSuccess('Registration created successfully!');
+                showSuccess(subtitle === "Add Student" ? "Student added" : "Instructor added");
                 if (subtitle === "Add Student") {
                     navigate('/admin/students');
                 } else {
@@ -43,7 +43,7 @@ const UserEnrollment = ({ subtitle }) => {
                 }
             },
             onError: (err) => {
-                showError(err?.message || 'Failed to create user');
+                showError(err?.message || "Couldn't add this person. Check the details and try again.");
             }
         });
     };
@@ -57,7 +57,7 @@ const UserEnrollment = ({ subtitle }) => {
     };
 
     return (
-        <div className="user-enrollment-page">
+        <div className="pz-frame user-enrollment-page">
             <Sidebar currentStep={currentStep} subtitle={subtitle} />
             <div className="content-area">
                 {currentStep === 1 && <PersonalDetails formData={formData} setFormData={setFormData} onNext={handleNext} onCancel={handleCancel} />}

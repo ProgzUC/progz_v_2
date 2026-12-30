@@ -142,10 +142,11 @@ const ApproveUser = () => {
     const isApprove = action === "approve";
     const ok = await confirmAction({
       title: isApprove ? "Approve selected users?" : "Reject selected users?",
-      text: `${ids.length} ${activeTab}(s) will be ${isApprove ? "approved" : "rejected"}.`,
-      icon: isApprove ? "question" : "warning",
-      confirmButtonColor: isApprove ? "#10A879" : "#d33",
-      confirmButtonText: isApprove ? "Yes, approve all" : "Yes, reject all",
+      text: isApprove
+        ? `${ids.length} people can sign in after this.`
+        : `${ids.length} people will not be able to sign in.`,
+      tone: isApprove ? "info" : "danger",
+      confirmButtonText: isApprove ? "Approve all" : "Reject all",
     });
 
     if (!ok) return;
@@ -169,12 +170,12 @@ const ApproveUser = () => {
 
     if (failCount === 0) {
       showSuccess(
-        `${successCount} user(s) ${isApprove ? "approved" : "rejected"} successfully.`
+        `${successCount} ${successCount === 1 ? "person" : "people"} ${isApprove ? "approved" : "rejected"}`
       );
     } else if (successCount > 0) {
-      showWarning(`${successCount} succeeded, ${failCount} failed.`);
+      showWarning(`${successCount} done, ${failCount} could not be changed. Try those again.`);
     } else {
-      showError(`${successCount} succeeded, ${failCount} failed.`);
+      showError(`${successCount} done, ${failCount} could not be changed. Try those again.`);
     }
   };
 
@@ -187,32 +188,36 @@ const ApproveUser = () => {
 
   const handleApprove = async (user) => {
     const ok = await confirmAction({
-      title: "Approve User?",
-      text: `Are you sure you want to approve ${user.name}?`,
-      icon: "question",
-      confirmButtonColor: "#10A879",
-      confirmButtonText: "Yes, approve!",
+      title: `Approve ${user.name}?`,
+      text: "They can sign in after this.",
+      tone: "info",
+      confirmButtonText: "Approve",
     });
     if (!ok) return;
-    approve(user._id || user.id);
-    showSuccess("User has been approved.");
+    approve(user._id || user.id, {
+      onSuccess: () => showSuccess(`${user.name} is approved`),
+      onError: (err) =>
+        showError(getErrorMessage(err, `Couldn't approve ${user.name}. Try again.`)),
+    });
   };
 
   const handleReject = async (user) => {
     const ok = await confirmAction({
-      title: "Reject User?",
-      text: `Are you sure you want to reject ${user.name}?`,
-      icon: "warning",
-      confirmButtonColor: "#d33",
-      confirmButtonText: "Yes, reject!",
+      title: `Reject ${user.name}?`,
+      text: "They will not be able to sign in.",
+      tone: "danger",
+      confirmButtonText: "Reject",
     });
     if (!ok) return;
-    reject(user._id || user.id);
-    showSuccess("User has been rejected.");
+    reject(user._id || user.id, {
+      onSuccess: () => showSuccess(`${user.name} is rejected`),
+      onError: (err) =>
+        showError(getErrorMessage(err, `Couldn't reject ${user.name}. Try again.`)),
+    });
   };
 
   return (
-    <div className="admin-approve-user-page">
+    <div className="pz-frame admin-approve-user-page">
       <header className="page-hero">
         <h1 className="page-title">Approve users</h1>
         <p className="page-subtitle">

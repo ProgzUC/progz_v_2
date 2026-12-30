@@ -186,45 +186,45 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
     const handleSubmit = () => {
         if (submittingRef.current) return;
         if (!batchData.name.trim()) {
-            showError("Batch Name is required");
+            showError("Enter a batch name");
             return;
         }
         if (!batchData.courseIds.length) {
-            showError("Please select at least one course");
+            showError("Choose at least one course");
             return;
         }
         if (!batchData.startDate || !batchData.endDate) {
-            showError("Start and End dates are required");
+            showError("Choose a start and an end date");
             return;
         }
 
         if (new Date(batchData.endDate) < new Date(batchData.startDate)) {
-            showError("End date cannot be before start date");
+            showError("The end date must be after the start date");
             return;
         }
 
         if (!batchData.classTiming.startTime || !batchData.classTiming.endTime) {
-            showError("Class start and end times are required");
+            showError("Choose when the class starts and ends");
             return;
         }
         if (batchData.classTiming.endTime <= batchData.classTiming.startTime) {
-            showError("Class end time must be after start time");
+            showError("The class must end after it starts");
             return;
         }
 
         if (batchData.daysOfWeek.length === 0) {
-            showError("Please select at least one day for the batch");
+            showError("Choose at least one class day");
             return;
         }
 
         for (let i = 0; i < batchData.trainers.length; i++) {
             const t = batchData.trainers[i];
             if (!t.trainer) {
-                showError(`Please select a trainer for row ${i + 1}`);
+                showError(`Choose a trainer in row ${i + 1}`);
                 return;
             }
             if (t.fromDate && t.toDate && new Date(t.toDate) < new Date(t.fromDate)) {
-                showError(`Trainer ${i + 1}: End date cannot be before start date`);
+                showError(`Trainer ${i + 1}: the end date must be after the start date`);
                 return;
             }
         }
@@ -239,7 +239,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                 if (meetLink) {
                     showSuccess(`Batch created. Meet link: ${meetLink}`);
                 } else {
-                    showSuccess("Batch Created Successfully");
+                    showSuccess("Batch created");
                     if (data?.meet?.error || data?.meet?.skipped) {
                         showError(
                             data.meet.error ||
@@ -251,7 +251,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
             },
             onError: (err) => {
                 submittingRef.current = false;
-                showError(getErrorMessage(err, "Failed to create batch"));
+                showError(getErrorMessage(err, "Couldn't create the batch. Try again."));
             },
             onSettled: () => {
                 submittingRef.current = false;
@@ -277,7 +277,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                 aria-labelledby="create-batch-title"
             >
                 <div className="modal-header">
-                    <h3 id="create-batch-title" className="modal-title">Create New Batch</h3>
+                    <h3 id="create-batch-title" className="modal-title">Create batch</h3>
                     <button
                         type="button"
                         className="modal-close-btn"
@@ -290,7 +290,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                 </div>
 
                 <div className="modal-field">
-                    <label className="modal-label">Batch Name</label>
+                    <label className="modal-label">Batch name</label>
                     <input
                         name="name"
                         className="modal-input"
@@ -312,7 +312,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
 
                 <div className="input-grid-2">
                     <div className="modal-field">
-                        <label className="modal-label">Start Date</label>
+                        <label className="modal-label">Start date</label>
                         <input
                             type="date"
                             name="startDate"
@@ -322,7 +322,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                         />
                     </div>
                     <div className="modal-field">
-                        <label className="modal-label">End Date</label>
+                        <label className="modal-label">End date</label>
                         <input
                             type="date"
                             name="endDate"
@@ -335,7 +335,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
 
                 <div className="input-grid-2">
                     <div className="modal-field">
-                        <label className="modal-label">Start Time</label>
+                        <label className="modal-label">Start time</label>
                         <input
                             type="time"
                             name="startTime"
@@ -345,7 +345,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                         />
                     </div>
                     <div className="modal-field">
-                        <label className="modal-label">End Time</label>
+                        <label className="modal-label">End time</label>
                         <input
                             type="time"
                             name="endTime"
@@ -357,11 +357,11 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                 </div>
 
                 <div className="modal-field">
-                    <label className="modal-label">Gmeet Link (optional)</label>
+                    <label className="modal-label">Google Meet link (optional)</label>
                     <input
                         name="meetLink"
                         className="modal-input"
-                        placeholder="Leave blank to auto-create Meet"
+                        placeholder="Leave blank to create one"
                         value={batchData.meetLink}
                         onChange={handleChange}
                     />
@@ -376,7 +376,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                                 checked={allDaysSelected}
                                 onChange={handleToggleAllDays}
                             />
-                            (all)
+                            Every day
                         </label>
                         {weekDays.map(day => (
                             <label key={day} className="day-checkbox">
@@ -393,9 +393,9 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
 
                 <div className="batch-trainers-section">
                     <div className="batch-trainers-head">
-                        <h4>Trainers & Modules</h4>
+                        <h4>Trainers and modules</h4>
                         <button type="button" className="batch-add-trainer-btn" onClick={addTrainerRow}>
-                            + Add Trainer
+                            + Add trainer
                         </button>
                     </div>
 
@@ -459,7 +459,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                                     <label className="modal-label">
                                         Assigned Modules
                                         {batchData.courseIds.length > 1 && selectedCourse.courseName && (
-                                            <span style={{ fontWeight: 400, color: "#718096", marginLeft: 8 }}>
+                                            <span style={{ fontWeight: 400, color: "var(--color-text-secondary)", marginLeft: 8 }}>
                                                 (from {selectedCourse.courseName})
                                             </span>
                                         )}
@@ -496,11 +496,11 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
 
                 </div>
 
-                <div style={{ marginTop: "20px", borderTop: "1px solid #eee", paddingTop: "20px" }}>
+                <div style={{ marginTop: "20px", borderTop: "1px solid var(--color-border)", paddingTop: "20px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", gap: "12px", flexWrap: "wrap" }}>
                         <h4 style={{ margin: 0 }}>
                             Students
-                            <span style={{ fontWeight: 400, color: "#718096", marginLeft: 8 }}>
+                            <span style={{ fontWeight: 400, color: "var(--color-text-secondary)", marginLeft: 8 }}>
                                 ({filteredStudents.length} shown
                                 {batchData.students.length > 0 ? `, ${batchData.students.length} selected` : ""}
                                 {studentsList.length !== filteredStudents.length
@@ -517,7 +517,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                             aria-label="Search students"
                         />
                     </div>
-                    <p style={{ margin: "0 0 12px", fontSize: "13px", color: "#64748b" }}>
+                    <p style={{ margin: "0 0 12px", fontSize: "13px", color: "var(--color-text-secondary)" }}>
                         Approved students only. Scroll the list to see everyone. Pending Zen / approval leads appear here after you approve them.
                     </p>
                     <div
@@ -532,7 +532,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                         }}
                     >
                         {filteredStudents.length === 0 ? (
-                            <p style={{ textAlign: "center", color: "#999", fontSize: "13px", margin: "12px 0" }}>
+                            <p style={{ textAlign: "center", color: "var(--color-text-secondary)", fontSize: "13px", margin: "12px 0" }}>
                                 {studentsList.length === 0
                                     ? "No approved students yet. Approve students first, then create the batch."
                                     : "No students match your search."}
@@ -561,7 +561,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                                         />
                                         <span style={{ flex: 1 }}>
                                             <strong>{s.name || "Student"}</strong>
-                                            <span style={{ color: "#64748b", marginLeft: 8 }}>{s.email}</span>
+                                            <span style={{ color: "var(--color-text-secondary)", marginLeft: 8 }}>{s.email}</span>
                                         </span>
                                     </label>
                                 );
@@ -569,7 +569,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                         )}
                     </div>
                     {filteredStudents.length > 6 ? (
-                        <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#94a3b8" }}>
+                        <p style={{ margin: "8px 0 0", fontSize: "12px", color: "var(--color-text-secondary)" }}>
                             Scroll inside the list to see all {filteredStudents.length} students.
                         </p>
                     ) : null}
@@ -585,7 +585,7 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                         aria-busy={isCreating}
                         style={isCreating ? { opacity: 0.7, cursor: "wait" } : undefined}
                     >
-                        {isCreating ? "Creating..." : "Create Batch"}
+                        {isCreating ? "Creating..." : "Create batch"}
                     </button>
                 </div>
             </div>

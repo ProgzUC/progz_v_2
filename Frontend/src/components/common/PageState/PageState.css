@@ -10,7 +10,7 @@
     padding: 32px 24px;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: 24px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     box-sizing: border-box;
 }
@@ -26,7 +26,7 @@
     width: 56px;
     height: 56px;
     margin-bottom: 6px;
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -71,7 +71,7 @@
 .page-state-btn {
     min-height: 42px;
     padding: 0 16px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     font-weight: 700;
     font-size: 14px;
     font-family: inherit;
@@ -112,7 +112,7 @@
 
 .skel {
     display: block;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     background: linear-gradient(90deg, var(--color-bg-muted) 25%, var(--color-surface) 50%, var(--color-bg-muted) 75%);
     background-size: 200% 100%;
     animation: skelShimmer 1.2s ease-in-out infinite;
@@ -134,7 +134,7 @@
 .skel-stat,
 .skel-card {
     height: 96px;
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
 }
 
 .skel-card { height: 180px; }
@@ -144,7 +144,7 @@
     gap: 10px;
 }
 
-.skel-row { height: 44px; border-radius: 10px; }
+.skel-row { height: 44px; border-radius: var(--radius-sm); }
 
 @keyframes skelShimmer {
     0% { background-position: 100% 0; }

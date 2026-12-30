@@ -75,7 +75,7 @@ export default function AssignTaskModal({ open, onClose, batchId, students = [] 
       setFiles((prev) => [...prev, ...uploaded].slice(0, 5));
       showSuccess("Attachment uploaded");
     } catch (err) {
-      showError(getErrorMessage(err, "Upload failed"));
+      showError(getErrorMessage(err, "Couldn't upload the file. Try again."));
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -83,9 +83,9 @@ export default function AssignTaskModal({ open, onClose, batchId, students = [] 
   };
 
   const handlePublish = async () => {
-    if (!title.trim()) return showError("Task title is required");
-    if (!dueAt) return showError("Due date is required");
-    if (selectedIds.size === 0) return showError("Select at least one student");
+    if (!title.trim()) return showError("Enter a task title");
+    if (!dueAt) return showError("Choose a due date");
+    if (selectedIds.size === 0) return showError("Choose at least one student");
 
     try {
       await createMutation.mutateAsync({
@@ -100,7 +100,7 @@ export default function AssignTaskModal({ open, onClose, batchId, students = [] 
       showSuccess("Task published to students");
       onClose?.();
     } catch (err) {
-      showError(getErrorMessage(err, "Could not publish task"));
+      showError(getErrorMessage(err, "Couldn't publish the task. Try again."));
     }
   };
 
@@ -109,7 +109,6 @@ export default function AssignTaskModal({ open, onClose, batchId, students = [] 
       <div className="assign-task-modal">
         <header className="assign-task-header">
           <div>
-            <p className="assign-task-kicker">Tasks &amp; Assignments</p>
             <h2>Assign task</h2>
           </div>
           <button type="button" className="assign-task-close" onClick={onClose} aria-label="Close">

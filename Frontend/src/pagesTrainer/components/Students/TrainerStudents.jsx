@@ -62,7 +62,7 @@ export default function TrainerStudents() {
       queryClient.invalidateQueries({ queryKey: ["trainerStudentRequests"] });
       showSuccess("Student request sent to admin");
     },
-    onError: (err) => showError(getErrorMessage(err, "Could not send the student request")),
+    onError: (err) => showError(getErrorMessage(err, "Couldn't send the student request. Try again.")),
   });
 
   const cancelMutation = useMutation({
@@ -71,7 +71,7 @@ export default function TrainerStudents() {
       queryClient.invalidateQueries({ queryKey: ["trainerStudentRequests"] });
       showSuccess("Student request cancelled");
     },
-    onError: (err) => showError(getErrorMessage(err, "Could not cancel the request")),
+    onError: (err) => showError(getErrorMessage(err, "Couldn't cancel the request. Try again.")),
   });
 
   const onChange = (e) => {
@@ -94,8 +94,9 @@ export default function TrainerStudents() {
     const ok = await confirmAction({
       title: "Cancel this request?",
       text: `${row.name || row.email} will not be sent to the admin.`,
-      icon: "warning",
-      confirmButtonText: "Yes, cancel",
+      tone: "danger",
+      confirmButtonText: "Cancel request",
+      cancelButtonText: "Keep it",
     });
     if (ok) cancelMutation.mutate(row.id);
   };
@@ -106,14 +107,14 @@ export default function TrainerStudents() {
       await navigator.clipboard.writeText(created.temporaryPassword);
       showSuccess("Temporary password copied");
     } catch {
-      showError("Could not copy the password");
+      showError("Couldn't copy the password. Try again.");
     }
   };
 
   if (isLoading) return <Loader message="Loading student requests..." />;
   if (isError) {
     return (
-      <div className="trainer-students-page">
+      <div className="pz-frame trainer-students-page">
         <ErrorState
           title="Student requests could not be loaded"
           message="Try again to refresh the list."
@@ -124,14 +125,15 @@ export default function TrainerStudents() {
   }
 
   return (
-    <div className="trainer-students-page">
-      <header className="ts-hero">
-        <p className="ts-kicker">Students</p>
+    <div className="pz-frame trainer-students-page">
+      <header className="pz-page-head">
+        <div>
         <h1>Add a student</h1>
         <p>
           Submit the student here. The account stays inactive until an admin approves it.
           After approval, the student can sign in with the temporary password.
         </p>
+        </div>
       </header>
 
       <div className="ts-layout">
@@ -172,7 +174,6 @@ export default function TrainerStudents() {
 
         {created?.temporaryPassword && (
           <aside className="ts-card ts-created" aria-live="polite">
-            <p className="ts-kicker">Share with the student</p>
             <h2>{created.request?.name}</h2>
             <p>{created.request?.email}</p>
             <div className="ts-password">
@@ -217,7 +218,7 @@ export default function TrainerStudents() {
           <p className="ts-empty">No student requests in this view.</p>
         ) : (
           <div className="ts-table-wrap">
-            <table>
+            <table className="pz-table">
               <thead>
                 <tr>
                   <th>Student</th>

@@ -41,10 +41,6 @@ function CourseThumb({ courseName }) {
 
     return (
         <div className="large-thumb large-thumb-brand fullstack-thumb">
-            <div className="fullstack-grid" aria-hidden="true" />
-            <div className="fullstack-code" aria-hidden="true">
-                {'</>'}
-            </div>
             <p className="large-thumb-serif fullstack-title">
                 {lines.map((line) => (
                     <span key={line}>{line}</span>
@@ -88,7 +84,7 @@ function LargeCourseCard({ course, onContinue }) {
                 );
             }
         } catch (err) {
-            showError(err.response?.data?.message || err.message || "Could not join class");
+            showError(err.response?.data?.message || err.message || "Couldn't join the class. Try again.");
         }
     };
 
@@ -96,28 +92,14 @@ function LargeCourseCard({ course, onContinue }) {
         <div className="large-card">
             <div className="large-thumb-container">
                 <CourseThumb courseName={course.courseName} />
-                <div className="large-badge">
-                    <span className="badge-dot">•</span> Enrolled
-                </div>
             </div>
 
             <div className="large-content">
                 <div className="large-title-row">
                     <div className="large-title-block">
-                        <p className="large-title">{course.courseName}</p>
+                        <h1 className="large-title">{course.courseName}</h1>
                         <span className="large-batch-pill">{course.batchName || "Enrolled"}</span>
                     </div>
-                    {batchId && meetLink ? (
-                        <button
-                            type="button"
-                            className="student-join-class-btn"
-                            onClick={handleJoinClass}
-                            disabled={joinClassMutation.isPending}
-                        >
-                            <i className="bi bi-camera-video-fill" aria-hidden="true"></i>
-                            {joinClassMutation.isPending ? "Joining..." : "Join Class"}
-                        </button>
-                    ) : null}
                 </div>
 
                 {timingLabel ? (
@@ -143,24 +125,24 @@ function LargeCourseCard({ course, onContinue }) {
                 ) : null}
 
                 <div className="large-course-actions">
-                    <button type="button" className="student-join-class-btn" onClick={onContinue}>
+                    <button type="button" className="pz-btn is-primary" onClick={onContinue}>
                         <i className="bi bi-play-fill" aria-hidden="true"></i>
                         Continue
                     </button>
                     {batchId && (course.meetLink || meetLink) ? (
                         <button
                             type="button"
-                            className="student-live-meet-btn"
+                            className="pz-btn"
                             onClick={handleJoinClass}
                             disabled={joinClassMutation.isPending}
                         >
                             <i className="bi bi-camera-video" aria-hidden="true"></i>
-                            {joinClassMutation.isPending ? "Joining..." : "Join Live Class"}
+                            {joinClassMutation.isPending ? "Joining..." : "Join class"}
                         </button>
                     ) : null}
                     {batchId ? (
                         <Link
-                            className="student-attendance-link"
+                            className="pz-link"
                             to={`/student-dashboard/my-attendance?batchId=${batchId}`}
                         >
                             <i className="bi bi-calendar-check" aria-hidden="true"></i>
@@ -171,7 +153,7 @@ function LargeCourseCard({ course, onContinue }) {
 
                 <div className="large-progress-section">
                     <div className="progress-info-row">
-                        <span className="progress-label">Course Progress</span>
+                        <span className="progress-label">Course progress</span>
                         <span className="progress-value">{progress}%</span>
                     </div>
                     <div className="large-progress-bar">
@@ -574,7 +556,7 @@ export default function MyCourses() {
 
     if (listLoading) {
         return (
-            <div className="container-fluid student-mycourses-page">
+            <div className="pz-frame student-mycourses-page">
                 <Skeleton variant="cards" label="Loading your courses" />
             </div>
         );
@@ -582,7 +564,7 @@ export default function MyCourses() {
 
     if (isError) {
         return (
-            <div className="container-fluid student-mycourses-page">
+            <div className="pz-frame student-mycourses-page">
                 <ErrorState
                     title="Your courses could not be loaded"
                     message="Enrollment is still saved. Try again to refresh the list."
@@ -594,7 +576,7 @@ export default function MyCourses() {
 
     if (courses.length === 0) {
         return (
-            <div className="container-fluid student-mycourses-page">
+            <div className="pz-frame student-mycourses-page">
                 <EmptyState
                     title="No courses enrolled yet"
                     message="Browse the catalog to see the courses your academy offers."
@@ -626,14 +608,13 @@ export default function MyCourses() {
     // STEP 1: Show Enrolled Courses Grid first until student clicks a course
     if (!displayCourse) {
         return (
-            <div className="mc-grid-page">
+            <div className="pz-frame mc-grid-page">
                 <div className="mc-grid-container">
-                    <header className="mc-grid-header">
+                    <header className="pz-page-head">
                         <div>
-                            <h1>My Courses</h1>
-                            <p>Select a course to open the curriculum, notes, and class recordings.</p>
+                            <h1>My courses</h1>
+                            <p>Open a course for its lessons, notes and class recordings</p>
                         </div>
-                        <span className="mc-count-pill">{courses.length} Enrolled</span>
                     </header>
 
                     <div className="mc-courses-grid">
@@ -711,23 +692,21 @@ export default function MyCourses() {
 
     // STEP 2: Course selected — show Curriculum-wise Course View (or Lesson View)
     return (
-        <div className="container-fluid student-mycourses-page student-mycourses-page--detail mobile-show-details">
+        <div className="pz-frame student-mycourses-page student-mycourses-page--detail mobile-show-details">
             <div className="mc-detail-shell">
                 <div className="right-section">
                     {viewLesson ? (
                         <div className="lesson-content-view">
                             <button
                                 type="button"
-                                className="jc-back-btn mb-4"
+                                className="pz-back"
                                 onClick={(e) => {
                                     e.preventDefault();
                                     setViewLesson(null);
                                 }}
                             >
-                                <div className="back-icon-circle">
-                                    <i className="bi bi-arrow-left"></i>
-                                </div>
-                                <span>Back to Curriculum</span>
+                                <i className="bi bi-arrow-left" aria-hidden="true"></i>
+                                <span>Back to curriculum</span>
                             </button>
                             <Introduction
                                 sectionData={viewLesson}
@@ -744,13 +723,11 @@ export default function MyCourses() {
                         <>
                             <button
                                 type="button"
-                                className="jc-back-btn mb-4"
+                                className="pz-back"
                                 onClick={backToCourseGrid}
                             >
-                                <div className="back-icon-circle">
-                                    <i className="bi bi-arrow-left"></i>
-                                </div>
-                                <span>{location.state?.fromProfile ? "Back to Profile" : "Back to My Courses"}</span>
+                                <i className="bi bi-arrow-left" aria-hidden="true"></i>
+                                <span>{location.state?.fromProfile ? "Back to my profile" : "My courses"}</span>
                             </button>
 
                             <LargeCourseCard
@@ -787,8 +764,8 @@ export default function MyCourses() {
                                     unmatchedRecordings={displayCourse.unmatchedRecordings}
                                 />
                             ) : (
-                                <p style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
-                                    No modules available for this course yet.
+                                <p style={{ textAlign: 'center', padding: '40px', color: 'var(--color-text-secondary)' }}>
+                                    No lessons in this course yet.
                                 </p>
                             )}
                         </>

@@ -22,17 +22,15 @@
   flex-wrap: wrap;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   padding: 22px 24px;
   box-shadow: var(--shadow-sm);
 }
 
 .spj-kicker {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-primary-bright, var(--color-primary));
 }
 
@@ -51,7 +49,7 @@
   min-width: 92px;
   text-align: center;
   padding: 12px 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
 }
@@ -63,7 +61,7 @@
 
 .spj-count span {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 0.8125rem;
 }
 
 .spj-search-box {
@@ -72,7 +70,7 @@
   gap: 10px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   padding: 10px 14px;
 }
 
@@ -87,7 +85,7 @@
 .spj-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   padding: 12px;
   box-shadow: var(--shadow-sm);
 }
@@ -107,7 +105,7 @@
   gap: 16px;
   align-items: flex-start;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg);
 }
 
@@ -125,7 +123,7 @@
 
 .spj-chips span,
 .spj-links a {
-  font-size: 12px;
+  font-size: 0.8125rem;
   padding: 4px 8px;
   border-radius: 999px;
   background: var(--color-surface);

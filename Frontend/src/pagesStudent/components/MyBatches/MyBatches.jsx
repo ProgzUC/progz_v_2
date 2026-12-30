@@ -9,6 +9,7 @@ import { useStudentBatches } from "../../../hooks/useStudentCourses";
 import { formatNextClass } from "../../utils/formatNextClass";
 import { showSuccess, showInfo } from "../../../utils/toast";
 import "./MyBatches.css";
+import { formatTimingText } from "../../../pagesStudent/utils/formatNextClass";
 
 const STATUS_FILTERS = [
   { id: "all", label: "All" },
@@ -82,7 +83,7 @@ export default function MyBatches() {
 
   if (isError) {
     return (
-      <div className="student-batches-page">
+      <div className="pz-frame student-batches-page">
         <ErrorState
           title="Batches could not be loaded"
           message="Your assigned batches are still safe. Try again to refresh."
@@ -100,7 +101,7 @@ export default function MyBatches() {
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(link)
         .then(() => showSuccess("Meet link copied"))
-        .catch(() => showSuccess(`Meet link: ${link}`));
+        .catch(() => showInfo(`Meet link: ${link}`));
     } else {
       showSuccess(`Meet link: ${link}`);
     }
@@ -133,7 +134,6 @@ export default function MyBatches() {
             {initials(batch.batchName)}
           </span>
           <div className="sb-batch-card__copy">
-            <span className="sb-batch-card__kicker">Assigned batch</span>
             <h3 className="sb-batch-card__title">{batch.batchName}</h3>
             <p className="sb-batch-card__courses">
               {courseCount > 0
@@ -156,7 +156,7 @@ export default function MyBatches() {
           </div>
           <div className="sb-batch-card__row">
             <HiOutlineClock />
-            <span>{batch.timing || "Timing TBA"}</span>
+            <span>{formatTimingText(batch.timing) || "Time not set"}</span>
           </div>
           <div className="sb-batch-card__row">
             <BsPeople />
@@ -229,29 +229,13 @@ export default function MyBatches() {
         };
 
   return (
-    <section className="student-batches-page">
-      <header className="sb-page-head">
-        <p className="sb-kicker">Your schedule</p>
-        <h2>My Batches</h2>
-        <p>Batches assigned to you — separate from the course catalog.</p>
+    <section className="pz-frame student-batches-page">
+      <header className="pz-page-head">
+        <div>
+          <h1>My batches</h1>
+          <p>Class times, trainers and progress of your batches</p>
+        </div>
       </header>
-
-      <div className="sb-statbar" aria-label="Batch totals">
-        <article>
-          <strong>{counts.active + counts.upcoming}</strong>
-          <span>Assigned</span>
-        </article>
-        <article>
-          <strong>{counts.completed}</strong>
-          <span>Completed</span>
-        </article>
-        <article>
-          <strong>
-            {activeBatches.reduce((n, b) => n + (b.courses?.length || 0), 0)}
-          </strong>
-          <span>Courses in batches</span>
-        </article>
-      </div>
 
       <div className="sb-filters">
         <div className="sb-filter-chips" role="tablist" aria-label="Filter batches by status">
@@ -280,17 +264,6 @@ export default function MyBatches() {
             aria-label="Search batches"
           />
         </label>
-      </div>
-
-      <div className="sb-section-head">
-        <p>
-          {statusFilter === "all"
-            ? "All assigned"
-            : statusLabel(statusFilter)}
-        </p>
-        <h3>
-          {filteredBatches.length} batch{filteredBatches.length === 1 ? "" : "es"}
-        </h3>
       </div>
 
       <div className="sb-batches-grid">

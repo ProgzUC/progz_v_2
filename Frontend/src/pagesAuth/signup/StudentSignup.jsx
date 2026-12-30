@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../../api/userApi';
 import { showError, showSuccess } from '../../utils/toast';
 import { getErrorMessage } from '../../utils/apiError';
-import LeftSidebar from './LeftSidebar';
+import AuthLayout from '../AuthLayout';
 import PersonalDetails from './PersonalDetails';
 import Role from './Role';
 import EducationEmployment from './EducationEmployment';
-import './StudentSignup.css';
+
+const STEPS = ['About you', 'Role', 'Education and work'];
 
 const StudentSignup = () => {
     const navigate = useNavigate();
     const [activeStep, setActiveStep] = useState(1);
-    const [completedSteps, setCompletedSteps] = useState([]);
 
     // State to store data from all steps
     const [formData, setFormData] = useState({
@@ -30,7 +30,6 @@ const StudentSignup = () => {
         }
 
         if (activeStep < 3) {
-            setCompletedSteps([...completedSteps, activeStep]);
             setActiveStep(activeStep + 1);
         }
     };
@@ -38,7 +37,6 @@ const StudentSignup = () => {
     const handlePreviousStep = () => {
         if (activeStep > 1) {
             setActiveStep(activeStep - 1);
-            setCompletedSteps(completedSteps.filter(step => step !== activeStep - 1));
         } else {
             navigate('/login');
         }
@@ -57,10 +55,10 @@ const StudentSignup = () => {
         try {
             await registerUser(completeData);
 
-            showSuccess('Your registration is pending approval. You will be notified once approved.');
+            showSuccess('Account request sent. You can log in once an admin approves it.');
             navigate('/login');
         } catch (error) {
-            showError(getErrorMessage(error, 'Something went wrong. Please try again.'));
+            showError(getErrorMessage(error, "Couldn't send your registration. Try again."));
         }
     };
 
@@ -105,14 +103,28 @@ const StudentSignup = () => {
     };
 
     return (
-        <div className="signup-page-layout">
-        <div className="signup-container">
-            <LeftSidebar activeStep={activeStep} completedSteps={completedSteps} />
-            <div className="main-content">
-                {renderCurrentStep()}
-            </div>
-        </div>
-        </div>
+        <AuthLayout
+            wide
+            title="Create your account"
+            subtitle="An admin approves new accounts before the first log in."
+        >
+            <ol className="auth-steps" aria-label="Steps">
+                {STEPS.map((step, index) => (
+                    <li
+                        key={step}
+                        className={index < activeStep ? 'is-on' : ''}
+                        aria-current={index + 1 === activeStep ? 'step' : undefined}
+                    >
+                        {step}
+                    </li>
+                ))}
+            </ol>
+            {renderCurrentStep()}
+            <p className="auth-foot">
+                Already have an account?{' '}
+                <Link to="/login" className="pz-link">Log in</Link>
+            </p>
+        </AuthLayout>
     );
 };
 

@@ -13,23 +13,21 @@
 
 .asb-eyebrow {
   margin: 0 0 4px;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: #10a879;
+  color: var(--color-primary);
 }
 
 .asb-title {
   margin: 0 !important;
   font-size: 1.125rem !important;
   line-height: 1.35;
-  color: #0b3d2e;
+  color: var(--color-primary);
 }
 
 .asb-loading {
   margin: 4px 0 8px;
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 0.9rem;
 }
 
@@ -51,13 +49,13 @@
 
 .asb-hint {
   margin: 0;
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
   line-height: 1.5;
 }
 
 .asb-hint a {
-  color: #10a879;
+  color: var(--color-primary);
   font-weight: 600;
   text-decoration: none;
 }
@@ -76,7 +74,7 @@
 .asb-btn {
   height: 40px;
   padding: 0 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
   font-weight: 650;
   cursor: pointer;
@@ -85,22 +83,22 @@
 }
 
 .asb-btn-ghost {
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--color-bg-muted);
+  color: var(--color-text);
 }
 
 .asb-btn-ghost:hover {
-  background: #e2e8f0;
+  background: var(--color-border);
 }
 
 .asb-btn-primary {
-  background: #0b3d2e;
+  background: var(--color-primary);
   color: #fff;
   min-width: 124px;
 }
 
 .asb-btn-primary:hover:not(:disabled) {
-  background: #0f4d3a;
+  background: var(--color-primary);
 }
 
 .asb-btn-primary:disabled {
