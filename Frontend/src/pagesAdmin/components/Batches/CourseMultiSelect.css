@@ -12,10 +12,10 @@
   gap: 10px;
   min-height: 42px;
   padding: 8px 12px;
-  border: 1px solid var(--color-border-strong, #cbd5e1);
+  border: 1px solid var(--color-border-strong, var(--color-border-strong));
   border-radius: var(--radius-sm, 8px);
-  background: #fff !important;
-  color: var(--color-text, #1a1a1a);
+  background: var(--color-surface) !important;
+  color: var(--color-text, var(--color-text));
   font-size: 0.9375rem;
   text-align: left;
   cursor: pointer;
@@ -29,10 +29,10 @@
 .course-multi-select-trigger.open,
 .course-multi-select-trigger:focus-visible,
 .course-multi-select-trigger:active {
-  background: #fff !important;
-  border-color: var(--color-primary, #10a879);
+  background: var(--color-surface) !important;
+  border-color: var(--color-primary, var(--color-primary));
   box-shadow: 0 0 0 3px rgba(16, 168, 121, 0.15);
-  color: var(--color-text, #1a1a1a);
+  color: var(--color-text, var(--color-text));
 }
 
 .course-multi-select-text {
@@ -51,7 +51,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   background: transparent !important;
   font-weight: 400;
 }
@@ -62,9 +62,9 @@
   max-width: 100%;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #ecfdf5;
-  color: #047857;
-  font-size: 0.8rem;
+  background: var(--color-success-bg);
+  color: var(--color-primary);
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
   overflow: hidden;
@@ -73,12 +73,12 @@
 }
 
 .course-multi-select-chip.more {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
 }
 
 .course-multi-select-chevron {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1;
   flex-shrink: 0;
@@ -94,8 +94,8 @@
   display: flex;
   flex-direction: column;
   max-height: 280px;
-  background: #fff;
-  border: 1px solid var(--color-border, #e2e8f0);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, var(--color-border));
   border-radius: var(--radius-sm, 8px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   overflow: hidden;
@@ -106,14 +106,14 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-bottom: 1px solid var(--color-border, #e2e8f0);
-  background: #fff;
+  border-bottom: 1px solid var(--color-border, var(--color-border));
+  background: var(--color-surface);
   flex-shrink: 0;
 }
 
 .course-multi-select-search > i {
   flex-shrink: 0;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 
@@ -130,11 +130,11 @@
   box-shadow: none !important;
   background: transparent !important;
   font-size: 0.875rem;
-  color: var(--color-text, #1a1a1a);
+  color: var(--color-text, var(--color-text));
 }
 
 .course-multi-select-search-input::placeholder {
-  color: #94a3b8;
+  color: var(--color-text-muted);
 }
 
 .course-multi-select-search-clear {
@@ -146,8 +146,8 @@
   justify-content: center;
   border: none;
   border-radius: 6px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
   cursor: pointer;
   padding: 0;
   font-size: 14px;
@@ -155,8 +155,8 @@
 }
 
 .course-multi-select-search-clear:hover {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
+  background: var(--color-border) !important;
+  color: var(--color-text) !important;
 }
 
 .course-multi-select-list {
@@ -171,19 +171,19 @@
   gap: 10px;
   padding: 8px 12px;
   font-size: 0.875rem;
-  color: var(--color-text, #1a1a1a);
+  color: var(--color-text, var(--color-text));
   cursor: pointer;
   user-select: none;
   background: transparent;
 }
 
 .course-multi-select-option:hover {
-  background: #f8fafc;
+  background: var(--color-bg-muted);
 }
 
 .course-multi-select-option.all {
   font-weight: 600;
-  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  border-bottom: 1px solid var(--color-border, var(--color-border));
   margin-bottom: 4px;
   padding-bottom: 10px;
 }
@@ -199,6 +199,6 @@
 .course-multi-select-empty {
   padding: 12px;
   font-size: 0.875rem;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   text-align: center;
 }

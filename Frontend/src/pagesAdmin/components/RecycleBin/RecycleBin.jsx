@@ -85,39 +85,39 @@ const RecycleBin = () => {
 
   const handleRestore = async (id) => {
     const ok = await confirmAction({
-      title: "Restore Item?",
-      text: "This item will be moved back to its original list.",
-      icon: "question",
-      confirmButtonColor: "#10A879",
-      confirmButtonText: "Yes, restore it!",
+      title: "Restore this item?",
+      text: "It goes back to the list it came from.",
+      tone: "info",
+      confirmButtonText: "Restore",
     });
     if (!ok) return;
     try {
       await restoreBinItem(id);
-      showSuccess("The item has been restored.");
+      showSuccess("Item restored");
       loadBinItems();
     } catch (err) {
-      showError(err.message || "Failed to restore item.");
+      showError(err.message || "Couldn't restore the item. Try again.");
     }
   };
 
   const handleDeleteForever = async (id) => {
     const ok = await confirmDelete(
-      "Permanently Delete?",
-      "You won't be able to revert this! This item will be gone forever."
+      "Delete this item for good?",
+      "It leaves the Recycle bin and can't be restored.",
+      "Delete for good"
     );
     if (!ok) return;
     try {
       await permanentlyDeleteBinItem(id);
-      showSuccess("The item has been permanently deleted.");
+      showSuccess("Item deleted for good");
       loadBinItems();
     } catch (err) {
-      showError(err.message || "Failed to delete item.");
+      showError(err.message || "Couldn't delete the item. Try again.");
     }
   };
 
   return (
-    <div className="admin-recycle-bin-page">
+    <div className="pz-frame admin-recycle-bin-page">
       <header className="page-hero">
         <h1 className="page-title">Recycle bin</h1>
         <p className="page-subtitle">

@@ -16,7 +16,7 @@ function openDb() {
             }
         };
         request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error('Failed to open storage'));
+        request.onerror = () => reject(request.error || new Error("Couldn't open storage. Try again."));
     });
 }
 

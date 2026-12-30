@@ -22,7 +22,7 @@ export default function CourseTitleModal({ onContinue, onClose }) {
           <i className="bi bi-x-lg" />
         </button>
 
-        <p className="course-title-modal-label">CREATE NEW COURSE</p>
+        <p className="course-title-modal-label">New course</p>
 
         <h2>
           What&apos;s the title of your <em>next course</em>?
@@ -46,7 +46,7 @@ export default function CourseTitleModal({ onContinue, onClose }) {
           </div>
 
           <button type="submit" className="submit-btn" disabled={!title.trim()}>
-            Continue to Creation
+            Continue
           </button>
         </form>
       </div>

@@ -1,0 +1,258 @@
+.nc-hero,
+.nc-popup {
+  background: var(--color-surface-dark);
+  color: #fff;
+}
+
+.nc-hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px 36px;
+  overflow: hidden;
+  padding: 26px 28px;
+  border-radius: 16px;
+}
+
+.nc-shapes {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  opacity: 0.32;
+}
+
+.nc-hero > div {
+  position: relative;
+}
+
+.nc-copy {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+
+.nc-hero h2 {
+  margin: 10px 0 6px;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.nc-hero p,
+.nc-popup p {
+  margin: 0;
+  color: #cfe3d9;
+}
+
+.nc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.nc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #7fae9a;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nc-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.nc-btn.is-main {
+  border-color: #fff;
+  background: #fff;
+  color: #0b3d2e;
+}
+
+.nc-btn.is-main:hover {
+  background: #e2f3ea;
+}
+
+.nc-hero button:focus-visible,
+.nc-popup button:focus-visible {
+  outline-color: var(--color-badge);
+}
+
+.nc-countdown {
+  display: flex;
+  gap: 10px;
+}
+
+.nc-countdown span {
+  min-width: 72px;
+  padding: 10px 8px;
+  border: 1px solid #2c6350;
+  border-radius: 12px;
+  background: #0a2e23;
+  color: #cfe3d9;
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-countdown b {
+  display: block;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* ── Floating reminder ── */
+.nc-popup {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 850;
+  width: 340px;
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-xl);
+}
+
+.nc-popup header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nc-popup header > div {
+  display: flex;
+  margin: -6px -8px -6px 0;
+}
+
+.nc-popup .pz-icon-btn {
+  color: #fff;
+}
+
+.nc-popup .pz-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.nc-popup h2 {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.nc-popup p {
+  font-size: 14px;
+}
+
+.nc-popup .nc-countdown {
+  margin-top: 12px;
+}
+
+.nc-popup .nc-countdown span {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 4px;
+}
+
+.nc-popup .nc-countdown b {
+  font-size: 21px;
+}
+
+.nc-popup .nc-actions {
+  margin-top: 12px;
+}
+
+.nc-popup .nc-btn {
+  flex: 1 1 auto;
+  padding: 0 12px;
+}
+
+.nc-pill {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 850;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 24px));
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 99px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.nc-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nc-pill b {
+  font-weight: 650;
+}
+
+.nc-pill.is-live {
+  border-color: var(--color-live);
+  background: var(--color-live);
+  color: #fff;
+}
+
+@media (max-width: 699px) {
+  .nc-hero {
+    padding: 20px 18px;
+    border-radius: 14px;
+  }
+
+  .nc-shapes {
+    opacity: 0.16;
+  }
+
+  .nc-hero h2 {
+    font-size: 23px;
+  }
+
+  .nc-hero .nc-btn {
+    flex: 1 1 auto;
+  }
+
+  .nc-hero .nc-countdown {
+    width: 100%;
+  }
+
+  .nc-hero .nc-countdown span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .nc-popup,
+  .nc-pill {
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nc-popup {
+    left: 12px;
+    width: auto;
+  }
+}

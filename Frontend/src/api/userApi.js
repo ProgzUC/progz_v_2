@@ -164,7 +164,7 @@ const bulkImportStudentsFallback = async ({
                 existingEmails.add(email);
                 return { kind: "existing", email };
             }
-            return { kind: "failed", row: rowNum, email, reason: msg || "Failed to create student" };
+            return { kind: "failed", row: rowNum, email, reason: msg || "Couldn't create the student. Try again." };
         }
     });
 
@@ -207,7 +207,7 @@ const bulkImportStudentsFallback = async ({
             errors.push({
                 row: null,
                 email: "",
-                reason: err?.message || "Failed to assign students to batch",
+                reason: err?.message || "Couldn't assign students to batch. Try again.",
             });
         }
     }

@@ -166,45 +166,45 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
 
     const handleSubmit = () => {
         if (!batchData.name.trim()) {
-            showError("Batch Name is required");
+            showError("Enter a batch name");
             return;
         }
         if (!batchData.courseIds.length) {
-            showError("Please select at least one course");
+            showError("Choose at least one course");
             return;
         }
         if (!batchData.startDate || !batchData.endDate) {
-            showError("Start and End dates are required");
+            showError("Choose a start and an end date");
             return;
         }
 
         if (new Date(batchData.endDate) < new Date(batchData.startDate)) {
-            showError("End date cannot be before start date");
+            showError("The end date must be after the start date");
             return;
         }
 
         if (!batchData.classTiming.startTime || !batchData.classTiming.endTime) {
-            showError("Class start and end times are required");
+            showError("Choose when the class starts and ends");
             return;
         }
         if (batchData.classTiming.endTime <= batchData.classTiming.startTime) {
-            showError("Class end time must be after start time");
+            showError("The class must end after it starts");
             return;
         }
 
         if (batchData.daysOfWeek.length === 0) {
-            showError("Please select at least one day for the batch");
+            showError("Choose at least one class day");
             return;
         }
 
         for (let i = 0; i < batchData.trainers.length; i++) {
             const t = batchData.trainers[i];
             if (!t.trainer) {
-                showError(`Please select a trainer for row ${i + 1}`);
+                showError(`Choose a trainer in row ${i + 1}`);
                 return;
             }
             if (t.fromDate && t.toDate && new Date(t.toDate) < new Date(t.fromDate)) {
-                showError(`Trainer ${i + 1}: End date cannot be before start date`);
+                showError(`Trainer ${i + 1}: the end date must be after the start date`);
                 return;
             }
         }
@@ -215,17 +215,17 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
         });
 
         if (!payload.trainers.length && batchData.trainers.length > 0) {
-            showError("Trainer selection is missing. Please pick trainers again.");
+            showError("Choose the trainers again. The earlier choice was lost.");
             return;
         }
 
         updateBatchMutation({ batchId: batch._id || batch.id, batchData: payload }, {
             onSuccess: () => {
-                showSuccess("Batch Updated Successfully");
+                showSuccess("Batch saved");
                 onClose();
             },
             onError: (err) => {
-                showError(getErrorMessage(err, "Failed to update batch"));
+                showError(getErrorMessage(err, "Couldn't update the batch. Try again."));
             }
         });
     };
@@ -242,7 +242,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                 aria-labelledby="edit-batch-title"
             >
                 <div className="modal-header">
-                    <h3 id="edit-batch-title" className="modal-title">Edit Batch</h3>
+                    <h3 id="edit-batch-title" className="modal-title">Edit batch</h3>
                     <button
                         type="button"
                         className="modal-close-btn"
@@ -255,7 +255,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                 </div>
 
                 <div className="modal-field">
-                    <label className="modal-label">Batch Name</label>
+                    <label className="modal-label">Batch name</label>
                     <input
                         name="name"
                         className="modal-input"
@@ -277,7 +277,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
 
                 <div className="input-grid-2">
                     <div className="modal-field">
-                        <label className="modal-label">Start Date</label>
+                        <label className="modal-label">Start date</label>
                         <input
                             type="date"
                             name="startDate"
@@ -287,7 +287,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                         />
                     </div>
                     <div className="modal-field">
-                        <label className="modal-label">End Date</label>
+                        <label className="modal-label">End date</label>
                         <input
                             type="date"
                             name="endDate"
@@ -300,7 +300,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
 
                 <div className="input-grid-2">
                     <div className="modal-field">
-                        <label className="modal-label">Start Time</label>
+                        <label className="modal-label">Start time</label>
                         <input
                             type="time"
                             name="startTime"
@@ -310,7 +310,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                         />
                     </div>
                     <div className="modal-field">
-                        <label className="modal-label">End Time</label>
+                        <label className="modal-label">End time</label>
                         <input
                             type="time"
                             name="endTime"
@@ -338,11 +338,11 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                 </div>
 
                 <div className="modal-field">
-                    <label className="modal-label">Gmeet Link</label>
+                    <label className="modal-label">Google Meet link</label>
                     <input
                         name="meetLink"
                         className="modal-input"
-                        placeholder="Leave blank to auto-create Meet"
+                        placeholder="Leave blank to create one"
                         value={batchData.meetLink}
                         onChange={handleChange}
                     />
@@ -357,7 +357,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                                 checked={allDaysSelected}
                                 onChange={handleToggleAllDays}
                             />
-                            (all)
+                            Every day
                         </label>
                         {weekDays.map(day => (
                             <label key={day} className="day-checkbox">
@@ -374,9 +374,9 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
 
                 <div className="batch-trainers-section">
                     <div className="batch-trainers-head">
-                        <h4>Trainers & Modules</h4>
+                        <h4>Trainers and modules</h4>
                         <button type="button" className="batch-add-trainer-btn" onClick={addTrainerRow}>
-                            + Add Trainer
+                            + Add trainer
                         </button>
                     </div>
 
@@ -440,7 +440,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                                     <label className="modal-label">
                                         Assigned Modules
                                         {batchData.courseIds.length > 1 && selectedCourse.courseName && (
-                                            <span style={{ fontWeight: 400, color: "#718096", marginLeft: 8 }}>
+                                            <span style={{ fontWeight: 400, color: "var(--color-text-secondary)", marginLeft: 8 }}>
                                                 (from {selectedCourse.courseName})
                                             </span>
                                         )}
@@ -477,11 +477,11 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
 
                 </div>
 
-                <div style={{ marginTop: "20px", borderTop: "1px solid #eee", paddingTop: "20px" }}>
+                <div style={{ marginTop: "20px", borderTop: "1px solid var(--color-border)", paddingTop: "20px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", gap: "12px", flexWrap: "wrap" }}>
                         <h4 style={{ margin: 0 }}>
                             Students
-                            <span style={{ fontWeight: 400, color: "#718096", marginLeft: 8 }}>
+                            <span style={{ fontWeight: 400, color: "var(--color-text-secondary)", marginLeft: 8 }}>
                                 ({filteredStudents.length} shown
                                 {batchData.students.length > 0 ? `, ${batchData.students.length} selected` : ""}
                                 {studentsList.length !== filteredStudents.length
@@ -498,7 +498,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                             aria-label="Search students"
                         />
                     </div>
-                    <p style={{ margin: "0 0 12px", fontSize: "13px", color: "#64748b" }}>
+                    <p style={{ margin: "0 0 12px", fontSize: "13px", color: "var(--color-text-secondary)" }}>
                         Tick students to keep them in this batch. Untick to remove on save.
                     </p>
                     <div
@@ -513,7 +513,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                         }}
                     >
                         {filteredStudents.length === 0 ? (
-                            <p style={{ textAlign: "center", color: "#999", fontSize: "13px", margin: "12px 0" }}>
+                            <p style={{ textAlign: "center", color: "var(--color-text-secondary)", fontSize: "13px", margin: "12px 0" }}>
                                 {studentsList.length === 0
                                     ? "No approved students yet."
                                     : "No students match your search."}
@@ -542,7 +542,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                                         />
                                         <span style={{ flex: 1 }}>
                                             <strong>{s.name || "Student"}</strong>
-                                            <span style={{ color: "#64748b", marginLeft: 8 }}>{s.email}</span>
+                                            <span style={{ color: "var(--color-text-secondary)", marginLeft: 8 }}>{s.email}</span>
                                         </span>
                                     </label>
                                 );
@@ -561,7 +561,7 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                         onClick={handleSubmit}
                         disabled={isSaving}
                     >
-                        {isSaving ? "Updating..." : "Update Batch"}
+                        {isSaving ? "Saving…" : "Save changes"}
                     </button>
                 </div>
             </div>

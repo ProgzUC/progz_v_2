@@ -69,10 +69,10 @@ const SyncFromZen = () => {
   };
 
   return (
-    <div className="admin-sync-page">
+    <div className="pz-frame admin-sync-page">
       <div className="page-hero">
         <div>
-          <h1 className="page-title">Zen CRM Data Synchronization</h1>
+          <h1 className="page-title">Zen sync</h1>
           <p className="page-subtitle">
             Manage integrations, view pipeline history, and resolve sync errors
           </p>
@@ -174,7 +174,7 @@ const SyncFromZen = () => {
               <table className="sync-history-table">
                 <thead>
                   <tr>
-                    <th>Start Time</th>
+                    <th>Start time</th>
                     <th>Trigger</th>
                     <th>Actor</th>
                     <th>Status</th>
@@ -306,7 +306,7 @@ const SyncFromZen = () => {
                     <span className="val monospace">{selectedLog._id}</span>
                   </div>
                   <div className="details-item">
-                    <span className="lbl">Start Time</span>
+                    <span className="lbl">Start time</span>
                     <span className="val">{formatTime(selectedLog.startTime)}</span>
                   </div>
                   <div className="details-item">

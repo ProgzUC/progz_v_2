@@ -26,7 +26,6 @@
 
 .trainer-card:hover {
     box-shadow: var(--trainer-shadow-lg);
-    transform: translateY(-2px);
 }
 
 .trainer-status {
@@ -57,7 +56,7 @@
     border: none;
     min-height: 44px;
     padding: 12px 24px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-sm);
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
     box-shadow: var(--shadow-btn);
@@ -70,7 +69,6 @@
 
 .trainer-btn-primary:hover {
     background: var(--trainer-primary-hover);
-    transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }
 
@@ -80,7 +78,7 @@
     border: 1.5px solid var(--trainer-primary);
     min-height: 44px;
     padding: 12px 24px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-sm);
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
     transition: transform var(--trainer-transition), background-color var(--trainer-transition), border-color var(--trainer-transition);
@@ -92,7 +90,6 @@
 
 .trainer-btn-secondary:hover {
     background: var(--trainer-primary-light);
-    transform: translateY(-1px);
 }
 
 /* ================================
@@ -303,7 +300,6 @@
 .trainer-app table tbody tr:hover > td:first-child,
 .trainer-app .students-table tbody tr:hover > td:first-child,
 .trainer-app .attendance-history-table tbody tr:hover > td:first-child {
-    box-shadow: inset 3px 0 0 var(--color-primary-muted);
 }
 
 .trainer-app table tbody tr:has(.empty-cell):hover,
@@ -324,7 +320,6 @@
 
 .trainer-app .student-attendance-row:hover {
     background: var(--color-primary-light);
-    box-shadow: inset 3px 0 0 var(--color-primary-muted);
 }
 
 /* Soft secondary controls */

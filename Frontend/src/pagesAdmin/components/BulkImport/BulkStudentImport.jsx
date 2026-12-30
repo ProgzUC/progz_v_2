@@ -102,14 +102,14 @@ const BulkStudentImport = ({
         try {
           applyRows(parseStudentRowsFromExcel(event.target.result), file.name);
         } catch {
-          showError("Failed to parse Excel file.");
+          showError("Couldn't read this Excel file. Save it again and retry.");
         } finally {
           setIsParsing(false);
         }
       };
       reader.onerror = () => {
         setIsParsing(false);
-        showError("Could not read the selected file.");
+        showError("Couldn't read the selected file. Try again.");
       };
       reader.readAsArrayBuffer(file);
     } else {
@@ -118,14 +118,14 @@ const BulkStudentImport = ({
         try {
           applyRows(parseStudentRowsFromCsv(event.target.result), file.name);
         } catch {
-          showError("Failed to parse CSV file.");
+          showError("Couldn't read this CSV file. Save it again and retry.");
         } finally {
           setIsParsing(false);
         }
       };
       reader.onerror = () => {
         setIsParsing(false);
-        showError("Could not read the selected file.");
+        showError("Couldn't read the selected file. Try again.");
       };
       reader.readAsText(file);
     }
@@ -157,12 +157,12 @@ const BulkStudentImport = ({
 
     const emailNote = sendWelcomeEmails ? " and send password setup emails" : "";
     const ok = await confirmAction({
-      title: "Import & Assign?",
-      text: `Create/assign ${students.length} student${students.length === 1 ? "" : "s"} to ${
+      title: "Import these students?",
+      text: `${students.length} student${students.length === 1 ? "" : "s"} will join ${
         selectedBatch?.name || "selected batch"
       }${emailNote}.`,
-      icon: "question",
-      confirmButtonText: "Import & Assign",
+      tone: "info",
+      confirmButtonText: "Import students",
     });
 
     if (!ok) return;
@@ -187,7 +187,7 @@ const BulkStudentImport = ({
       if (failed > 0) showWarning(summaryMsg);
       else showSuccess(summaryMsg);
     } catch (err) {
-      showError(getErrorMessage(err, "Could not import students"));
+      showError(getErrorMessage(err, "Couldn't import students. Try again."));
     }
   };
 

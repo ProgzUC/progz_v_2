@@ -2,22 +2,10 @@ import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import "../../../pagesStudent/components/LiveClassReminder/LiveClassReminder.css";
 import { useTrainerBootstrap } from "../../../hooks/useTrainerBootstrap";
 import { useTrainerBatches } from "../../../hooks/useBatches";
-import { toast } from "react-toastify";
-import {
-  BiVideo,
-  BiTimeFive,
-  BiCalendar,
-  BiCopy,
-  BiX,
-  BiMinus,
-  BiChevronUp,
-  BiBroadcast,
-  BiCheck,
-  BiLinkExternal,
-} from "react-icons/bi";
+import { showInfo, showSuccess } from "../../../utils/toast";
+import NextClassCard from "../../../components/dashboard/NextClassCard";
 import {
   CLASS_TZ,
   ensureClassTiming,
@@ -100,13 +88,17 @@ function normalizeBatch(raw) {
   };
 }
 
-export default function TrainerLiveClassReminder() {
+/** variant "hero" renders inline on the dashboard, where the floating reminder stays hidden. */
+export default function TrainerLiveClassReminder({ variant = "floating", fallback = null }) {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const { data, isSuccess: bootstrapOk } = useTrainerBootstrap();
   const { data: batchesData, isSuccess: batchesOk } = useTrainerBatches();
   const onClassroomPage = /\/classroom\/?$|\/classroom\//.test(location.pathname);
+  const isHero = variant === "hero";
+  const isHidden =
+    !isHero && (onClassroomPage || location.pathname.replace(/\/$/, "") === "/trainer-dashboard");
 
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -189,7 +181,8 @@ export default function TrainerLiveClassReminder() {
     return `${String(classInfo.batchId)}:${day}:${startHm}`;
   })();
 
-  const [isMinimized, setIsMinimized] = useState(false);
+  // null: the user has not chosen, so it stays a small pill and covers nothing
+  const [isMinimized, setIsMinimized] = useState(null);
   const [isDismissed, setIsDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [seenTargetKey, setSeenTargetKey] = useState(classTargetKey);
@@ -197,14 +190,12 @@ export default function TrainerLiveClassReminder() {
     setSeenTargetKey(classTargetKey);
     if (!classTargetKey) {
       setIsDismissed(false);
-      setIsMinimized(false);
+      setIsMinimized(null);
     } else {
       const dismissed =
         sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
       setIsDismissed(dismissed);
-      setIsMinimized(
-        !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === "true"
-      );
+      setIsMinimized(!dismissed && sessionStorage.getItem(MINIMIZED_KEY) === "true" ? true : null);
     }
   }
 
@@ -234,8 +225,8 @@ export default function TrainerLiveClassReminder() {
 
   // Wait until at least one query resolved so we don't flash-hide on empty cache
   const dataReady = bootstrapOk || batchesOk;
-  if (!dataReady || !classInfo || !classStartAt || isDismissed || onClassroomPage) {
-    return null;
+  if (!dataReady || !classInfo || !classStartAt || isHidden || (isDismissed && !isHero)) {
+    return isHero && dataReady ? fallback : null;
   }
 
   const msUntilStart = Number.isFinite(timeLeft.total)
@@ -263,18 +254,20 @@ export default function TrainerLiveClassReminder() {
     !isLiveNow && msUntilStart > 0 && msUntilStart <= 30 * 60 * 1000;
 
   // Hide only after this class window fully ended
-  if (pastScheduleEnd && msUntilStart < 0) return null;
+  if (pastScheduleEnd && msUntilStart < 0) return isHero ? fallback : null;
 
   // Show upcoming classes up to 14 days out
-  if (!isLiveNow && msUntilStart > UPCOMING_WINDOW_MS) return null;
+  if (!isLiveNow && msUntilStart > UPCOMING_WINDOW_MS) return isHero ? fallback : null;
 
   const displayTime = Number.isFinite(timeLeft.total)
     ? timeLeft
     : getTimeRemaining(classStartAt);
 
+  const collapsed = isMinimized ?? true;
+
   const handleMinimize = (e) => {
     e.stopPropagation();
-    const next = !isMinimized;
+    const next = !collapsed;
     setIsMinimized(next);
     sessionStorage.setItem(MINIMIZED_KEY, String(next));
   };
@@ -290,28 +283,28 @@ export default function TrainerLiveClassReminder() {
   const handleCopyLink = (e) => {
     e.stopPropagation();
     if (!classInfo.meetLink) {
-      toast.info("No meeting link set for this batch yet.");
+      showInfo("No meeting link set for this batch yet.");
       return;
     }
     const link = classInfo.meetLink;
     const markCopied = () => {
       setCopied(true);
-      toast.success("Meeting link copied");
+      showSuccess("Meet link copied");
       setTimeout(() => setCopied(false), 2000);
     };
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(link).then(markCopied).catch(() => {
-        toast.info(`Meet link: ${link}`);
+        showInfo(`Meet link: ${link}`);
       });
     } else {
-      toast.info(`Meet link: ${link}`);
+      showInfo(`Meet link: ${link}`);
     }
   };
 
   const handleJoinClass = (e) => {
     e.stopPropagation();
     if (!classInfo.batchId) {
-      toast.info("Batch not found for this class.");
+      showInfo("Batch not found for this class.");
       return;
     }
     navigate(`/trainer-dashboard/batches/${classInfo.batchId}/classroom`);
@@ -328,174 +321,24 @@ export default function TrainerLiveClassReminder() {
     return label || "Scheduled class";
   })();
 
-  const popup = isMinimized ? (
-    <aside
-      className={`live-reminder-pill trainer-live-reminder ${isLiveNow ? "is-live" : isStartingSoon ? "is-soon" : ""}`}
-      onClick={handleMinimize}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && handleMinimize(e)}
-      aria-label="Expand live class reminder"
-    >
-      <span className="reminder-pill-dot" />
-      <span className="reminder-pill-title">
-        {isLiveNow ? (
-          <strong>LIVE NOW</strong>
-        ) : isStartingSoon ? (
-          <>
-            Starts in{" "}
-            <strong>
-              {String(displayTime.minutes).padStart(2, "0")}:
-              {String(displayTime.seconds).padStart(2, "0")}
-            </strong>
-          </>
-        ) : (
-          <>
-            Next Class:{" "}
-            <strong>{classInfo.batchName || classInfo.courseName || "Batch"}</strong>
-          </>
-        )}
-      </span>
-      <button type="button" className="pill-expand-btn" aria-label="Expand reminder">
-        <BiChevronUp />
-      </button>
-    </aside>
-  ) : (
-    <aside
-      className={`live-class-popup-card trainer-live-reminder ${isLiveNow ? "card-live-now" : isStartingSoon ? "card-starting-soon" : "card-upcoming"}`}
-      role="region"
-      aria-label="Trainer live class reminder"
-    >
-      <div className="popup-top-bar">
-        <div className="popup-status-badge">
-          {isLiveNow ? (
-            <>
-              <span className="badge-pulse-live" />
-              <BiBroadcast className="badge-icon-live" />
-              <span>LIVE NOW</span>
-            </>
-          ) : isStartingSoon ? (
-            <>
-              <span className="badge-pulse-soon" />
-              <BiTimeFive />
-              <span>STARTING SOON</span>
-            </>
-          ) : (
-            <>
-              <span className="badge-dot-upcoming" />
-              <BiCalendar />
-              <span>UPCOMING CLASS</span>
-            </>
-          )}
-        </div>
-
-        <div className="popup-actions">
-          <button
-            type="button"
-            className="popup-btn-icon"
-            onClick={handleMinimize}
-            title="Minimize reminder"
-            aria-label="Minimize reminder"
-          >
-            <BiMinus />
-          </button>
-          <button
-            type="button"
-            className="popup-btn-icon"
-            onClick={handleDismiss}
-            title="Close reminder"
-            aria-label="Close reminder"
-          >
-            <BiX />
-          </button>
-        </div>
-      </div>
-
-      <div className="popup-body">
-        <h4 className="popup-course-title">
-          {classInfo.courseName || "Live Mentorship Session"}
-        </h4>
-        <p className="popup-batch-name">
-          {classInfo.batchName ? `Batch: ${classInfo.batchName}` : "Assigned batch"}
-        </p>
-
-        <div className="popup-time-meta">
-          <BiTimeFive aria-hidden="true" />
-          <span>{scheduleLabel}</span>
-        </div>
-
-        {!isLiveNow ? (
-          <div className="popup-countdown-grid">
-            {displayTime.days > 0 && (
-              <div className="countdown-tile">
-                <span className="countdown-digit">
-                  {String(displayTime.days).padStart(2, "0")}
-                </span>
-                <span className="countdown-unit">Days</span>
-              </div>
-            )}
-            <div className="countdown-tile">
-              <span className="countdown-digit">
-                {String(displayTime.hours).padStart(2, "0")}
-              </span>
-              <span className="countdown-unit">Hours</span>
-            </div>
-            <div className="countdown-tile">
-              <span className="countdown-digit">
-                {String(displayTime.minutes).padStart(2, "0")}
-              </span>
-              <span className="countdown-unit">Mins</span>
-            </div>
-            <div className="countdown-tile">
-              <span className="countdown-digit digit-active">
-                {String(displayTime.seconds).padStart(2, "0")}
-              </span>
-              <span className="countdown-unit">Secs</span>
-            </div>
-          </div>
-        ) : (
-          <div className="popup-live-banner">
-            <span className="live-banner-ring" />
-            <span className="live-banner-text">
-              Class is live — open classroom to teach your batch.
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="popup-footer">
-        <button
-          type="button"
-          className={`popup-btn-join ${isLiveNow ? "btn-glow-pulse" : ""}`}
-          onClick={handleJoinClass}
-          aria-label={isLiveNow ? "Open live classroom" : "Open classroom"}
-        >
-          <BiVideo className="join-btn-icon" />
-          <span>
-            {isLiveNow
-              ? "Join Class Now"
-              : isStartingSoon
-                ? "Ready to Join"
-                : "Open Classroom"}
-          </span>
-          <BiLinkExternal className="join-btn-ext" aria-hidden="true" />
-        </button>
-
-        {classInfo.meetLink ? (
-          <button
-            type="button"
-            className="popup-btn-copy"
-            onClick={handleCopyLink}
-            title="Copy meeting link"
-            aria-label="Copy meeting link"
-          >
-            {copied ? <BiCheck className="copy-ok" /> : <BiCopy />}
-          </button>
-        ) : null}
-      </div>
-    </aside>
+  const status = isLiveNow ? "live" : isStartingSoon ? "soon" : "upcoming";
+  const title = classInfo.batchName || classInfo.courseName || "Your class";
+  const place = classInfo.batchName ? classInfo.courseName : "";
+  const card = (
+    <NextClassCard
+      variant={isHero ? "hero" : collapsed ? "pill" : "popup"}
+      status={status}
+      title={title}
+      subtitle={[place, scheduleLabel].filter(Boolean).join(", ")}
+      time={displayTime}
+      joinLabel={isLiveNow ? "Open live class" : "Start class"}
+      onJoin={handleJoinClass}
+      onCopy={classInfo.meetLink ? handleCopyLink : undefined}
+      copied={copied}
+      onToggle={handleMinimize}
+      onDismiss={handleDismiss}
+    />
   );
 
-  if (typeof document === "undefined") return popup;
-  return createPortal(popup, document.body);
+  return isHero ? card : createPortal(card, document.body);
 }

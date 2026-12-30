@@ -21,14 +21,14 @@ export default function TrainerTasks() {
   const rows = Array.isArray(data) ? data : [];
 
   return (
-    <div className="trainer-tasks-page">
-      <header className="trainer-tasks-hero">
+    <div className="pz-frame trainer-tasks-page">
+      <header className="pz-page-head">
         <div>
-          <h1>Tasks &amp; Assignments</h1>
-          <p>Publish tasks from a batch, then track student submissions.</p>
+          <h1>Tasks</h1>
+          <p>Set tasks from a batch and review what students send</p>
         </div>
-        <Link to="/trainer-dashboard/batches" className="trainer-tasks-cta">
-          Go to My Batches
+        <Link to="/trainer-dashboard/batches" className="pz-btn is-primary">
+          Choose a batch
         </Link>
       </header>
 
@@ -44,7 +44,7 @@ export default function TrainerTasks() {
         ) : rows.length === 0 ? (
           <EmptyState
             title="No tasks yet"
-            message="Open a batch → Students → Assign Task to publish your first assignment."
+            message="Open a batch, go to Students and choose Assign task."
             icon="bi-journal-check"
           />
         ) : (

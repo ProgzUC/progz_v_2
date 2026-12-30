@@ -1,27 +1,16 @@
 .mi-overlay {
   position: fixed;
   top: 0;
-  left: var(--sidebar-collapsed, 85px);
+  left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(6, 24, 18, 0.56);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   z-index: 9999;
   font-family: var(--font-family-base), system-ui, sans-serif;
-}
-
-/* When sidebar is hover-expanded, push overlay further right */
-.layout.sidebar-hover-expanded .mi-overlay {
-  left: var(--sidebar-width, 280px);
-}
-
-@media (max-width: 768px) {
-  .mi-overlay {
-    left: 0;
-  }
 }
 
 .mi-modal {
@@ -31,8 +20,8 @@
   max-height: min(90vh, 820px);
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border-radius: 16px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
   box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
   overflow: hidden;
 }
@@ -81,7 +70,7 @@
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-primary, var(--color-primary));
   color: #fff;
   display: flex;
@@ -94,14 +83,14 @@
   margin: 0;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
   line-height: 1.25;
 }
 
 .mi-subtitle {
   margin: 4px 0 0;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--color-text-secondary);
   line-height: 1.4;
 }
 
@@ -121,7 +110,7 @@
   border-radius: 999px;
   background: var(--color-primary-soft, var(--color-primary-soft));
   color: var(--color-primary, var(--color-primary));
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -144,17 +133,17 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 18px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 
 .mi-close-icon:hover {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
 }
 
 /* ── Tabs ── */
@@ -162,7 +151,7 @@
   display: flex;
   gap: 4px;
   margin: 20px 24px 0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .mi-tab {
@@ -174,7 +163,7 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   background: transparent;
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -224,11 +213,11 @@
   width: 100%;
   height: 42px;
   padding: 0 14px 0 40px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
-  color: #0f172a;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
   box-sizing: border-box;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -242,7 +231,7 @@
 
 .mi-search input::placeholder,
 .mi-searchable-input::placeholder {
-  color: #94a3b8;
+  color: var(--color-text-muted);
 }
 
 .mi-search-icon {
@@ -250,7 +239,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 16px;
   pointer-events: none;
 }
@@ -260,8 +249,8 @@
   align-items: center;
   justify-content: space-between;
   margin: 16px 0 12px;
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 
 .mi-sort {
@@ -277,7 +266,7 @@
 .mi-sort .app-select-trigger {
   min-height: 34px;
   padding: 6px 32px 6px 10px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 /* ── Instructor cards ── */
@@ -297,13 +286,13 @@
   gap: 16px;
   padding: 14px 16px;
   border: 1px solid #e8ecf0;
-  border-radius: 12px;
-  background: #fff;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .mi-instructor-card:hover {
-  border-color: #cbd5e1;
+  border-color: var(--color-border-strong);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
@@ -323,17 +312,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
   font-size: 18px;
 }
 
 .mi-avatar--initials {
   background: var(--color-primary, var(--color-primary));
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
 .mi-instructor-info {
@@ -353,7 +341,7 @@
 .mi-instructor-name {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .mi-status {
@@ -364,7 +352,7 @@
   border-radius: 999px;
   background: var(--color-primary-light, var(--color-primary-light));
   color: var(--color-primary, var(--color-primary));
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -379,8 +367,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -409,9 +397,9 @@
   z-index: 30;
   min-width: 180px;
   padding: 6px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
 }
 
@@ -424,28 +412,28 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #334155;
+  color: var(--color-text);
   font-size: 0.8125rem;
   text-align: left;
   cursor: pointer;
 }
 
 .mi-more-menu button:hover {
-  background: #f8fafc;
+  background: var(--color-bg-muted);
 }
 
 .mi-more-menu button.is-danger {
-  color: #dc2626;
+  color: var(--color-error);
 }
 
 .mi-more-menu button.is-danger:hover {
-  background: #fef2f2;
+  background: var(--color-error-bg);
 }
 
 .mi-empty {
   padding: 40px 16px;
   text-align: center;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
@@ -455,7 +443,7 @@
   margin-bottom: 8px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #334155;
+  color: var(--color-text);
 }
 
 .mi-add-row {
@@ -486,9 +474,9 @@
   margin: 0;
   padding: 6px 0;
   list-style: none;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
 }
 
@@ -507,18 +495,18 @@
   display: block;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .mi-dropdown-email {
   display: block;
   margin-top: 2px;
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 
 .mi-dropdown-empty {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   text-align: center;
   font-style: italic;
   cursor: default !important;
@@ -530,8 +518,8 @@
 
 .mi-add-hint {
   margin: 12px 0 0;
-  font-size: 0.8rem;
-  color: #94a3b8;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
 }
 
 .mi-add-stack {
@@ -545,8 +533,8 @@
 }
 
 .mi-student-batch {
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
 }
 
 /* ── Buttons ── */
@@ -557,7 +545,7 @@
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 0.8125rem;
   font-weight: 550;
   cursor: pointer;
@@ -584,7 +572,7 @@
 
 .mi-btn--edit {
   border: 1px solid var(--color-primary-muted, var(--color-primary-muted));
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-primary, var(--color-primary));
 }
 
@@ -593,37 +581,37 @@
 }
 
 .mi-btn--remove {
-  border: 1px solid #fecaca;
-  background: #fff;
-  color: #dc2626;
+  border: 1px solid color-mix(in srgb, var(--color-error) 35%, transparent);
+  background: var(--color-surface);
+  color: var(--color-error);
 }
 
 .mi-btn--remove:hover:not(:disabled) {
-  background: #fef2f2;
+  background: var(--color-error-bg);
 }
 
 .mi-btn--more {
   width: 36px;
   padding: 0;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  color: #64748b;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
 }
 
 .mi-btn--more:hover {
-  background: #f8fafc;
-  color: #334155;
+  background: var(--color-bg-muted);
+  color: var(--color-text);
 }
 
 .mi-btn--ghost {
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  color: #475569;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
 }
 
 .mi-btn--ghost:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--color-bg-muted);
+  border-color: var(--color-border-strong);
 }
 
 /* ── Footer ── */
@@ -633,7 +621,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px 24px 20px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--color-border);
 }
 
 .mi-footer-info {
@@ -641,8 +629,8 @@
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  font-size: 0.8rem;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
   line-height: 1.4;
 }
 

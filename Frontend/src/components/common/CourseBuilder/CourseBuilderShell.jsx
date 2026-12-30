@@ -13,7 +13,7 @@ export default function CourseBuilderShell({
   const stepMeta = getStepMeta(activeStep);
 
   return (
-    <div className="course-builder-page">
+    <div className="pz-frame course-builder-page">
       <div className="course-builder-layout">
         <aside className="course-builder-sidebar" aria-label="Course builder steps">
           <div className="sidebar-course-title" title={courseName ? `${courseName} • Course Editor` : "Course Editor"}>

@@ -264,7 +264,7 @@ export default function StudentAttendance() {
 
     if (isError) {
         return (
-            <div className="student-attendance-container">
+            <div className="pz-frame student-attendance-container">
                 <ErrorState
                     title="Attendance could not be loaded"
                     message="Your class history is still safe. Try again to refresh it."
@@ -296,7 +296,14 @@ export default function StudentAttendance() {
     });
 
     return (
-        <div className="student-attendance-container">
+        <div className="pz-frame student-attendance-container">
+            <header className="pz-page-head">
+                <div>
+                    <h1>My attendance</h1>
+                    <p>Every class you joined, came late to or missed</p>
+                </div>
+            </header>
+
             <section className="sa-summary" aria-label="Attendance summary">
                 <div className="sa-card sa-rate">
                     <div className="sa-ring">

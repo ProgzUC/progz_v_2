@@ -1,17 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap');
 
 :root {
-    --profile-bg: var(--color-bg, #f8fafc);
-    --card-bg: var(--color-surface, #ffffff);
+    --profile-bg: var(--color-bg, var(--color-bg-muted));
+    --card-bg: var(--color-surface, var(--color-surface));
     --primary-green: var(--color-primary, #0B3D2E);
     --secondary-green: var(--color-primary-soft, #eaf5ef);
-    --text-primary: var(--color-text, #0f172a);
-    --text-secondary: var(--color-text-secondary, #64748b);
-    --border-color: var(--color-border, #eef2f6);
+    --text-primary: var(--color-text, var(--color-text));
+    --text-secondary: var(--color-text-secondary, var(--color-text-secondary));
+    --border-color: var(--color-border, var(--color-border));
 }
 
 .profile-wrapper {
-    font-family: var(--font-family-base, 'Lato', sans-serif);
+    font-family: var(--font-family-base);
     display: flex;
     justify-content: center;
     width: 100%;
@@ -42,7 +41,7 @@
 
 .profile-header h1 {
     font-size: 1.65rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--primary-green);
     margin: 0;
     letter-spacing: -0.3px;
@@ -56,9 +55,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     color: var(--primary-green);
     font-size: 1rem;
     cursor: pointer;
@@ -76,9 +75,9 @@
    HERO CARD
    ============================================================ */
 .profile-hero-card {
-    background: #ffffff;
-    border: 1px solid #eef2f6;
-    border-radius: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     padding: 24px 30px;
     box-shadow: 0 4px 16px rgba(11, 61, 46, 0.04);
     display: flex;
@@ -103,8 +102,8 @@
     overflow: hidden;
     flex-shrink: 0;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-    border: 2px solid #e2e8f0;
-    background: #ffffff;
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
 }
 
 .avatar-image {
@@ -123,10 +122,9 @@
     align-items: center;
     justify-content: center;
     font-size: 2rem;
-    font-weight: 800;
+    font-weight: 700;
     color: #ffffff;
     background: var(--primary-green);
-    text-transform: uppercase;
 }
 
 .hero-identity {
@@ -144,8 +142,8 @@
 
 .profile-name {
     font-size: 1.5rem;
-    font-weight: 800;
-    color: #0f172a;
+    font-weight: 700;
+    color: var(--color-text);
     margin: 0;
     letter-spacing: -0.3px;
 }
@@ -156,7 +154,7 @@
     gap: 6px;
     background: var(--primary-green);
     color: #ffffff;
-    font-size: 0.74rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     padding: 4px 12px;
     border-radius: 999px;
@@ -164,14 +162,14 @@
 }
 
 .trainer-hero-role .role-icon {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
 }
 
 .hero-contacts {
     display: flex;
     align-items: center;
     gap: 14px;
-    color: #64748b;
+    color: var(--color-text-secondary);
     font-size: 0.9rem;
     flex-wrap: wrap;
 }
@@ -183,7 +181,7 @@
 }
 
 .contact-icon {
-    color: #64748b;
+    color: var(--color-text-secondary);
     font-size: 0.95rem;
 }
 
@@ -200,7 +198,7 @@
 .hero-divider {
     width: 1px;
     height: 48px;
-    background: #e2e8f0;
+    background: var(--color-border);
     flex-shrink: 0;
 }
 
@@ -219,7 +217,7 @@
     font-size: 0.92rem;
     font-weight: 700;
     padding: 10px 22px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -229,19 +227,18 @@
 }
 
 .edit-profile-btn:hover {
-    background: #082e22;
-    transform: translateY(-1px);
+    background: var(--color-primary-hover);
     box-shadow: 0 6px 16px rgba(11, 61, 46, 0.26);
 }
 
 .settings-alerts-btn {
-    background: #ffffff;
+    background: var(--color-surface);
     color: var(--primary-green);
     border: 1.5px solid var(--primary-green);
     font-size: 0.92rem;
     font-weight: 700;
     padding: 9px 20px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -262,7 +259,7 @@
     display: flex;
     align-items: center;
     gap: 2.25rem;
-    border-bottom: 2px solid #eef2f6;
+    border-bottom: 2px solid var(--color-border);
     margin-top: 0.25rem;
     margin-bottom: 0.25rem;
     overflow-x: auto;
@@ -274,7 +271,7 @@
     padding: 0.85rem 0.2rem;
     font-size: 0.98rem;
     font-weight: 600;
-    color: #64748b;
+    color: var(--color-text-secondary);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -294,7 +291,7 @@
 
 .profile-tab-item.active {
     color: var(--primary-green);
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .profile-tab-item.active::after {
@@ -318,9 +315,9 @@
 }
 
 .profile-section-card {
-    background: #ffffff;
-    border: 1px solid #eef2f6;
-    border-radius: 18px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     padding: 24px 30px;
     box-shadow: 0 4px 16px rgba(11, 61, 46, 0.03);
     display: flex;
@@ -333,7 +330,7 @@
     align-items: center;
     gap: 10px;
     color: var(--primary-green);
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--color-border);
     padding-bottom: 0.85rem;
 }
 
@@ -345,7 +342,7 @@
 
 .section-card-header h2 {
     font-size: 1.18rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--primary-green);
     margin: 0;
     letter-spacing: -0.2px;
@@ -373,7 +370,7 @@
 .profile-info-icon {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     background-color: var(--secondary-green);
     color: var(--primary-green);
     display: flex;
@@ -396,16 +393,16 @@
 }
 
 .profile-info-label {
-    font-size: 0.78rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    color: #64748b;
+    color: var(--color-text-secondary);
     text-transform: capitalize;
 }
 
 .profile-info-value {
     font-size: 0.98rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--color-text);
     word-break: break-word;
     line-height: 1.35;
 }
@@ -420,9 +417,9 @@
 }
 
 .profile-settings-toolbar {
-    background: #ffffff;
-    border: 1px solid #eef2f6;
-    border-radius: 18px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     padding: 1.25rem 1.6rem;
     display: flex;
     align-items: center;
@@ -436,10 +433,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--primary-green);
     background: var(--secondary-green);
     padding: 0.2rem 0.6rem;
@@ -450,13 +445,13 @@
 .toolbar-info h3 {
     font-size: 1.15rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--color-text);
     margin: 0 0 0.25rem 0;
 }
 
 .toolbar-info p {
     font-size: 0.88rem;
-    color: #64748b;
+    color: var(--color-text-secondary);
     margin: 0;
 }
 
@@ -468,13 +463,13 @@
 }
 
 .profile-tool-btn {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    color: #475569;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text-secondary);
     font-size: 0.82rem;
     font-weight: 600;
     padding: 0.45rem 0.85rem;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -490,7 +485,7 @@
 
 .setting-section-subtitle {
     font-size: 0.85rem;
-    color: #64748b;
+    color: var(--color-text-secondary);
     margin: 0.2rem 0 0 0;
     font-weight: 500;
 }
@@ -502,9 +497,9 @@
 }
 
 .profile-pref-card {
-    background: #f8fbf9;
+    background: var(--color-bg-muted);
     border: 1.5px solid #eef4f1;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     padding: 1rem 1.2rem;
     display: flex;
     align-items: center;
@@ -515,12 +510,12 @@
 }
 
 .profile-pref-card:hover {
-    background: #f3faf6;
-    border-color: #c9e8da;
+    background: var(--color-success-bg);
+    border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
 }
 
 .profile-pref-card.is-enabled {
-    background: #ffffff;
+    background: var(--color-surface);
     border-color: #e2ece6;
     box-shadow: 0 2px 8px rgba(11, 61, 46, 0.03);
 }
@@ -549,13 +544,12 @@
 .pref-title {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--color-text);
 }
 
 .pref-badge {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    text-transform: uppercase;
     background: var(--secondary-green);
     color: var(--primary-green);
     padding: 0.15rem 0.45rem;
@@ -564,7 +558,7 @@
 
 .pref-desc {
     font-size: 0.82rem;
-    color: #64748b;
+    color: var(--color-text-secondary);
     margin: 0;
     line-height: 1.38;
 }
@@ -594,7 +588,7 @@
 .profile-toggle-knob {
     position: absolute;
     inset: 0;
-    background-color: #cbd5e1;
+    background-color: var(--color-border);
     border-radius: 34px;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -621,9 +615,9 @@
 }
 
 .profile-settings-footer {
-    background: #ffffff;
-    border: 1px solid #eef2f6;
-    border-radius: 16px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     padding: 1.1rem 1.5rem;
     display: flex;
     align-items: center;
@@ -641,7 +635,7 @@
 .dirty-indicator {
     font-size: 0.86rem;
     font-weight: 600;
-    color: #b45309;
+    color: var(--color-warning);
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -657,7 +651,7 @@
 .clean-indicator {
     font-size: 0.86rem;
     font-weight: 600;
-    color: #15803d;
+    color: var(--color-primary);
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -665,7 +659,7 @@
 
 .neutral-indicator {
     font-size: 0.86rem;
-    color: #64748b;
+    color: var(--color-text-secondary);
 }
 
 .footer-actions {
@@ -676,18 +670,18 @@
 
 .profile-discard-btn {
     background: transparent;
-    color: #64748b;
-    border: 1px solid #cbd5e1;
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-strong);
     font-size: 0.88rem;
     font-weight: 600;
     padding: 0.6rem 1.1rem;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .profile-discard-btn:hover {
-    background: #f1f5f9;
+    background: var(--color-bg-muted);
 }
 
 .profile-save-btn {
@@ -697,15 +691,14 @@
     font-size: 0.9rem;
     font-weight: 700;
     padding: 0.65rem 1.4rem;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: all 0.2s ease;
     box-shadow: 0 4px 12px rgba(11, 61, 46, 0.18);
 }
 
 .profile-save-btn:hover:not(:disabled) {
-    background: #082e22;
-    transform: translateY(-1px);
+    background: var(--color-primary-hover);
     box-shadow: 0 6px 16px rgba(11, 61, 46, 0.25);
 }
 
@@ -737,8 +730,8 @@
 }
 
 .avatar-section {
-    background: #ffffff;
-    border: 1px solid #eef2f6;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 1.5rem;
     padding: 2.5rem 2rem;
     display: flex;
@@ -756,6 +749,8 @@
 
 .profile-main {
     flex: 1;
+    width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -782,7 +777,7 @@
 .form-group label {
     font-size: 0.88rem;
     font-weight: 600;
-    color: #1e293b;
+    color: var(--color-text);
     margin-left: 2px;
 }
 
@@ -790,11 +785,11 @@
 .form-group select,
 .form-group textarea {
     padding: 0.8rem 1rem;
-    border-radius: 0.75rem;
-    border: 1px solid #cbd5e1;
-    background-color: #ffffff;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
     font-size: 0.95rem;
-    color: #0f172a;
+    color: var(--color-text);
     outline: none;
     transition: all 0.2s ease;
 }
@@ -832,18 +827,18 @@
 }
 
 .profile-wrapper .cancel-btn {
-    background-color: #ffffff;
-    color: #475569;
-    border: 1px solid #cbd5e1;
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-strong);
     padding: 0.75rem 1.6rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .profile-wrapper .cancel-btn:hover {
-    background-color: #f1f5f9;
+    background-color: var(--color-bg-muted);
 }
 
 .profile-wrapper .save-btn {
@@ -851,7 +846,7 @@
     color: #ffffff;
     border: none;
     padding: 0.75rem 1.75rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
@@ -862,8 +857,7 @@
 }
 
 .profile-wrapper .save-btn:hover:not(:disabled) {
-    background-color: #082e22;
-    transform: translateY(-1px);
+    background-color: var(--color-primary-hover);
 }
 
 .profile-wrapper .save-btn:disabled {

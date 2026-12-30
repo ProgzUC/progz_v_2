@@ -3,16 +3,15 @@ import './UserEnrollment.css';
 
 const Sidebar = ({ currentStep, subtitle }) => {
     const steps = [
-        { id: 1, label: 'Personal Details' },
+        { id: 1, label: 'Personal details' },
         { id: 2, label: 'Role' },
-        { id: 3, label: 'Education & Employment Details' }
+        { id: 3, label: 'Education and work' }
     ];
 
     return (
         <div className="sidebar">
             <div className="sidebar-header">
-                <h1>User Enrollment</h1>
-                <h2>{subtitle}</h2>
+                <h1>{subtitle === "Add Student" ? "Add student" : "Add instructor"}</h1>
             </div>
 
             <div className="steps-container">
@@ -20,12 +19,11 @@ const Sidebar = ({ currentStep, subtitle }) => {
                     <div key={step.id} className={`step-item ${currentStep === step.id ? 'active' : ''} ${currentStep > step.id ? 'completed' : ''}`}>
                         <div className="step-indicator">
                             {currentStep > step.id ? (
-                                <span className="check-icon">✓</span>
+                                <i className="bi bi-check-lg" aria-hidden="true" />
                             ) : (
                                 <span className="step-number">{step.id}</span>
                             )}
                         </div>
-                        <div className="step-line"></div>
                         <span className="step-label">{step.label}</span>
                     </div>
                 ))}

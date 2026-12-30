@@ -1,332 +1,263 @@
-import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import {
+  EmptyNote,
+  KpiStrip,
+  PageHead,
+  Panel,
+  Pill,
+  Row,
+  WeekStrip,
+} from "../../../components/dashboard/DashboardParts";
+import {
+  batchMeetsOn,
+  currentWeek,
+  dayKey,
+  formatClock,
+  formatDay,
+  greeting,
+  plural,
+} from "../../../components/dashboard/dates";
+import Loader from "../../../components/common/Loader/Loader";
+import { ErrorState } from "../../../components/common/PageState";
+import LiveClassReminder from "../LiveClassReminder/LiveClassReminder";
 import { getAuthData } from "../../../utils/authStorage";
 import { useStudentProfile } from "../../../hooks/useStudentProfile";
 import { useStudentCourses, useStudentBatches } from "../../../hooks/useStudentCourses";
 import { useStudentAssignments } from "../../../hooks/useAssignments";
-import "./StudentDashboard.css";
+import { useStudentAttendance } from "../../../hooks/useStudentAttendance";
+import { formatScheduleHm } from "../../utils/formatNextClass";
 
-const greetingForHour = (hour) => {
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-};
+const HOME = "/student-dashboard";
+
+const ATTENDANCE_TONES = { Present: "ok", Late: "warn", Absent: "bad" };
+
+const sum = (list, key) => list.reduce((total, item) => total + (Number(item[key]) || 0), 0);
+
+function buildWeek(batches, history) {
+  return currentWeek().map((day) => {
+    const base = { key: day.key, weekday: day.weekday, day: day.day };
+    const records = history.filter((record) => dayKey(record.date) === day.key);
+    const classes = batches.filter((batch) => batchMeetsOn(batch, day));
+    const firstClass = classes
+      .map((batch) => batch.classTiming?.startTime)
+      .filter(Boolean)
+      .sort()[0];
+
+    if (day.isToday) {
+      const text = firstClass ? formatScheduleHm(firstClass) : records[0]?.status || "No class";
+      return { ...base, tone: "today", text };
+    }
+    if (records.length) {
+      const status =
+        ["Absent", "Late"].find((value) => records.some((record) => record.status === value)) ||
+        "Present";
+      return { ...base, tone: ATTENDANCE_TONES[status], text: status };
+    }
+    if (!day.isPast && firstClass) return { ...base, text: formatScheduleHm(firstClass) };
+    return { ...base, tone: "free", text: classes.length ? "Not held" : "No class" };
+  });
+}
 
 export default function StudentDashboard() {
-  const navigate = useNavigate();
-  const authData = getAuthData();
   const { data: profile } = useStudentProfile();
-  const { data: coursesData, isLoading: coursesLoading } = useStudentCourses();
+  const courses = useStudentCourses();
   const { data: batchesData } = useStudentBatches();
-  const { data: assignmentsData, isLoading: tasksLoading } = useStudentAssignments();
+  const assignments = useStudentAssignments();
+  const { data: attendance } = useStudentAttendance();
 
-  const studentName = profile?.name || authData?.user?.name || "Student";
-  const firstName = studentName.split(" ")[0];
-  const greeting = greetingForHour(new Date().getHours());
+  if (courses.isLoading) return <Loader message="Loading your dashboard…" />;
+  if (courses.isError) {
+    return (
+      <ErrorState
+        title="Couldn't load your dashboard"
+        message="Check your connection and try again."
+        onRetry={() => courses.refetch()}
+      />
+    );
+  }
 
-  const enrolledCourses = coursesData?.enrolledCourses || [];
-  const activeBatchesList = batchesData?.activeBatches || [];
+  const name = profile?.name || getAuthData().user?.name || "there";
+  const enrolled = courses.data?.enrolledCourses || [];
+  const doneLessons = sum(enrolled, "completedLessons");
+  const allLessons = sum(enrolled, "totalLessons");
+  const finished = enrolled.filter((course) => Number(course.progressPercentage) >= 100).length;
 
-  const enrolledCount = enrolledCourses.length;
-  const activeBatchesCount =
-    activeBatchesList.length ||
-    new Set(enrolledCourses.map((c) => c.batchId).filter(Boolean)).size;
+  const buckets = assignments.data?.buckets || {};
+  const today = buckets.today || [];
+  const tasks = [
+    ...(buckets.overdue || []).map((task) => ({ task, tone: "bad", label: "Overdue" })),
+    ...today.map((task) => ({ task, tone: "warn", label: "Due today" })),
+    ...(buckets.pending || []).map((task) => ({ task, tone: "info", label: "Upcoming" })),
+  ];
+  const overdueCount = buckets.overdue?.length || 0;
 
-  const completedLessons = enrolledCourses.reduce(
-    (sum, c) => sum + (Number(c.completedLessons) || 0),
-    0
-  );
-  const totalLessons = enrolledCourses.reduce(
-    (sum, c) => sum + (Number(c.totalLessons) || 0),
-    0
-  );
-  const overallProgress =
-    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const feedback = (assignments.data?.items || [])
+    .filter((task) => task.mySubmission?.reviewedAt)
+    .sort((a, b) => new Date(b.mySubmission.reviewedAt) - new Date(a.mySubmission.reviewedAt))
+    .slice(0, 3);
 
-  const todayTasks = assignmentsData?.buckets?.today || [];
-  const overdueTasks = assignmentsData?.buckets?.overdue || [];
-  const pendingTasks = assignmentsData?.buckets?.pending || [];
-  const openTasksCount = todayTasks.length + overdueTasks.length + pendingTasks.length;
+  const summary = attendance?.summary;
+  const attended = (summary?.present || 0) + (summary?.late || 0);
 
-  const priorityTasks = [
-    ...overdueTasks.map((t) => ({ ...t, _status: "Overdue", _tone: "danger" })),
-    ...todayTasks.map((t) => ({ ...t, _status: "Due Today", _tone: "warning" })),
-    ...pendingTasks.map((t) => ({ ...t, _status: "Upcoming", _tone: "info" })),
-  ].slice(0, 4);
+  const intro = today.length
+    ? `${plural(today.length, "task")} ${today.length === 1 ? "is" : "are"} due today.`
+    : overdueCount
+      ? `${plural(overdueCount, "task")} ${overdueCount === 1 ? "is" : "are"} overdue.`
+      : "No task is due today.";
 
   return (
-    <div className="sd-page">
-      <div className="sd-container">
-        {/* Welcome Banner */}
-        <section className="sd-hero-card">
-          <div className="sd-hero-copy">
-            <p className="sd-kicker">Student workspace</p>
-            <h1>
-              {greeting}, {firstName}
-            </h1>
-            <p className="sd-lead">
-              Stay on top of your enrolled courses, upcoming live classes, and daily assignments.
-            </p>
-            <div className="sd-hero-actions">
-              <button
-                type="button"
-                className="sd-btn sd-btn--primary"
-                onClick={() => navigate("/student-dashboard/my-courses")}
+    <div className="pz-page">
+      <PageHead title={`${greeting()}, ${name.split(" ")[0]}`} text={intro} />
+
+      <LiveClassReminder variant="hero" />
+
+      <KpiStrip
+        items={[
+          {
+            label: "Overall progress",
+            icon: "bi-graph-up-arrow",
+            value: `${allLessons ? Math.round((doneLessons / allLessons) * 100) : 0}%`,
+            note: `${doneLessons} of ${plural(allLessons, "lesson")}`,
+            to: `${HOME}/progress`,
+          },
+          {
+            label: "Attendance",
+            icon: "bi-calendar-check",
+            value: summary?.totalSessions ? `${summary.attendancePercentage}%` : "–",
+            note: summary?.totalSessions
+              ? `${attended} of ${summary.totalSessions} classes`
+              : "No classes held yet",
+            to: `${HOME}/my-attendance`,
+          },
+          {
+            label: "Open tasks",
+            icon: "bi-clipboard-check",
+            value: tasks.length,
+            note: overdueCount ? `${overdueCount} overdue` : `${today.length} due today`,
+            to: `${HOME}/tasks`,
+            hot: overdueCount + today.length > 0,
+          },
+          {
+            label: "Courses finished",
+            icon: "bi-award",
+            value: finished,
+            note: `Out of ${enrolled.length}`,
+            to: `${HOME}/certificate`,
+          },
+        ]}
+      />
+
+      <Panel
+        size="is-wide"
+        title="Continue learning"
+        link={{ to: `${HOME}/my-courses`, label: "All courses" }}
+      >
+        {enrolled.length ? (
+          <ul className="pz-list">
+            {enrolled.slice(0, 4).map((course) => (
+              <Row
+                key={course.courseId}
+                icon="bi-book"
+                title={course.courseName}
+                text={
+                  course.continueLesson?.title && course.progressPercentage < 100
+                    ? `Next: ${course.continueLesson.title}`
+                    : `${course.completedLessons || 0} of ${plural(course.totalLessons || 0, "lesson")}`
+                }
+                progress={course.progressPercentage}
               >
-                <i className="bi bi-play-fill" aria-hidden="true"></i>
-                Continue Learning
-              </button>
-              <button
-                type="button"
-                className="sd-btn sd-btn--ghost"
-                onClick={() => navigate("/student-dashboard/compiler")}
-              >
-                <i className="bi bi-code-square" aria-hidden="true"></i>
-                Open Compiler
-              </button>
-              <button
-                type="button"
-                className="sd-btn sd-btn--ghost"
-                onClick={() => navigate("/student-dashboard/browse")}
-              >
-                <i className="bi bi-compass" aria-hidden="true"></i>
-                Explore Courses
-              </button>
-            </div>
-          </div>
-
-          <div className="sd-hero-summary">
-            <div className="sd-progress-ring-card">
-              <span className="sd-ring-label">Overall Progress</span>
-              <strong>{overallProgress}%</strong>
-              <div className="sd-progress-track">
-                <div
-                  className="sd-progress-fill"
-                  style={{ width: `${Math.min(100, overallProgress)}%` }}
-                />
-              </div>
-              <span className="sd-ring-sub">
-                {completedLessons} of {totalLessons || 0} lessons completed
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* 4 KPI Stat Cards */}
-        <section className="sd-stats-grid" aria-label="Learning overview">
-          <button
-            type="button"
-            className="sd-stat-card"
-            onClick={() => navigate("/student-dashboard/my-courses")}
-          >
-            <span className="sd-stat-icon">
-              <i className="bi bi-book-half" aria-hidden="true"></i>
-            </span>
-            <div>
-              <strong>{enrolledCount}</strong>
-              <em>Enrolled Courses</em>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className="sd-stat-card"
-            onClick={() => navigate("/student-dashboard/my-batches")}
-          >
-            <span className="sd-stat-icon">
-              <i className="bi bi-people-fill" aria-hidden="true"></i>
-            </span>
-            <div>
-              <strong>{activeBatchesCount}</strong>
-              <em>Active Batches</em>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className="sd-stat-card"
-            onClick={() => navigate("/student-dashboard/my-courses")}
-          >
-            <span className="sd-stat-icon">
-              <i className="bi bi-check2-circle" aria-hidden="true"></i>
-            </span>
-            <div>
-              <strong>{completedLessons}</strong>
-              <em>Completed Lessons</em>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            className="sd-stat-card"
-            onClick={() => navigate("/student-dashboard/tasks")}
-          >
-            <span className="sd-stat-icon">
-              <i className="bi bi-journal-check" aria-hidden="true"></i>
-            </span>
-            <div>
-              <strong>{openTasksCount}</strong>
-              <em>Open Assignments</em>
-            </div>
-          </button>
-        </section>
-
-        {/* Main 2-Column Workspace */}
-        <div className="sd-workspace-grid">
-          {/* Left: Enrolled Courses */}
-          <section className="sd-panel">
-            <div className="sd-panel-head">
-              <div>
-                <h2>My Enrolled Courses</h2>
-                <p>Pick up right where you left off</p>
-              </div>
-              <Link to="/student-dashboard/my-courses" className="sd-link">
-                View all
-              </Link>
-            </div>
-
-            {coursesLoading ? (
-              <div className="sd-empty-state">Loading your courses...</div>
-            ) : enrolledCourses.length === 0 ? (
-              <div className="sd-empty-state">
-                <i className="bi bi-book" aria-hidden="true"></i>
-                <h3>No enrolled courses yet</h3>
-                <p>Explore the catalog to browse available programs and tracks.</p>
-                <button
-                  type="button"
-                  className="sd-btn sd-btn--primary"
-                  onClick={() => navigate("/student-dashboard/browse")}
+                <Link
+                  className="pz-btn is-small"
+                  to={`${HOME}/my-courses`}
+                  state={{ courseId: course.courseId, openContinue: true }}
+                  aria-label={`Open ${course.courseName}`}
                 >
-                  Explore Courses
-                </button>
-              </div>
-            ) : (
-              <div className="sd-course-list">
-                {enrolledCourses.slice(0, 4).map((course) => {
-                  const pct = Math.round(Number(course.progressPercentage) || 0);
-                  const cid = course.courseId || course._id || course.id;
-                  return (
-                    <article key={cid} className="sd-course-row">
-                      <div className="sd-course-meta">
-                        <div className="sd-course-title-row">
-                          <h3>{course.courseName || course.title || "Course"}</h3>
-                          <span className="sd-pct-badge">{pct}%</span>
-                        </div>
-                        <p className="sd-course-sub">
-                          {course.batchName ? `${course.batchName} · ` : ""}
-                          {course.completedLessons ?? 0} / {course.totalLessons ?? 0} lessons
-                        </p>
-                        <div className="sd-progress-track">
-                          <div
-                            className="sd-progress-fill"
-                            style={{ width: `${Math.min(100, pct)}%` }}
-                          />
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="sd-btn sd-btn--subtle"
-                        onClick={() =>
-                          navigate("/student-dashboard/my-courses", {
-                            state: { courseId: cid },
-                          })
-                        }
-                      >
-                        Resume
-                      </button>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          {/* Right: Tasks + Quick Shortcuts */}
-          <div className="sd-side-stack">
-            <section className="sd-panel">
-              <div className="sd-panel-head">
-                <div>
-                  <h2>Tasks &amp; Deadlines</h2>
-                  <p>
-                    {todayTasks.length} due today · {overdueTasks.length} overdue
-                  </p>
-                </div>
-                <Link to="/student-dashboard/tasks" className="sd-link">
-                  View all
+                  {course.progressPercentage >= 100 ? "Open" : "Resume"}
                 </Link>
-              </div>
+              </Row>
+            ))}
+          </ul>
+        ) : (
+          <EmptyNote icon="bi-book" title="No courses yet" text="Pick a course to start learning.">
+            <Link className="pz-btn is-primary" to={`${HOME}/browse`}>
+              Explore courses
+            </Link>
+          </EmptyNote>
+        )}
+      </Panel>
 
-              {tasksLoading ? (
-                <div className="sd-empty-state sd-empty-state--compact">Loading tasks...</div>
-              ) : priorityTasks.length === 0 ? (
-                <div className="sd-empty-state sd-empty-state--compact">
-                  <i className="bi bi-check-circle" aria-hidden="true"></i>
-                  <p>All caught up! No pending tasks right now.</p>
-                </div>
-              ) : (
-                <ul className="sd-task-list">
-                  {priorityTasks.map((task) => (
-                    <li key={task._id}>
-                      <Link to={`/student-dashboard/tasks/${task._id}`} className="sd-task-item">
-                        <div className="sd-task-copy">
-                          <strong>{task.title}</strong>
-                          <span>{task.batch?.name || "Assigned task"}</span>
-                        </div>
-                        <span className={`sd-pill sd-pill--${task._tone}`}>
-                          {task._status}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+      <Panel size="is-side" title="Tasks" link={{ to: `${HOME}/tasks`, label: "All tasks" }}>
+        {tasks.length ? (
+          <ul className="pz-list">
+            {tasks.slice(0, 4).map(({ task, tone, label }) => (
+              <Row
+                key={task._id}
+                icon="bi-clipboard-check"
+                title={task.title}
+                text={
+                  tone === "warn"
+                    ? `Due today, ${formatClock(task.dueAt)}`
+                    : `${tone === "bad" ? "Was due" : "Due"} ${formatDay(task.dueAt)}`
+                }
+              >
+                <Pill tone={tone}>{label}</Pill>
+                <Link
+                  className="pz-btn is-small"
+                  to={`${HOME}/tasks/${task._id}`}
+                  aria-label={`Open ${task.title}`}
+                >
+                  Open
+                </Link>
+              </Row>
+            ))}
+          </ul>
+        ) : (
+          <EmptyNote
+            icon="bi-check2-circle"
+            title={assignments.isLoading ? "Loading tasks…" : "Nothing left to do"}
+            text={assignments.isLoading ? "" : "New tasks from your trainer show up here."}
+          />
+        )}
+      </Panel>
 
-            <section className="sd-panel">
-              <div className="sd-panel-head">
-                <div>
-                  <h2>Quick Access</h2>
-                  <p>Jump straight to your tools</p>
-                </div>
-              </div>
-              <div className="sd-quick-grid">
-                <button
-                  type="button"
-                  className="sd-quick-tile"
-                  onClick={() => navigate("/student-dashboard/my-batches")}
+      <Panel
+        size="is-wide"
+        title="This week"
+        note="Your classes and attendance"
+        link={{ to: `${HOME}/my-attendance`, label: "My attendance" }}
+      >
+        <WeekStrip
+          days={buildWeek(batchesData?.activeBatches || [], attendance?.attendanceHistory || [])}
+        />
+      </Panel>
+
+      <Panel size="is-side" title="Trainer feedback">
+        {feedback.length ? (
+          <ul className="pz-list">
+            {feedback.map((task) => {
+              const reviewed = task.mySubmission.status === "reviewed";
+              return (
+                <Row
+                  key={task._id}
+                  icon={reviewed ? "bi-check-circle" : "bi-pencil"}
+                  title={task.title}
+                  text={task.mySubmission.feedback ? `“${task.mySubmission.feedback}”` : null}
                 >
-                  <i className="bi bi-camera-video-fill" aria-hidden="true"></i>
-                  <span>Live Batches</span>
-                </button>
-                <button
-                  type="button"
-                  className="sd-quick-tile"
-                  onClick={() => navigate("/student-dashboard/compiler")}
-                >
-                  <i className="bi bi-code-slash" aria-hidden="true"></i>
-                  <span>Code Compiler</span>
-                </button>
-                <button
-                  type="button"
-                  className="sd-quick-tile"
-                  onClick={() => navigate("/student-dashboard/my-attendance")}
-                >
-                  <i className="bi bi-calendar-check" aria-hidden="true"></i>
-                  <span>Attendance</span>
-                </button>
-                <button
-                  type="button"
-                  className="sd-quick-tile"
-                  onClick={() => navigate("/student-dashboard/certificate")}
-                >
-                  <i className="bi bi-award-fill" aria-hidden="true"></i>
-                  <span>Certificates</span>
-                </button>
-              </div>
-            </section>
-          </div>
-        </div>
-      </div>
+                  <Pill tone={reviewed ? "ok" : "warn"}>
+                    {reviewed ? "Reviewed" : "Changes asked"}
+                  </Pill>
+                </Row>
+              );
+            })}
+          </ul>
+        ) : (
+          <EmptyNote
+            icon="bi-chat-left-text"
+            title="No feedback yet"
+            text="Your trainer's comments on submitted tasks show up here."
+          />
+        )}
+      </Panel>
     </div>
   );
 }

@@ -10,7 +10,6 @@
 
 .admin-instructors-page .page-hero {
   margin-bottom: 18px;
-  padding-right: 280px;
 }
 
 .admin-instructors-page .page-title {
@@ -56,7 +55,7 @@
 .admin-instructors-page .search-box input {
   width: 100%;
   padding: 11px 16px 11px 42px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   font-size: 14px;
   outline: none;
@@ -97,7 +96,7 @@
   color: #fff;
   border: none;
   padding: 11px 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
@@ -112,14 +111,13 @@
 
 .admin-instructors-page .create-btn:hover {
   background: var(--color-primary-hover);
-  transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
 }
 
 .admin-instructors-page .content-card {
   background: var(--color-surface);
   padding: 24px 28px 28px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
   min-height: 420px;
@@ -161,8 +159,8 @@
   margin-bottom: 16px;
   padding: 12px 16px;
   background: var(--color-primary-light);
-  border: 1px solid #f1f5f9;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 .admin-instructors-page .bulk-selection-count {
@@ -179,7 +177,7 @@
 
 .admin-instructors-page .bulk-btn {
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
@@ -194,7 +192,7 @@
 
 .admin-instructors-page .bulk-reject-btn {
   background: var(--color-error-bg);
-  color: #b91c1c;
+  color: var(--color-error);
 }
 
 .admin-instructors-page .bulk-clear-btn {
@@ -220,8 +218,7 @@
   text-align: left;
   color: var(--color-text-muted);
   font-weight: 500;
-  font-size: 12px;
-  letter-spacing: 0.01em;
+  font-size: 0.8125rem;
   padding: 12px 10px;
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
@@ -229,7 +226,7 @@
 }
 
 .admin-instructors-page .data-table tbody tr {
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--color-border);
   transition: background 0.15s;
 }
 
@@ -267,7 +264,7 @@
   height: 28px;
   padding: 0 6px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
@@ -347,11 +344,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #fff;
   flex-shrink: 0;
-  letter-spacing: 0.02em;
 }
 
 .admin-instructors-page .person-avatar.tone-green { background: var(--color-primary-bright); }
@@ -393,15 +389,15 @@
   min-width: 34px;
   height: 34px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: #8B9AAB;
+  color: var(--color-text-muted);
   border-right: none;
 }
 
 .admin-instructors-page .admin-action-btn:hover {
   background: var(--color-bg-muted);
-  color: #718096;
+  color: var(--color-text-secondary);
 }
 
 .admin-instructors-page .admin-action-btn--danger:hover {
@@ -441,7 +437,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   transition: background 0.15s, color 0.15s, border-color 0.15s;
   padding: 0 8px;
 }
@@ -492,7 +488,7 @@
 
   .admin-instructors-page .content-card {
     padding: 18px 16px 22px;
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
   }
 }
 

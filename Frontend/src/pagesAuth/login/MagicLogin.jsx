@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import pattern from "../../assets/login/pattern.png";
-import "./Auth.css";
+import AuthLayout from "../AuthLayout";
 import { verifyMagicLogin } from "../../api/authApi";
 import { showError, showSuccess } from "../../utils/toast";
 
@@ -16,7 +15,7 @@ const MagicLogin = () => {
     const run = async () => {
       if (!token) {
         setStatus("error");
-        showError("Missing login token.");
+        showError("This login link is incomplete. Ask for a new one.");
         return;
       }
 
@@ -25,7 +24,7 @@ const MagicLogin = () => {
         if (cancelled) return;
 
         setStatus("success");
-        showSuccess("Logged in successfully");
+        showSuccess("You are logged in");
         const role = String(data.role ?? data.user?.role ?? "").toLowerCase();
 
         setTimeout(() => {
@@ -49,41 +48,24 @@ const MagicLogin = () => {
     };
   }, [token, navigate]);
 
+  if (status === "error") {
+    return (
+      <AuthLayout
+        title="This link has expired"
+        subtitle="Log in with your email and password, or ask your academy for a new link."
+      >
+        <Link to="/login" className="pz-btn is-primary">
+          Go to log in
+        </Link>
+      </AuthLayout>
+    );
+  }
+
   return (
-    <div className="auth-page-layout">
-      <div className="auth-container">
-        <div className="auth-left">
-          <p className="welcome">PROGZ</p>
-          <h2 className="auth-title">
-            {status === "loading" && "Signing you in…"}
-            {status === "success" && "You're in!"}
-            {status === "error" && "Link expired"}
-          </h2>
-
-          {status === "loading" && (
-            <p className="auth-subtitle">Verifying your secure login link. Please wait.</p>
-          )}
-
-          {status === "success" && (
-            <p className="auth-subtitle">Redirecting you to your dashboard…</p>
-          )}
-
-          {status === "error" && (
-            <>
-              <p className="auth-subtitle">
-                Request a new passwordless login link from the login page using your registered email.
-              </p>
-              <Link to="/login" className="login-btn" style={{ display: "inline-block", textAlign: "center" }}>
-                Back to Login
-              </Link>
-            </>
-          )}
-        </div>
-        <div className="auth-right">
-          <img src={pattern} alt="" className="pattern" />
-        </div>
-      </div>
-    </div>
+    <AuthLayout
+      title={status === "success" ? "You're in" : "Logging you in…"}
+      subtitle={status === "success" ? "Opening your dashboard…" : "Checking your secure link. This takes a moment."}
+    />
   );
 };
 

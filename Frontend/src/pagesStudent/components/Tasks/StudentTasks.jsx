@@ -6,7 +6,7 @@ import Loader from "../../../components/common/Loader/Loader";
 import { EmptyState, ErrorState } from "../../../components/common/PageState";
 
 const TABS = [
-  { key: "today", label: "Due Today", icon: "bi-sun" },
+  { key: "today", label: "Due today", icon: "bi-sun" },
   { key: "pending", label: "Pending", icon: "bi-hourglass-split" },
   { key: "submitted", label: "Submitted", icon: "bi-check2-circle" },
   { key: "overdue", label: "Overdue", icon: "bi-exclamation-triangle" },
@@ -53,51 +53,15 @@ export default function StudentTasks() {
   }, [buckets, tab, search]);
 
   return (
-    <div className="student-tasks-page">
+    <div className="pz-frame student-tasks-page">
       <div className="st-container">
         {/* Header & Summary KPIs */}
-        <header className="st-header-card">
-          <div className="st-header-copy">
-            <p className="st-kicker">Practice &amp; Submissions</p>
-            <h1>Tasks &amp; Assignments</h1>
-            <p className="st-sub">
-              Stay on schedule with daily tasks, upcoming assignments, and trainer feedback.
+        <header className="pz-page-head">
+          <div>
+            <h1>Tasks</h1>
+            <p>
+              Submit your work and see what your trainer said
             </p>
-          </div>
-
-          <div className="st-kpi-strip">
-            <button
-              type="button"
-              className={`st-kpi ${tab === "today" ? "is-selected" : ""}`}
-              onClick={() => setTab("today")}
-            >
-              <strong>{counts.today}</strong>
-              <span>Due Today</span>
-            </button>
-            <button
-              type="button"
-              className={`st-kpi ${tab === "pending" ? "is-selected" : ""}`}
-              onClick={() => setTab("pending")}
-            >
-              <strong>{counts.pending}</strong>
-              <span>Pending</span>
-            </button>
-            <button
-              type="button"
-              className={`st-kpi ${tab === "submitted" ? "is-selected" : ""}`}
-              onClick={() => setTab("submitted")}
-            >
-              <strong>{counts.submitted}</strong>
-              <span>Submitted</span>
-            </button>
-            <button
-              type="button"
-              className={`st-kpi st-kpi--danger ${tab === "overdue" ? "is-selected" : ""}`}
-              onClick={() => setTab("overdue")}
-            >
-              <strong>{counts.overdue}</strong>
-              <span>Overdue</span>
-            </button>
           </div>
         </header>
 

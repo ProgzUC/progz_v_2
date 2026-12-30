@@ -131,16 +131,17 @@ const Instructors = () => {
 
   const handleDelete = async (user) => {
     const ok = await confirmDelete(
-      "Delete Instructor?",
-      `Are you sure you want to delete ${user.name}? This action cannot be undone.`
+      `Delete ${user.name}?`,
+      "It moves to the Recycle bin and you can restore it for 15 days.",
+      "Delete instructor"
     );
     if (!ok) return;
     deleteOneUser(user._id || user.id, {
       onSuccess: () => {
-        showSuccess("Instructor has been deleted.");
+        showSuccess("Instructor moved to the Recycle bin");
       },
       onError: (err) => {
-        showError(getErrorMessage(err, "Failed to delete instructor"));
+        showError(getErrorMessage(err, "Couldn't delete the instructor. Try again."));
       },
     });
   };
@@ -150,11 +151,10 @@ const Instructors = () => {
     if (ids.length === 0) return;
 
     const ok = await confirmAction({
-      title: "Delete selected instructors?",
-      text: `${ids.length} instructor(s) will be deleted.`,
-      icon: "warning",
-      confirmButtonColor: "#d33",
-      confirmButtonText: "Yes, delete all",
+      title: `Delete ${ids.length} ${ids.length === 1 ? "instructor" : "instructors"}?`,
+      text: "You can restore them from the Recycle bin for 15 days.",
+      tone: "danger",
+      confirmButtonText: "Delete",
     });
     if (!ok) return;
 
@@ -169,18 +169,18 @@ const Instructors = () => {
     setIsBulkProcessing(false);
 
     if (failCount === 0) {
-      showSuccess(`${successCount} instructor(s) deleted successfully.`);
+      showSuccess(`${successCount} ${successCount === 1 ? "instructor" : "instructors"} moved to the Recycle bin`);
     } else if (successCount > 0) {
-      showWarning(`${successCount} succeeded, ${failCount} failed.`);
+      showWarning(`${successCount} done, ${failCount} could not be changed. Try those again.`);
     } else {
-      showError(`${successCount} succeeded, ${failCount} failed.`);
+      showError(`${successCount} done, ${failCount} could not be changed. Try those again.`);
     }
   };
 
   return (
-    <div className="admin-instructors-page">
+    <div className="pz-frame admin-instructors-page">
       <header className="page-hero">
-        <h1 className="page-title">Instructor management</h1>
+        <h1 className="page-title">Instructors</h1>
         <p className="page-subtitle">
           Add instructors, update profiles and manage who teaches your courses.
         </p>

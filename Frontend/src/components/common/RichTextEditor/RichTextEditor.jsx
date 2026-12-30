@@ -55,10 +55,10 @@ const RichTextEditor = ({ value = "", onChange, placeholder = "Write notes here.
   const handleToolbarClick = async (item) => {
     if (item.command === "link") {
       const url = await promptInput({
-        title: "Insert Link",
-        inputLabel: "URL",
+        title: "Add a link",
+        inputLabel: "Link",
         placeholder: "https://example.com",
-        confirmText: "Insert",
+        confirmText: "Add link",
         inputType: "url",
       });
       if (!url) return;

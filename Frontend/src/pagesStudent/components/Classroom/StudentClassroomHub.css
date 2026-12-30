@@ -21,24 +21,22 @@
   flex-wrap: wrap;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 22px 24px;
   box-shadow: var(--shadow-xs);
 }
 
 .sc-hub-kicker {
   margin: 0 0 6px;
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--color-primary-bright);
 }
 
 .sc-hub-header h1 {
   margin: 0;
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -65,7 +63,7 @@
 .sc-hub-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 28px;
 }
 
@@ -78,7 +76,7 @@
 .sc-class-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -88,7 +86,6 @@
 }
 
 .sc-class-card:hover {
-  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   border-color: var(--color-primary-muted);
 }
@@ -107,7 +104,7 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -118,7 +115,7 @@
 
 .sc-status-pill.is-upcoming {
   background: var(--color-info-bg);
-  color: var(--student-info, #0369a1);
+  color: var(--student-info, var(--color-info));
 }
 
 .sc-status-dot {
@@ -129,7 +126,7 @@
 }
 
 .sc-days-pill {
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-text-secondary);
   background: var(--color-bg);
@@ -141,7 +138,7 @@
 .sc-class-card-body h2 {
   margin: 0;
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text);
 }
 
@@ -156,7 +153,7 @@
   flex-direction: column;
   gap: 7px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
 }
@@ -187,7 +184,7 @@
   gap: 8px;
   min-height: 40px;
   padding: 0 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   font: inherit;
   font-size: 13.5px;
   font-weight: 700;
@@ -220,14 +217,14 @@
 .sc-completed-section {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   padding: 20px 22px;
 }
 
 .sc-completed-section h3 {
   margin: 0 0 12px;
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .sc-completed-list {
@@ -242,7 +239,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
 }
@@ -253,7 +250,7 @@
 }
 
 .sc-completed-row span {
-  font-size: 12.5px;
+  font-size: 0.8125rem;
   color: var(--color-text-secondary);
 }
 

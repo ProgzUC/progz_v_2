@@ -19,11 +19,11 @@ const EditCourse = () => {
       { courseId: id, versionId },
       {
         onSuccess: () => {
-          showSuccess("Course has been reverted to the selected version.");
+          showSuccess("Course is back to that version");
           setShowHistory(false);
         },
         onError: (err) => {
-          showError(getErrorMessage(err, "Rollback failed"));
+          showError(getErrorMessage(err, "Couldn't go back to that version. Try again."));
         },
       }
     );

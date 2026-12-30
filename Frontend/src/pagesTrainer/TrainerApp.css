@@ -1,13 +1,10 @@
+/* Pages inside the trainer portal frame (see PortalShell). */
+
 .trainer-app {
-  --trainer-sidebar-width: 248px;
-  --trainer-topbar-height: 72px;
+  --trainer-topbar-height: 68px;
   min-height: 100vh;
-  display: flex;
-  flex-direction: row;
-  background-color: var(--trainer-page-bg);
   width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
+  background-color: var(--trainer-page-bg);
 }
 
 .trainer-app button {
@@ -15,102 +12,36 @@
   font-family: inherit;
 }
 
-.trainer-shell {
-  flex: 1;
-  min-width: 0;
-  margin-left: var(--trainer-sidebar-width);
-  padding-top: var(--trainer-topbar-height);
-  display: flex;
-  flex-direction: column;
-}
-
 .trainer-app .container {
-  max-width: 1280px;
+  max-width: 1296px;
   margin: 0 auto;
-  padding: 0 var(--trainer-spacing-lg);
+  padding: 0 28px;
   width: 100%;
   box-sizing: border-box;
 }
 
-::-webkit-scrollbar {
-  display: none;
-}
-
-.trainer-app main {
-  flex: 1;
-}
-
 .trainer-app .main-content {
   width: 100%;
-  overflow-x: hidden;
+  min-width: 0;
 }
 
-.trainer-app--classroom {
-  display: block;
-}
-
-.trainer-shell--classroom {
-  margin-left: 0;
-  padding-top: 0;
-}
-
-.trainer-app--classroom .main-content--classroom {
-  padding-top: 0;
+.trainer-app .main-content--classroom {
   min-height: 100vh;
 }
 
-.trainer-app .trainer-tasks-page,
-.trainer-app .trainer-daily-page {
-  padding-top: 24px;
-}
-
-.trainer-app .portal-announce {
-  top: calc(var(--trainer-topbar-height) + 12px);
-}
-
-.trainer-app .create-course-page,
-.trainer-app .course-builder-page {
-  padding-top: 24px;
-}
-
-.trainer-app .trainer-dashboard-batches-wrap.container {
-  position: relative;
-  z-index: 2;
-  margin-top: 8px;
-  padding-top: 4px;
-  padding-bottom: 80px;
-}
-
-@media (max-width: 1200px) {
+@media (max-width: 1099px) {
   .trainer-app .container {
-    padding: 0 var(--trainer-spacing-md);
+    padding: 0 22px;
   }
 }
 
-@media (max-width: 900px) {
-  .trainer-shell {
-    margin-left: 0;
+@media (max-width: 699px) {
+  .trainer-app {
+    /* top bar + bottom tab bar */
+    --trainer-topbar-height: 124px;
   }
-}
 
-@media (max-width: 768px) {
   .trainer-app .container {
-    padding: 0 var(--trainer-spacing-sm);
-  }
-
-  .trainer-app .main-content {
-    padding-bottom: 20px;
-  }
-
-  .trainer-app .trainer-dashboard-batches-wrap.container {
-    margin-top: 8px;
-    padding-top: 4px;
-    padding-bottom: 56px;
-  }
-}
-
-@media (max-width: 480px) {
-  .trainer-app .container {
-    padding: 0 var(--trainer-spacing-xs);
+    padding: 0 14px;
   }
 }

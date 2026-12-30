@@ -143,7 +143,7 @@ const StudentPreview = ({ student, onCancel }) => {
           showSuccess(
             becameInstructor
               ? "User updated and role changed to Instructor"
-              : "Student details updated successfully"
+              : "Student details saved"
           );
           if (becameInstructor) navigate("/admin/instructors");
           else {
@@ -154,7 +154,7 @@ const StudentPreview = ({ student, onCancel }) => {
           }
         },
         onError: (err) => {
-          showError(err.response?.data?.msg || "Failed to update student");
+          showError(err.response?.data?.msg || "Couldn't update the student. Try again.");
         },
       }
     );

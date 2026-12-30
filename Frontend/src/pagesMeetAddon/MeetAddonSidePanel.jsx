@@ -203,7 +203,7 @@ export default function MeetAddonSidePanel() {
       }
     } catch (err) {
       const apiMsg = err.response?.data?.message || err.response?.data?.msg;
-      setError(apiMsg || err.message || "Could not load class data");
+      setError(apiMsg || err.message || "Couldn't load the class data. Try again.");
       setContext(null);
     } finally {
       setLoading(false);
@@ -325,7 +325,7 @@ export default function MeetAddonSidePanel() {
       }
       setUser(nextUser);
       setTab("topics");
-      showSuccess("Signed in — loading topics");
+      showSuccess("Signed in");
     } catch (err) {
       setLoginError(err.response?.data?.message || err.message || "Login failed");
     } finally {
@@ -356,7 +356,7 @@ export default function MeetAddonSidePanel() {
       showSuccess(status === "completed" ? "Topic completed" : "Saved as incomplete");
       await loadContext();
     } catch (err) {
-      showError(err.response?.data?.message || err.message || "Could not update topic");
+      showError(err.response?.data?.message || err.message || "Couldn't update the topic. Try again.");
     } finally {
       setSavingTopic(null);
     }
@@ -366,12 +366,9 @@ export default function MeetAddonSidePanel() {
     return (
       <div className="ma-root">
         <header className="ma-head">
-          <strong>Progz</strong>
-          <span>Sign in to open Topics</span>
+          <strong>ProgZ</strong>
         </header>
-        <p className="ma-msg">
-          Login here inside Meet — Topics and Attendance open in this panel.
-        </p>
+        <p className="ma-msg">Log in to open topics and attendance in this panel.</p>
         <form className="ma-login" onSubmit={handleInlineLogin}>
           <label>
             Email
@@ -395,7 +392,7 @@ export default function MeetAddonSidePanel() {
           </label>
           {loginError ? <p className="ma-login-error">{loginError}</p> : null}
           <button type="submit" className="ma-btn" disabled={loginBusy}>
-            {loginBusy ? "Signing in…" : "Sign in & open Topics"}
+            {loginBusy ? "Logging in…" : "Log in"}
           </button>
         </form>
       </div>
@@ -406,7 +403,7 @@ export default function MeetAddonSidePanel() {
     <div className="ma-root">
       <header className="ma-head">
         <div>
-          <strong>Progz</strong>
+          <strong>ProgZ</strong>
           <span>{context?.batchName || "Classroom tools"}</span>
         </div>
         <em>{user?.name || "Trainer"}</em>

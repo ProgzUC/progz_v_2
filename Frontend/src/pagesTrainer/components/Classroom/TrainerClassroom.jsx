@@ -26,6 +26,7 @@ import {
   setMeetPopup,
 } from "./meetPopupRegistry";
 import "./TrainerClassWorkflow.css";
+import { formatTimingText } from "../../../pagesStudent/utils/formatNextClass";
 
 const PHASE = {
   SELECT: "select",
@@ -199,7 +200,7 @@ function openMeetPlaceholder(batchId) {
 
   const popup = launchBlankWindow(batchId);
   if (!popup) {
-    showError("Could not open Google Meet. Allow popups for this site, then try again.");
+    showError("Couldn't open Google Meet. Allow popups for this site and try again.");
     return null;
   }
   setMeetPopup(batchId, popup);
@@ -236,7 +237,7 @@ function openMeetPopupWindow(meetUrl, batchId) {
     return sentinel;
   }
 
-  showError("Could not open Google Meet. Allow popups for this site, then try again.");
+  showError("Couldn't open Google Meet. Allow popups for this site and try again.");
   return null;
 }
 
@@ -538,17 +539,17 @@ export default function TrainerClassroom() {
         return;
       }
       if (!knownLink && !navigateMeetWindow(opened, link) && !launchMeetViaAnchor(link)) {
-        showError("Could not open Google Meet. Allow popups for this site, then try again.");
+        showError("Couldn't open Google Meet. Allow popups for this site and try again.");
         return;
       }
 
       await markTopicStatus(selectedTopic, "incomplete", "Teaching in live class");
       goLive(selectedTopic, result?.session, link);
-      showSuccess(result?.created ? "Live meeting started" : "Joined existing live meeting");
+      showSuccess(result?.created ? "Class started" : "You are back in the live class");
       refetchSessions();
     } catch (err) {
       if (!wasOpen && !knownLink) closeMeetPopup(batchId);
-      showError(err.response?.data?.message || err.message || "Could not start class");
+      showError(err.response?.data?.message || err.message || "Couldn't start the class. Try again.");
     } finally {
       setBusy(false);
     }
@@ -579,7 +580,7 @@ export default function TrainerClassroom() {
         return;
       }
       if (!knownLink && !navigateMeetWindow(opened, link) && !launchMeetViaAnchor(link)) {
-        showError("Could not open Google Meet. Allow popups for this site, then try again.");
+        showError("Couldn't open Google Meet. Allow popups for this site and try again.");
         return;
       }
 
@@ -589,10 +590,10 @@ export default function TrainerClassroom() {
       await markTopicStatus(selectedTopic, "incomplete", "Teaching in live class");
 
       goLive(selectedTopic, result?.session, link);
-      showSuccess("Continued with next topic — same meeting");
+      showSuccess("Moved to the next topic");
     } catch (err) {
       if (!wasOpen && !knownLink) closeMeetPopup(batchId);
-      showError(err.response?.data?.message || err.message || "Could not continue class");
+      showError(err.response?.data?.message || err.message || "Couldn't continue the class. Try again.");
     } finally {
       setBusy(false);
     }
@@ -616,10 +617,11 @@ export default function TrainerClassroom() {
       return;
     }
     const confirmed = await confirmAction({
-      title: "End Class?",
-      text: "Ends the session, saves attendance/duration/topics, and closes the Meet window.",
-      confirmButtonText: "Yes, End Class",
-      cancelButtonText: "Cancel",
+      title: "End this class?",
+      text: "Attendance, duration and topics are saved, and the Meet window closes.",
+      tone: "warning",
+      confirmButtonText: "End class",
+      cancelButtonText: "Keep teaching",
     });
     if (!confirmed) return;
 
@@ -661,7 +663,7 @@ export default function TrainerClassroom() {
       refetchSessions();
       refetch();
     } catch (err) {
-      showError(err.response?.data?.message || err.message || "Failed to end class");
+      showError(err.response?.data?.message || err.message || "Couldn't end the class. Try again.");
     } finally {
       setBusy(false);
     }
@@ -709,7 +711,7 @@ export default function TrainerClassroom() {
     day: "numeric",
     month: "short",
   });
-  const timingLabel = batch.timing || "";
+  const timingLabel = formatTimingText(batch.timing);
   const actionPending =
     busy ||
     joinClassMutation.isPending ||
@@ -727,7 +729,7 @@ export default function TrainerClassroom() {
         <div className="tcw-shell">
           <header className="tcw-head">
             <div className="tcw-head-main">
-              <h1>Class Ended</h1>
+              <h1>Class ended</h1>
               <p className="tcw-meta">
                 Course: {summary.courseName || courseLabel} · Batch {summary.batchName || batchLabel}
               </p>
@@ -790,7 +792,7 @@ export default function TrainerClassroom() {
   }
 
   /* ── Curriculum selection (Before start & while live) ── */
-  const headerTitle = classActive ? "Live Class — Select Next Topic" : "Join Class";
+  const headerTitle = classActive ? "Class is live" : "Start class";
   const sideTitle = classActive ? "Selected / Next topic" : "Selected topic";
   const primaryHandler = classActive ? handleContinueClass : handleStartClass;
 
