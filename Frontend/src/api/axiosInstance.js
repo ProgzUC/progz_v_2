@@ -144,9 +144,15 @@ axiosInstance.interceptors.response.use(
     }
 
     const data = error.response?.data;
+    const retryAfter = Number(data?.retryAfter);
+    const retryHint =
+      error.response?.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0
+        ? ` Try again in ${Math.max(1, Math.ceil(retryAfter / 60))} minute${Math.ceil(retryAfter / 60) === 1 ? "" : "s"}.`
+        : "";
     const base = data?.message || data?.msg || error.response?.statusText || error.message;
+    const alreadyHasWait = /try again in \d+ minute/i.test(String(base || ""));
     const detail = data?.error && data.error !== base ? ` (${data.error})` : "";
-    const apiError = new Error(base + detail);
+    const apiError = new Error(`${base}${detail}${alreadyHasWait ? "" : retryHint}`);
     apiError.response = error.response;
     apiError.status = error.response?.status;
     return Promise.reject(apiError);

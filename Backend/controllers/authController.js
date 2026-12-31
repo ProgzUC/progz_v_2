@@ -22,6 +22,7 @@ import { validatePassword } from "../utils/passwordValidation.js";
 import {
   clearLoginFailures,
   recordLoginFailure,
+  rejectLockedLogin,
 } from "../middlewares/loginRateLimit.js";
 import { sendError } from "../utils/apiError.js";
 import {
@@ -81,12 +82,14 @@ export const login = async (req, res) => {
 
     if (!user) {
       recordLoginFailure(rateLimitKey);
+      if (res.locals.loginRateLimited) return rejectLockedLogin(res);
       return sendError(res, 401, "Invalid email or password", { code: "INVALID_CREDENTIALS" });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       recordLoginFailure(rateLimitKey);
+      if (res.locals.loginRateLimited) return rejectLockedLogin(res);
       return sendError(res, 401, "Invalid email or password", { code: "INVALID_CREDENTIALS" });
     }
 
@@ -391,6 +394,7 @@ export const verifyMagicLogin = async (req, res) => {
 
     if (!user) {
       recordLoginFailure(rateLimitKey);
+      if (res.locals.loginRateLimited) return rejectLockedLogin(res);
       return sendError(res, 400, "Invalid or expired login link", {
         code: "INVALID_MAGIC_LINK",
       });

@@ -30,6 +30,24 @@ import { ensureBatchMeetLink, syncBatchMeetCohosts } from "../services/googleMee
 
 export { enrollStudentIntoCourses };
 
+/** After admin adds or changes trainers, make every assigned trainer a Meet co-host. */
+async function syncMeetCohostsAfterTrainerChange(batch) {
+  if (!batch) return { skipped: "no_batch" };
+  try {
+    await ensureBatchMeetLink(batch);
+    if (typeof batch.isModified === "function" && batch.isModified()) {
+      await batch.save();
+    }
+    if (!batch.meetSpaceName) {
+      return { skipped: "no_space" };
+    }
+    return await syncBatchMeetCohosts(batch);
+  } catch (error) {
+    console.warn("Meet co-host sync after trainer change failed:", error.message || error);
+    return { skipped: "sync_failed", error: error.message || "sync_failed" };
+  }
+}
+
 /** When batch courses change, re-link every student to the new course set. */
 const syncBatchStudentsToCourses = async (batch, previousCourseIds = []) => {
   const courseIds = getBatchCourseIds(batch);
@@ -437,6 +455,10 @@ export const enrollStudent = async (req, res) => {
             await batch.save();
         }
 
+        if (trainerAssigned) {
+            await syncMeetCohostsAfterTrainerChange(batch);
+        }
+
         if (!alreadyInBatch) {
             await notifyBatchAssigned({ users: [student], batch, assignedAs: "student" });
         }
@@ -562,7 +584,9 @@ export const manageTrainers = async (req, res) => {
             await notifyBatchAssigned({ users: addedTrainers, batch, assignedAs: "trainer" });
         }
 
-        res.json({ msg: "Trainers updated successfully", batch });
+        const cohosts = await syncMeetCohostsAfterTrainerChange(batch);
+
+        res.json({ msg: "Trainers updated successfully", batch, cohosts });
     } catch (error) {
         res.status(500).json({ msg: "Server error", error: error.message });
     }
@@ -840,8 +864,8 @@ export const updateBatch = async (req, res) => {
 
     await batch.save();
 
-    if (batch.meetSpaceName) {
-      await syncBatchMeetCohosts(batch);
+    if (updates.trainers !== undefined || batch.meetSpaceName) {
+      await syncMeetCohostsAfterTrainerChange(batch);
     }
 
     // Re-enroll students into the updated course list

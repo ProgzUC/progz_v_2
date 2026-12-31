@@ -1,20 +1,36 @@
 import { sendError } from "../utils/apiError.js";
 import { getClientIp } from "./rateLimit.js";
 
-const MAX_ATTEMPTS = Number(process.env.LOGIN_MAX_ATTEMPTS || 5);
+const MAX_ATTEMPTS = Number(process.env.LOGIN_MAX_ATTEMPTS || 10);
 const WINDOW_MS = Number(process.env.LOGIN_WINDOW_MS || 10 * 60 * 1000);
-const LOCK_MS = Number(process.env.LOGIN_LOCK_MS || 15 * 60 * 1000);
+const LOCK_MS = Number(process.env.LOGIN_LOCK_MS || 5 * 60 * 1000);
 
 const attempts = new Map();
 
 const getClientKey = (req) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
-  return `${getClientIp(req)}:${email}`;
+  if (email) return `${getClientIp(req)}:${email}`;
+  const token = String(req.params?.token || "").trim();
+  if (token) return `${getClientIp(req)}:magic:${token.slice(0, 16)}`;
+  return `${getClientIp(req)}:anon`;
 };
 
 const getRetryAfterSeconds = (until) => {
   const msRemaining = Math.max(0, until - Date.now());
   return Math.max(1, Math.ceil(msRemaining / 1000));
+};
+
+export const loginLockMessage = (retryAfterSeconds) => {
+  const minutes = Math.max(1, Math.ceil(Number(retryAfterSeconds || 0) / 60));
+  return `Too many login attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+};
+
+export const rejectLockedLogin = (res) => {
+  const retryAfter = res.locals.loginRetryAfter || 60;
+  return sendError(res, 429, loginLockMessage(retryAfter), {
+    code: "LOGIN_RATE_LIMITED",
+    retryAfter,
+  });
 };
 
 export const loginRateLimit = (req, res, next) => {
@@ -33,11 +49,11 @@ export const loginRateLimit = (req, res, next) => {
   }
 
   if (record.lockedUntil && record.lockedUntil > now) {
-    const retryAfter = getRetryAfterSeconds(record.lockedUntil);
-    return sendError(res, 429, "Too many login attempts. Try again later.", {
-      code: "LOGIN_RATE_LIMITED",
-      retryAfter,
-    });
+    // Keep checking credentials so a correct password can unlock the account.
+    res.locals.loginRateLimitKey = key;
+    res.locals.loginRateLimited = true;
+    res.locals.loginRetryAfter = getRetryAfterSeconds(record.lockedUntil);
+    return next();
   }
 
   if (now - record.firstAttemptAt > WINDOW_MS) {
@@ -53,6 +69,10 @@ export const recordLoginFailure = (key) => {
 
   const now = Date.now();
   const current = attempts.get(key);
+
+  if (current?.lockedUntil && current.lockedUntil > now) {
+    return;
+  }
 
   if (!current || now - current.firstAttemptAt > WINDOW_MS) {
     attempts.set(key, {
@@ -73,4 +93,4 @@ export const recordLoginFailure = (key) => {
 export const clearLoginFailures = (key) => {
   if (!key) return;
   attempts.delete(key);
-};  
+};

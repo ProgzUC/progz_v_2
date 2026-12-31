@@ -343,7 +343,13 @@ const ViewBatch = () => {
           </h2>
           {batch.trainers && batch.trainers.length > 0 ? (
             <div className="trainers-list">
-              {batch.trainers.map((t, idx) => (
+              {batch.trainers.map((t, idx) => {
+                const trainerId = String(t.trainer?._id || t.trainer || "");
+                const cohost = (batch.meetCohosts || []).find(
+                  (row) => String(row.trainer?._id || row.trainer || "") === trainerId
+                );
+                const cohostReady = ["assigned", "already_assigned"].includes(cohost?.status);
+                return (
                 <div key={idx} className="trainer-item">
                   <div className="trainer-header">
                     <div className="trainer-avatar">
@@ -359,6 +365,9 @@ const ViewBatch = () => {
                         {t.isCurrent && (
                           <span className="current-badge">Current</span>
                         )}
+                        <span className="current-badge">
+                          {cohostReady ? "Meet co-host" : "Meet co-host pending"}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -378,7 +387,8 @@ const ViewBatch = () => {
                       </div>
                     )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p className="empty-message">No trainers assigned yet.</p>

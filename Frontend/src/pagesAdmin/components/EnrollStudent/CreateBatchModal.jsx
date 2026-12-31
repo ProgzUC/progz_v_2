@@ -398,6 +398,10 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
                             + Add trainer
                         </button>
                     </div>
+                    <p className="batch-empty">
+                        Every assigned trainer joins this batch Meet as a co-host with their login email.
+                        Class recordings are saved to the topic taught in that session.
+                    </p>
 
                     {batchData.trainers.map((t, index) => (
                         <div key={index} className="batch-trainer-card">

@@ -21,6 +21,17 @@ async function populateSession(sessionId) {
         .populate("attendance.student", "name email");
 }
 
+async function trainerCanControlSession(session, userId) {
+    if (String(session?.trainer?._id || session?.trainer || "") === String(userId)) {
+        return true;
+    }
+    const batchId = session?.batch?._id || session?.batch;
+    const batch = await Batch.findById(batchId).select("trainers").lean();
+    return (batch?.trainers || []).some(
+        (entry) => String(entry.trainer?._id || entry.trainer || "") === String(userId)
+    );
+}
+
 function computeJoinStatus(startTime, joinedAt) {
     const graceMs = LATE_GRACE_MINUTES * 60 * 1000;
     const diff = new Date(joinedAt) - new Date(startTime);
@@ -351,7 +362,7 @@ export async function updateSessionTopic(req, res) {
         if (!session) {
             return res.status(404).json({ message: "Class session not found" });
         }
-        if (String(session.trainer) !== String(req.user.id)) {
+        if (!(await trainerCanControlSession(session, req.user.id))) {
             return res.status(403).json({ message: "Not authorized to modify this session" });
         }
         if (session.endTime) {
@@ -389,8 +400,8 @@ export async function markAttendance(req, res) {
             return res.status(404).json({ message: "Class session not found" });
         }
 
-        // Verify trainer owns this session
-        if (String(session.trainer) !== String(req.user.id)) {
+        // Any trainer assigned to the batch can mark attendance
+        if (!(await trainerCanControlSession(session, req.user.id))) {
             return res.status(403).json({ message: "Not authorized to modify this session" });
         }
 
@@ -438,8 +449,8 @@ export async function endClass(req, res) {
             return res.status(404).json({ message: "Class session not found" });
         }
 
-        // Verify trainer owns this session
-        if (String(session.trainer) !== String(req.user.id)) {
+        // Any trainer assigned to the batch can end the class and save the topic recording
+        if (!(await trainerCanControlSession(session, req.user.id))) {
             return res.status(403).json({ message: "Not authorized to modify this session" });
         }
 
