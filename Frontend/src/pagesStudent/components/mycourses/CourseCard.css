@@ -1257,7 +1257,7 @@
 
 .mc-courses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
     gap: 18px;
 }
 
@@ -1410,12 +1410,12 @@
 @media (max-width: 768px) {
     .mc-grid-container,
     .mc-detail-shell {
-        padding-left: 0;
-        padding-right: 0;
+        padding-left: 16px;
+        padding-right: 16px;
     }
 
     .mc-courses-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -1608,10 +1608,20 @@
 
 @media (max-width: 900px) {
     .mc-days-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .mc-days-player {
         position: static;
+    }
+}
+
+@media (max-width: 480px) {
+    .student-mycourses-page .curriculum-header-row {
+        flex-wrap: wrap;
+    }
+
+    .student-mycourses-page .curriculum-stats {
+        white-space: normal;
     }
 }

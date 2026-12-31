@@ -453,7 +453,7 @@
 
 .admin-overview-page .ov-live-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 12px;
   margin-bottom: 14px;
 }
@@ -1089,11 +1089,11 @@
   }
 
   .admin-overview-page .today-classes-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .admin-overview-page .today-classes-list li {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
 
@@ -1118,7 +1118,7 @@
   .admin-overview-page .stats-row,
   .admin-overview-page .charts-row,
   .admin-overview-page .tables-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .admin-overview-page .date-chip {

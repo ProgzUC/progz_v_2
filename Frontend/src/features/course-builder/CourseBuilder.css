@@ -889,7 +889,7 @@
   }
 
   .input-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .module-title-row input {
@@ -1199,4 +1199,26 @@
 
 .lightbox-close:hover {
   color: var(--color-primary);
+}
+
+@media (max-width: 600px) {
+  /* Title first, action icons on their own row: both fit without clipping */
+  .module-header-wrapper {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  .module-header-wrapper .module-content {
+    flex: 1 1 calc(100% - 90px);
+    min-width: 0;
+  }
+
+  .module-title-row input {
+    flex: 1 1 100%;
+  }
+
+  .module-header-wrapper .section-actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
 }

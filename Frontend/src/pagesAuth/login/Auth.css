@@ -397,6 +397,9 @@ body:has(.auth-page-layout) {
     width: 100%;
     max-width: 100%;
     padding: 30px;
+    /* Keep the whole form reachable on short screens (landscape, keyboard open) */
+    justify-content: safe center;
+    overflow-y: auto;
   }
 
   .auth-right {
@@ -416,13 +419,18 @@ body:has(.auth-page-layout) {
     max-width: 100%;
   }
 
-  .auth-left input,
-  .auth-left button {
-    width: 100%;
+  /* Never stretch every button here: the eye button sits inside the password
+     field, and at full width it covers the input and blocks typing. */
+  .auth-left .login-btn,
+  .auth-left .forgot-btn,
+  .auth-left .back-link {
+    min-height: 44px;
   }
 
-  .auth-left button {
-    min-height: 44px;
+  .auth-left .input-wrapper .eye-icon {
+    width: 44px;
+    height: 44px;
+    margin: -10px -8px -10px 4px;
   }
 }
 
@@ -538,4 +546,12 @@ body:has(.auth-page-layout) {
 
 .privacy-page-layout > .container {
   flex: 1;
+}
+
+/* Declared after the base .auth-subtitle rule so it applies on phones */
+@media (max-width: 640px) {
+  .auth-subtitle {
+    margin-top: -12px;
+    margin-bottom: 20px;
+  }
 }

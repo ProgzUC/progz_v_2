@@ -127,7 +127,7 @@
 
 @media (max-width: 560px) {
     .trainer-dash-stats {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .trainer-dash-hero-copy {

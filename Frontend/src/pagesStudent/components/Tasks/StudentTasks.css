@@ -539,7 +539,7 @@
   .detail-grid,
   .task-meta-dl,
   .today-tasks-strip ul {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .st-task-card {
@@ -552,5 +552,16 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
+  }
+}
+
+@media (max-width: 1148px) {
+  .student-tasks-hero {
+    padding: 0 16px;
+  }
+
+  .student-tasks-page .detail-grid {
+    margin-left: 16px;
+    margin-right: 16px;
   }
 }

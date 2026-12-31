@@ -143,3 +143,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Tablets and phones: size columns to their content so text never runs into the
+   next column. The surrounding wrapper scrolls sideways. */
+@media (max-width: 1024px) {
+  .layout .admin-data-table,
+  .layout .report-table,
+  .layout .sync-history-table,
+  .layout .monitor-table,
+  .layout .or-table {
+    table-layout: auto !important;
+  }
+}

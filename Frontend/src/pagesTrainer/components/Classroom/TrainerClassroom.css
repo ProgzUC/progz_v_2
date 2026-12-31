@@ -33,7 +33,7 @@
 
 /* Extension mode: Meet outside; tools as floating icons + panel */
 .trainer-classroom.tc-ext-mode {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   padding-right: 72px;
   background:
     radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, var(--tc-accent) 8%, transparent), transparent),
@@ -995,7 +995,7 @@
 @media (max-width: 900px) {
   .trainer-classroom,
   .trainer-classroom.topics-collapsed {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 100dvh;
     margin-top: 0;
   }
@@ -1027,7 +1027,7 @@
   }
 
   .tc-session-meta {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tc-panel-stack {
@@ -1084,7 +1084,7 @@
   }
 
   .trainer-classroom.tc-ext-mode.topics-open {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tc-ext-dock {

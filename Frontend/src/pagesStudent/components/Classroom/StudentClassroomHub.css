@@ -71,7 +71,7 @@
 
 .sc-hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 18px;
 }
 
@@ -263,11 +263,18 @@
   }
 
   .sc-hub-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sc-completed-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .sc-class-card-actions .sc-btn {
+    padding: 0 10px;
+    white-space: nowrap;
   }
 }

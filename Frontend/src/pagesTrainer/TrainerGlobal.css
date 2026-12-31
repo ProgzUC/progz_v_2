@@ -382,9 +382,13 @@
     }
 
     .trainer-app table,
-    .trainer-app .students-table,
     .trainer-app .attendance-history-table {
         min-width: 560px;
+    }
+
+    /* Shown as stacked cards on phones, so it must fit the screen */
+    .trainer-app .students-table {
+        min-width: 0;
     }
 }
 

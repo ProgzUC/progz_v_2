@@ -274,11 +274,18 @@
 
   .tdr-kpis,
   .tdr-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tdr-kpis article,
   .tdr-kpis article:last-child {
     border: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 900px) {
+  /* The hero stacks here, so the 260px basis would become empty height */
+  .tdr-hero > div {
+    flex: 0 0 auto;
   }
 }

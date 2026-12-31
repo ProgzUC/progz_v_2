@@ -518,10 +518,12 @@
 
   .course-builder-main {
     margin-left: 0;
+    align-self: stretch;
+    max-width: 100%;
   }
 
   .course-builder-page .input-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .step-header,

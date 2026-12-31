@@ -686,13 +686,13 @@
 /* Responsive Design */
 @media (max-width: 900px) {
     .attendance-dashboard-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 768px) {
     .attendance-summary-cards {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .session-header {

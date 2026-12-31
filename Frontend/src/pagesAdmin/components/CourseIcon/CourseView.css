@@ -606,3 +606,9 @@
     border-radius: 12px;
   }
 }
+
+@media (max-width: 768px) {
+  .course-view-page .cv-hero-left {
+    flex: 0 0 auto;
+  }
+}

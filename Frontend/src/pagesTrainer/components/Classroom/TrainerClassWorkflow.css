@@ -652,7 +652,7 @@
 
 @media (max-width: 900px) {
   .tcw-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tcw-side {
@@ -660,7 +660,7 @@
   }
 
   .tcw-summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

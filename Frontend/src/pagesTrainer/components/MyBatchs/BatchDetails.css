@@ -930,7 +930,7 @@
 
 @media (max-width: 768px) {
     .stats-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .header-title {
@@ -1047,4 +1047,17 @@
 
 .attendance-tab-content {
     margin-top: var(--trainer-spacing-md);
+}
+
+@media (max-width: 768px) {
+  .details-header-actions,
+  .today-class-chip {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .students-table td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }

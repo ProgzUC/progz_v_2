@@ -610,7 +610,7 @@
 
 @media (max-width: 980px) {
   .cv-hero-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cv-hero-top {

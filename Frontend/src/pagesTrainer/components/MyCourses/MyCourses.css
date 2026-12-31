@@ -296,7 +296,7 @@
 /* ========== Course grid ========== */
 .trainer-myCourses .trainer-courses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 22px;
 }
 
@@ -864,16 +864,16 @@
   }
 
   .trainer-myCourses .tc-statbar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .trainer-myCourses .trainer-stats-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
   .trainer-myCourses .trainer-courses-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 

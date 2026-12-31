@@ -696,7 +696,7 @@
 
 @media screen and (max-width: 900px) {
   .admin-enroll-students-page .grid-select-group {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

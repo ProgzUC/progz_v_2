@@ -375,10 +375,17 @@
 
 @media (max-width: 900px) {
   .or-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .or-page {
     padding: 18px 16px 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Keep columns readable; .or-table-wrap scrolls sideways */
+  .or-table {
+    min-width: 640px;
   }
 }

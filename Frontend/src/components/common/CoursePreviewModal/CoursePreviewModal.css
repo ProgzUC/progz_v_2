@@ -348,7 +348,7 @@
 
 @media (max-width: 800px) {
   .course-preview-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .course-preview-panel:not(.course-preview-panel--student) {

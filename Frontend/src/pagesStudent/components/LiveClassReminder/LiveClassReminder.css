@@ -475,3 +475,11 @@ html.dark-mode .live-reminder-pill {
     min-width: 0;
   }
 }
+
+/* Let the end of the page scroll clear of the floating card */
+@media (max-width: 768px) {
+  .student-shell:has(.live-class-popup-card) .student-main-content,
+  .trainer-shell:has(.live-class-popup-card) .main-content {
+    padding-bottom: calc(220px + env(safe-area-inset-bottom, 0px));
+  }
+}

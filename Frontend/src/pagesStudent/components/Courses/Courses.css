@@ -293,7 +293,7 @@
     align-items: flex-start;
   }
 
-  .home-course-grid { grid-template-columns: 1fr; }
+  .home-course-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

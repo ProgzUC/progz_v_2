@@ -456,3 +456,15 @@
     min-width: 600px;
   }
 }
+
+/* Phones: the account menu sits in the top bar, so the heading needs no
+   reserved space, and the stacked search box must keep its own height. */
+@media screen and (max-width: 768px) {
+  .admin-recycle-bin-page .page-hero {
+    padding-right: 0;
+  }
+
+  .admin-recycle-bin-page .search-box {
+    flex: 0 0 auto;
+  }
+}

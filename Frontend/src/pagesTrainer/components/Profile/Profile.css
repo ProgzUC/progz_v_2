@@ -497,7 +497,7 @@
 
 .profile-pref-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 1rem;
 }
 
@@ -756,6 +756,7 @@
 
 .profile-main {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -769,7 +770,7 @@
 
 .form-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
 }
 
@@ -890,7 +891,7 @@
     }
 
     .profile-info-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
     }
 
@@ -904,7 +905,7 @@
     }
 
     .form-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

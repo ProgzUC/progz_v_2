@@ -505,3 +505,30 @@
     min-width: 640px;
   }
 }
+
+/* Phones: the account menu sits in the top bar, so the heading needs no
+   reserved space, and the stacked search box must keep its own height. */
+@media screen and (max-width: 768px) {
+  .admin-instructors-page .page-hero {
+    padding-right: 0;
+  }
+
+  .admin-instructors-page .search-box {
+    flex: 0 0 auto;
+  }
+}
+
+/* Long names and emails wrap inside their own column instead of overlapping the next one */
+.admin-instructors-page .data-table tbody td:nth-child(2),
+.admin-instructors-page .data-table tbody td:nth-child(3) {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.admin-instructors-page .person-chip {
+  max-width: 100%;
+}
+
+.admin-instructors-page .person-avatar {
+  flex-shrink: 0;
+}

@@ -267,7 +267,7 @@
 /* ================== FILE ITEMS ================== */
 .file-row {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   /* Stack on mobile */
   gap: 15px;
   width: 100%;
@@ -522,7 +522,7 @@
   }
 
   .file-row {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     gap: 15px;
   }
 }
@@ -564,7 +564,7 @@
   }
 
   .file-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
@@ -585,4 +585,14 @@
     font-size: 12px;
     margin-bottom: 10px;
   }
+}
+
+/* Let the text column shrink so long file names end in "…" and the download
+   button stays on screen */
+.file-left > div {
+  min-width: 0;
+}
+
+.file-left > svg {
+  flex-shrink: 0;
 }

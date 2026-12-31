@@ -278,7 +278,7 @@
 
 .view-batch-page .info-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     gap: 20px;
 }
 
@@ -548,7 +548,7 @@
 /* Students */
 .view-batch-page .students-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
 
     gap: 16px;
 }
@@ -654,11 +654,11 @@
     }
 
     .view-batch-page .info-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .view-batch-page .students-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .view-batch-page .module-header {
@@ -700,4 +700,12 @@
         flex: 1 1 auto;
         min-width: 0;
     }
+}
+
+.view-batch-page .trainer-avatar {
+    flex-shrink: 0;
+}
+
+.view-batch-page .trainer-meta {
+    flex-wrap: wrap;
 }

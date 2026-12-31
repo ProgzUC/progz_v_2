@@ -376,7 +376,7 @@
 
 .sb-batch-card__actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: auto;
   padding-top: 4px;
@@ -414,11 +414,11 @@
 
 @media (max-width: 720px) {
   .sb-statbar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sb-batches-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sb-filters {

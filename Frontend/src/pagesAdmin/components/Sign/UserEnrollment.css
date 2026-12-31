@@ -562,7 +562,7 @@ textarea.form-control {
   }
 
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     /* Stack fields */
   }
 
@@ -664,5 +664,42 @@ textarea.form-control {
     font-weight: 600;
     font-size: 14px !important;
     max-width: 130px;
+  }
+}
+
+/* Horizontal stepper on tablets and phones: three equal steps joined by one line */
+@media (max-width: 1024px) {
+  .user-enrollment-page .steps-container {
+    gap: 0 !important;
+    overflow: visible;
+  }
+
+  .user-enrollment-page .step-item {
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+    padding: 0 4px;
+  }
+
+  .user-enrollment-page .step-item::before,
+  .user-enrollment-page .step-item::after,
+  .user-enrollment-page .step-item .step-indicator::after,
+  .user-enrollment-page .step-item:last-child .step-line {
+    display: none !important;
+  }
+
+  .user-enrollment-page .step-line {
+    position: absolute !important;
+    top: 21px !important;
+    left: calc(50% + 28px) !important;
+    width: calc(100% - 56px) !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .user-enrollment-page .step-label {
+    font-size: 12px;
+    line-height: 1.3;
   }
 }

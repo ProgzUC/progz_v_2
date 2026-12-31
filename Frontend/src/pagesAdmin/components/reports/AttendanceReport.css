@@ -436,7 +436,7 @@
 
 @media (max-width: 640px) {
   .admin-attendance-page .report-overview {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .admin-attendance-page .overview-stat {

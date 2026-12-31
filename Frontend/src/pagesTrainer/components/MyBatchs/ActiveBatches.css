@@ -90,7 +90,7 @@
 
 .trainer-active-batches-page .batches-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
   align-items: stretch;
 }
@@ -375,7 +375,7 @@
 
   .trainer-active-batches-page .batches-grid,
   .tb-statbar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .trainer-active-batches-page .batch-card__head {

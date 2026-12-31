@@ -139,3 +139,17 @@
     padding: 16px 14px 32px;
   }
 }
+
+/* The My Courses page hides .right-section on small screens until a course is
+   picked. The preview has no such list, so its content must always show. */
+.student-course-preview-view.student-mycourses-page:not(.mobile-show-details) .right-section {
+  display: block;
+}
+
+@media (max-width: 800px) {
+  .student-course-preview-view.student-mycourses-page .right-section {
+    height: 100%;
+    overflow-y: auto;
+    padding: 16px 14px 32px !important;
+  }
+}
