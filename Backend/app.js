@@ -25,7 +25,7 @@ import googleOAuthRoutes from "./routes/googleOAuthRoutes.js";
 import { requestLogger } from "./middlewares/loggingMiddleware.js";
 import { monitorMiddleware } from "./middlewares/monitorMiddleware.js";
 import { errorHandler } from "./middlewares/errorMiddleware.js";
-import { globalApiRateLimit } from "./middlewares/rateLimit.js";
+import { globalApiRateLimit, userApiRateLimit } from "./middlewares/rateLimit.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -80,6 +80,7 @@ export function createApp() {
   app.use(express.json({ limit: jsonBodyLimit }));
   app.use(express.urlencoded({ extended: false, limit: jsonBodyLimit }));
   app.use(globalApiRateLimit);
+  app.use(userApiRateLimit);
   app.use(monitorMiddleware);
   app.use(requestLogger);
   app.use(express.static(path.join(__dirname, "public")));
