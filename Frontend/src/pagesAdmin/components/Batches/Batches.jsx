@@ -172,9 +172,8 @@ const Batches = () => {
 
   const handleDelete = async (batch) => {
     const ok = await confirmDelete(
-      `Delete ${batch.name}?`,
-      "It moves to the Recycle bin and you can restore it for 15 days.",
-      "Delete batch"
+      "Delete Batch?",
+      `Are you sure you want to delete "${batch.name}"? This action cannot be undone.`
     );
     if (!ok) return;
     deleteBatchMutation(batch._id || batch.id);
@@ -185,10 +184,11 @@ const Batches = () => {
     if (ids.length === 0) return;
 
     const ok = await confirmAction({
-      title: `Delete ${ids.length} ${ids.length === 1 ? "batch" : "batches"}?`,
-      text: "You can restore them from the Recycle bin for 15 days.",
-      tone: "danger",
-      confirmButtonText: "Delete",
+      title: "Delete selected batches?",
+      text: `${ids.length} batch(es) will be moved to recycle bin.`,
+      icon: "warning",
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Yes, delete all",
     });
     if (!ok) return;
 
@@ -204,11 +204,11 @@ const Batches = () => {
     setIsBulkProcessing(false);
 
     if (failCount === 0) {
-      showSuccess(`${successCount} ${successCount === 1 ? "batch" : "batches"} moved to the Recycle bin`);
+      showSuccess(`${successCount} batch(es) deleted successfully.`);
     } else if (successCount > 0) {
-      showWarning(`${successCount} done, ${failCount} could not be changed. Try those again.`);
+      showWarning(`${successCount} succeeded, ${failCount} failed.`);
     } else {
-      showError(`${successCount} done, ${failCount} could not be changed. Try those again.`);
+      showError(`${successCount} succeeded, ${failCount} failed.`);
     }
   };
 
@@ -243,9 +243,9 @@ const Batches = () => {
   };
 
   return (
-    <div className="pz-frame admin-batches-page">
+    <div className="admin-batches-page">
       <header className="page-hero">
-        <h1 className="page-title">Batches</h1>
+        <h1 className="page-title">Batch management</h1>
         <p className="page-subtitle">
           Create batches, assign instructors and track enrolled students.
         </p>
@@ -386,7 +386,7 @@ const Batches = () => {
                     <th scope="col">Batch</th>
                     <th scope="col">Course</th>
                     <th scope="col">Instructors</th>
-                    <th scope="col">Start date</th>
+                    <th scope="col">Start Date</th>
                     <th scope="col">Students</th>
                     <th scope="col">Status</th>
                     <th scope="col">Actions</th>
@@ -525,7 +525,7 @@ const Batches = () => {
             <strong>Status:</strong> {selectedBatch.status}
           </p>
           <p>
-            <strong>Start date:</strong>{" "}
+            <strong>Start Date:</strong>{" "}
             {selectedBatch.startDate
               ? new Date(selectedBatch.startDate).toLocaleDateString()
               : "N/A"}

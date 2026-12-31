@@ -107,7 +107,7 @@ export default function TrainerAnnouncePanel({ batchId, students = [] }) {
       showSuccess(result?.message || "Students have been notified.");
       await loadItems();
     } catch (err) {
-      showError(err.response?.data?.message || err.message || "Couldn't publish the announcement. Try again.");
+      showError(err.response?.data?.message || err.message || "Failed to publish announcement");
     } finally {
       setSending(false);
     }
@@ -119,16 +119,16 @@ export default function TrainerAnnouncePanel({ batchId, students = [] }) {
       showSuccess(result?.message || "Announcement updated.");
       await loadItems();
     } catch (err) {
-      showError(err.response?.data?.message || "Couldn't update the announcement. Try again.");
+      showError(err.response?.data?.message || "Failed to update announcement");
     }
   };
 
   const removeItem = async (item) => {
     const ok = await confirmAction({
       title: "Delete announcement?",
-      text: "Students will no longer see it.",
-      tone: "danger",
-      confirmButtonText: "Delete announcement",
+      text: "Students will no longer see this notice on the portal.",
+      confirmButtonText: "Delete",
+      confirmButtonColor: "#DC2626",
     });
     if (!ok) return;
 
@@ -137,7 +137,7 @@ export default function TrainerAnnouncePanel({ batchId, students = [] }) {
       showSuccess("Announcement deleted.");
       await loadItems();
     } catch (err) {
-      showError(err.response?.data?.message || "Couldn't delete the announcement. Try again.");
+      showError(err.response?.data?.message || "Failed to delete announcement");
     }
   };
 

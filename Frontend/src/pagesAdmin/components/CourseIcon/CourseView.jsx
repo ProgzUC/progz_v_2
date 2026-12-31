@@ -38,7 +38,7 @@ const CourseView = () => {
     expandedSection !== null && activeModule ? activeModule.sections?.[expandedSection] : null;
 
   return (
-    <div className="pz-frame course-view-page">
+    <div className="course-view-page">
       <div className="cv-shell">
         <button type="button" className="cv-back-link" onClick={() => navigate(-1)}>
           <BiChevronLeft aria-hidden="true" />

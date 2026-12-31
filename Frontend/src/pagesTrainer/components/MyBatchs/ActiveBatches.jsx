@@ -8,7 +8,6 @@ import Loader from "../../../components/common/Loader/Loader";
 import TrainerStatus from '../TrainerStatus';
 import { formatNextClass } from "../../../pagesStudent/utils/formatNextClass";
 import { BiVideo } from "react-icons/bi";
-import { formatTimingText } from "../../../pagesStudent/utils/formatNextClass";
 
 function initials(name = "") {
   const parts = String(name).trim().split(/[\s-_]+/).filter(Boolean);
@@ -61,7 +60,7 @@ const ActiveBatches = () => {
     const title = batch.courseName || batch.batchName;
     const date = formatDate(batch.startDate);
     const duration = batch.duration || calculateDuration(batch.startDate, batch.endDate);
-    const timing = formatTimingText(batch.timing);
+    const timing = batch.timing || null;
     const students = Number(batch.studentsCount);
     const pct = Number(batch.completionPercentage);
     const hasProgress = Number.isFinite(pct);
@@ -100,7 +99,7 @@ const ActiveBatches = () => {
           </div>
           <div className="batch-card__row">
             <span className="batch-card__icon"><BsHourglassSplit /></span>
-            <span>{/^\d+$/.test(duration) ? `${duration} hours` : duration || "—"}</span>
+            <span>{duration || "—"}</span>
           </div>
           <div className="batch-card__row">
             <span className="batch-card__icon"><HiOutlineClock /></span>
@@ -110,7 +109,7 @@ const ActiveBatches = () => {
             <div className="batch-card__row batch-card__row--next">
               <span className="batch-card__icon"><BiVideo /></span>
               <span>
-                Next class{" "}
+                Next class ·{" "}
                 {formatNextClass(
                   batch.nextClassAt,
                   batch.classTiming,
@@ -164,10 +163,11 @@ const ActiveBatches = () => {
         <article><strong>{activeBatches.length}</strong><span>Active batches</span></article>
         <article><strong>{completedBatches.length}</strong><span>Completed</span></article>
         <article><strong>{studentTotal}</strong><span>Students</span></article>
-        <article><strong>{avgProgress}%</strong><span>Average progress</span></article>
+        <article><strong>{avgProgress}%</strong><span>Avg. progress</span></article>
       </div>
 
       <div className="tb-section-head">
+        <p>Live now</p>
         <h2>Active batches</h2>
       </div>
       {renderGrid(activeBatches, {
@@ -176,6 +176,7 @@ const ActiveBatches = () => {
       })}
 
       <div className="tb-section-head tb-section-head--spaced">
+        <p>Finished</p>
         <h2>Completed batches</h2>
       </div>
       {renderGrid(completedBatches, {

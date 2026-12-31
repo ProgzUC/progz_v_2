@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(6, 24, 18, 0.56);
+  background: rgba(15, 23, 42, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15,9 +15,9 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
 }
 
@@ -26,14 +26,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px 12px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #eef2f7;
 }
 
 .assign-task-kicker {
   margin: 0 0 4px;
-  font-size: 0.8125rem;
+  font-size: 0.72rem;
   font-weight: 750;
-  color: var(--color-primary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #059669;
 }
 
 .assign-task-header h2 {
@@ -47,7 +49,7 @@
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .assign-task-body {
@@ -65,17 +67,17 @@
   flex-direction: column;
   gap: 6px;
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: #475569;
 }
 
 .assign-field input,
 .assign-field textarea {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
   padding: 10px 12px;
   font: inherit;
-  color: var(--color-text);
-  background: var(--color-surface);
+  color: #0f172a;
+  background: #fff;
 }
 
 .assign-grid-2 {
@@ -101,14 +103,14 @@
 .assign-file-list button {
   border: none;
   background: none;
-  color: var(--color-error);
+  color: #b91c1c;
   cursor: pointer;
   font-weight: 600;
 }
 
 .assign-students {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid #eef2f7;
+  border-radius: 12px;
   padding: 12px;
 }
 
@@ -133,13 +135,13 @@
   align-items: flex-start;
   gap: 8px;
   font-size: 13px;
-  color: var(--color-text);
+  color: #0f172a;
   cursor: pointer;
 }
 
 .assign-check small {
   display: block;
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .assign-task-footer {
@@ -147,8 +149,8 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 14px 20px 18px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-top: 1px solid #eef2f7;
+  background: #fff;
   flex-shrink: 0;
   position: sticky;
   bottom: 0;
@@ -157,20 +159,20 @@
 
 .assign-task-footer .btn-ghost,
 .assign-task-footer .btn-primary {
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 10px 16px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .assign-task-footer .btn-ghost {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border: 1px solid #e2e8f0;
+  background: #fff;
 }
 
 .assign-task-footer .btn-primary {
   border: none;
-  background: var(--color-primary);
+  background: #10a879;
   color: #fff;
 }
 
@@ -181,6 +183,6 @@
 
 @media (max-width: 640px) {
   .assign-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

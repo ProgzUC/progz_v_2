@@ -11,9 +11,9 @@
   margin-bottom: 14px;
   padding: 8px 12px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: #475569;
   font: inherit;
   font-size: 0.9rem;
   font-weight: 650;
@@ -21,8 +21,8 @@
 }
 
 .ep-back:hover {
-  background: var(--color-bg-muted);
-  color: var(--color-primary);
+  background: #f1f5f9;
+  color: #0f766e;
 }
 
 .ep-shell {
@@ -37,9 +37,10 @@
   justify-content: space-between;
   gap: 16px;
   padding: 20px 22px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(236, 253, 245, 0.85), #fff 70%);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
@@ -53,36 +54,39 @@
 .ep-avatar {
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--color-surface-dark);
+  background: linear-gradient(145deg, #0b3d2e, #10a879);
   color: #fff;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .ep-kicker {
   margin: 0 0 4px;
-  font-size: 0.8125rem;
+  font-size: 0.72rem;
   font-weight: 750;
-  color: var(--color-primary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #059669;
 }
 
 .ep-hero-copy h1 {
   margin: 0;
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-text);
+  color: #0f172a;
   line-height: 1.25;
 }
 
 .ep-email {
   margin: 4px 0 0;
-  color: var(--color-text-secondary);
+  color: #64748b;
   font-size: 0.9rem;
 }
 
@@ -100,7 +104,7 @@
   gap: 8px;
   min-height: 40px;
   padding: 0 16px;
-  border-radius: var(--radius-sm);
+  border-radius: 11px;
   border: 1px solid transparent;
   font: inherit;
   font-size: 0.88rem;
@@ -110,7 +114,7 @@
 }
 
 .ep-btn-primary {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, #0b3d2e, #10a879);
   color: #fff;
   box-shadow: 0 8px 16px rgba(16, 168, 121, 0.2);
 }
@@ -120,27 +124,27 @@
 }
 
 .ep-btn-ghost {
-  background: var(--color-surface);
-  border-color: var(--color-border);
-  color: var(--color-text);
+  background: #fff;
+  border-color: #dbe3ee;
+  color: #334155;
 }
 
 .ep-btn-ghost:hover {
-  border-color: var(--color-border-strong);
+  border-color: #94a3b8;
 }
 
 .ep-card {
   padding: 18px 20px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
 }
 
 .ep-card h2 {
   margin: 0 0 14px;
   font-size: 0.95rem;
   font-weight: 750;
-  color: var(--color-text);
+  color: #0f172a;
 }
 
 .ep-grid {
@@ -161,13 +165,13 @@
 }
 
 .ep-field label {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 650;
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .ep-req {
-  color: var(--color-error);
+  color: #dc2626;
   margin-left: 3px;
 }
 
@@ -175,10 +179,10 @@
   width: 100%;
   min-height: 42px;
   padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-muted);
-  color: var(--color-text);
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #0f172a;
   font: inherit;
   font-size: 0.92rem;
   outline: none;
@@ -186,8 +190,8 @@
 }
 
 .ep-input.is-edit {
-  background: var(--color-surface);
-  border-color: var(--color-border-strong);
+  background: #fff;
+  border-color: #cbd5e1;
 }
 
 .ep-input[type="date"] {
@@ -198,18 +202,18 @@
 .ep-input[type="date"]:disabled {
   cursor: default;
   opacity: 1;
-  color: var(--color-text);
+  color: #0f172a;
 }
 
 .ep-input:focus {
-  border-color: var(--color-primary);
+  border-color: #10a879;
   box-shadow: 0 0 0 3px rgba(16, 168, 121, 0.12);
-  background: var(--color-surface);
+  background: #fff;
 }
 
 .ep-input.is-error {
-  border-color: var(--color-error);
-  background: var(--color-error-bg);
+  border-color: #ef4444;
+  background: #fff8f8;
 }
 
 .ep-password-wrap {
@@ -231,9 +235,9 @@
   width: 32px;
   height: 32px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: #64748b;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -243,8 +247,8 @@
 }
 
 .ep-password-toggle:hover {
-  color: var(--color-primary);
-  background: var(--color-bg-muted);
+  color: #0f766e;
+  background: #f1f5f9;
 }
 
 .ep-textarea {
@@ -254,8 +258,8 @@
 }
 
 .ep-error {
-  color: var(--color-error);
-  font-size: 0.8125rem;
+  color: #dc2626;
+  font-size: 0.74rem;
 }
 
 .ep-role-row {
@@ -268,9 +272,9 @@
   min-height: 38px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-muted);
-  color: var(--color-text-secondary);
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
   font: inherit;
   font-size: 0.88rem;
   font-weight: 700;
@@ -283,13 +287,13 @@
 }
 
 .ep-role.is-active {
-  background: var(--color-success-bg);
-  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
-  color: var(--color-primary);
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #047857;
 }
 
 .ep-role:not(:disabled):hover {
-  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  border-color: #a7f3d0;
 }
 
 .ep-check-row {
@@ -297,7 +301,7 @@
   align-items: flex-start;
   gap: 10px;
   font-size: 14px;
-  color: var(--color-text);
+  color: #334155;
   cursor: pointer;
 }
 
@@ -312,11 +316,11 @@
 }
 
 .ep-perm-status.is-on {
-  color: var(--color-primary);
+  color: #047857;
 }
 
 .ep-perm-status.is-off {
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .ep-sticky-actions {
@@ -343,6 +347,6 @@
   }
 
   .ep-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

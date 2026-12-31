@@ -1,50 +1,52 @@
 import React, { useState } from 'react';
-
-const ROLES = [
-    { id: 'student', label: 'Student', hint: 'I want to learn a course' },
-    { id: 'trainer', label: 'Trainer', hint: 'I teach classes' },
-];
+import './Role.css';
 
 const Role = ({ onNext, onCancel, initialRole = null }) => {
     const [selectedRole, setSelectedRole] = useState(initialRole);
+
+    const roles = [
+        { id: 'trainer', label: 'trainer' },
+        { id: 'student', label: 'Student' }
+    ];
+
     const [error, setError] = useState('');
 
-    const handleNext = (e) => {
-        e.preventDefault();
+    const handleNext = () => {
         if (!selectedRole) {
-            setError('Choose one to continue.');
+            setError('Please select a role to proceed');
             return;
         }
         onNext(selectedRole);
     };
 
     return (
-        <form className="auth-form" onSubmit={handleNext}>
-            <fieldset className="auth-roles">
-                <legend>I am a</legend>
-                {ROLES.map((role) => (
-                    <label key={role.id} className="auth-role">
-                        <input
-                            type="radio"
-                            name="role"
-                            value={role.id}
-                            checked={selectedRole === role.id}
-                            onChange={() => {
-                                setSelectedRole(role.id);
-                                setError('');
-                            }}
-                        />
-                        <b>{role.label}</b>
-                        <small>{role.hint}</small>
-                    </label>
+        <div className="role-container">
+            <h2 className="role-title">Role</h2>
+
+            <div className="role-selection-group">
+                {roles.map((role) => (
+                    <div
+                        key={role.id}
+                        className={`role-option ${selectedRole === role.id ? 'selected' : ''}`}
+                        onClick={() => {
+                            setSelectedRole(role.id);
+                            setError('');
+                        }}
+                    >
+                        <div className="radio-circle">
+                            <div className="radio-inner"></div>
+                        </div>
+                        <span className="role-label">{role.label}</span>
+                    </div>
                 ))}
-            </fieldset>
-            {error && <span className="pz-field-error" role="alert">{error}</span>}
-            <div className="auth-actions">
-                <button type="button" className="pz-btn" onClick={onCancel}>Back</button>
-                <button type="submit" className="pz-btn is-primary">Next</button>
             </div>
-        </form>
+            {error && <span className="error-message">{error}</span>}
+
+            <div className="button-group">
+                <button className="btn btn-cancel" onClick={onCancel}>Cancel</button>
+                <button className="btn btn-next" onClick={handleNext}>Next</button>
+            </div>
+        </div>
     );
 };
 

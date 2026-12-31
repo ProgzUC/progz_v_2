@@ -21,22 +21,24 @@
   flex-wrap: wrap;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   padding: 22px 24px;
   box-shadow: var(--shadow-xs);
 }
 
 .sc-hub-kicker {
   margin: 0 0 6px;
-  font-size: 0.8125rem;
+  font-size: 11.5px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--color-primary-bright);
 }
 
 .sc-hub-header h1 {
   margin: 0;
   font-size: 1.55rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
@@ -63,20 +65,20 @@
 .sc-hub-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   padding: 28px;
 }
 
 .sc-hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 18px;
 }
 
 .sc-class-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -86,6 +88,7 @@
 }
 
 .sc-class-card:hover {
+  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   border-color: var(--color-primary-muted);
 }
@@ -104,7 +107,7 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
@@ -115,7 +118,7 @@
 
 .sc-status-pill.is-upcoming {
   background: var(--color-info-bg);
-  color: var(--student-info, var(--color-info));
+  color: var(--student-info, #0369a1);
 }
 
 .sc-status-dot {
@@ -126,7 +129,7 @@
 }
 
 .sc-days-pill {
-  font-size: 0.8125rem;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--color-text-secondary);
   background: var(--color-bg);
@@ -138,7 +141,7 @@
 .sc-class-card-body h2 {
   margin: 0;
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-text);
 }
 
@@ -153,7 +156,7 @@
   flex-direction: column;
   gap: 7px;
   padding: 12px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--color-bg);
   border: 1px solid var(--color-border);
 }
@@ -184,7 +187,7 @@
   gap: 8px;
   min-height: 40px;
   padding: 0 16px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   font: inherit;
   font-size: 13.5px;
   font-weight: 700;
@@ -217,14 +220,14 @@
 .sc-completed-section {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   padding: 20px 22px;
 }
 
 .sc-completed-section h3 {
   margin: 0 0 12px;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .sc-completed-list {
@@ -239,7 +242,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--color-bg);
   border: 1px solid var(--color-border);
 }
@@ -250,7 +253,7 @@
 }
 
 .sc-completed-row span {
-  font-size: 0.8125rem;
+  font-size: 12.5px;
   color: var(--color-text-secondary);
 }
 
@@ -260,11 +263,18 @@
   }
 
   .sc-hub-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sc-completed-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .sc-class-card-actions .sc-btn {
+    padding: 0 10px;
+    white-space: nowrap;
   }
 }

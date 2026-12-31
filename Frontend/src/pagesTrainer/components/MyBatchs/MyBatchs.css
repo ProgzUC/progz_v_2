@@ -18,8 +18,10 @@
 
 .tb-page-head p {
     margin: 0 0 4px;
-    font-size: 0.8125rem;
+    font-size: 12px;
     font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-primary-bright);
 }
 
@@ -64,7 +66,7 @@
     margin: 0;
     color: var(--color-text);
     font-size: clamp(32px, 4vw, 48px);
-    font-weight: 700;
+    font-weight: 900;
     letter-spacing: -1.2px;
     line-height: 1.05;
 }
@@ -94,7 +96,7 @@
 
     .tb-hero {
         padding: 24px 20px;
-        border-radius: var(--radius-lg);
+        border-radius: 24px;
     }
 }
 

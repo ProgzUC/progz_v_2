@@ -28,7 +28,7 @@
   padding: 22px 24px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 20px;
   box-shadow: var(--shadow-sm);
   animation: mcRiseIn 0.7s ease both;
   display: flex;
@@ -70,7 +70,7 @@
   margin: 0;
   color: var(--color-text);
   font-size: clamp(22px, 2.4vw, 30px);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -92,8 +92,8 @@
   min-height: 48px;
   padding: 0 22px;
   border: none;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary);
+  border-radius: 14px;
+  background: var(--color-primary-gradient);
   color: var(--color-text-on-primary);
   font-weight: 700;
   font-size: 15px;
@@ -105,6 +105,7 @@
 }
 
 .trainer-myCourses .tc-create:hover {
+  transform: translateY(-2px);
   box-shadow: 0 10px 24px color-mix(in srgb, var(--color-primary-bright) 32%, transparent);
 }
 
@@ -124,7 +125,7 @@
   color: var(--color-text);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   animation: mcRiseIn 0.7s ease both;
 }
 
@@ -194,7 +195,7 @@
   gap: 14px;
   min-width: 0;
   border: 1px solid var(--mc-stat-border, var(--color-border));
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   position: relative;
   overflow: hidden;
@@ -220,6 +221,7 @@
 }
 
 .trainer-myCourses .stat-card:hover {
+  transform: translateY(-3px);
   box-shadow: 0 10px 28px rgba(11, 61, 46, 0.1);
   border-color: rgba(16, 168, 121, 0.35);
 }
@@ -231,7 +233,7 @@
 .trainer-myCourses .stat-icon-box {
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-sm);
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -245,23 +247,23 @@
 }
 
 .trainer-myCourses .stat-courses {
-  background: var(--color-bg-muted);
-  color: var(--color-primary);
+  background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+  color: #0B3D2E;
 }
 
 .trainer-myCourses .stat-sections {
-  background: var(--color-bg-muted);
-  color: var(--color-primary);
+  background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+  color: #0B3D2E;
 }
 
 .trainer-myCourses .stat-students {
-  background: var(--color-bg-muted);
-  color: var(--color-primary);
+  background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+  color: #065F46;
 }
 
 .trainer-myCourses .stat-published {
-  background: var(--color-bg-muted);
-  color: var(--color-primary);
+  background: linear-gradient(145deg, #f8fafc, #7DCBB0);
+  color: #0B3D2E;
 }
 
 .trainer-myCourses .stat-info {
@@ -281,9 +283,11 @@
 }
 
 .trainer-myCourses .stat-label {
-  font-size: 0.75rem;
+  font-size: 11px;
   font-weight: 600;
   color: var(--mc-stat-label, var(--color-text-secondary));
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -292,20 +296,20 @@
 /* ========== Course grid ========== */
 .trainer-myCourses .trainer-courses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 22px;
 }
 
 /* ========== Course card (reference layout) ========== */
 .trainer-myCourses .trainer-course-card {
   --card-i: 0;
-  --tone-soft: var(--color-bg-muted);
+  --tone-soft: #f8fafc;
   --tone-mid: #f1f5f9;
-  --tone-ink: var(--color-primary);
+  --tone-ink: #0B3D2E;
   --tone-icon: #10A879;
   background: var(--mc-card-bg, var(--color-surface));
   border: 1px solid var(--mc-card-border, var(--color-border));
-  border-radius: var(--radius-lg);
+  border-radius: 22px;
   box-shadow: 0 2px 10px rgba(11, 61, 46, 0.05);
   padding: 0;
   display: flex;
@@ -323,41 +327,42 @@
 }
 
 .trainer-myCourses .trainer-course-card.theme-emerald {
-  --tone-soft: var(--color-bg-muted);
+  --tone-soft: #f8fafc;
   --tone-mid: #f1f5f9;
-  --tone-ink: var(--color-primary);
+  --tone-ink: #0B3D2E;
   --tone-icon: #10A879;
 }
 
 .trainer-myCourses .trainer-course-card.theme-sky {
-  --tone-soft: var(--color-bg-muted);
+  --tone-soft: #f1f5f9;
   --tone-mid: #e8eef5;
-  --tone-ink: var(--color-primary);
+  --tone-ink: #0B3D2E;
   --tone-icon: #10A879;
 }
 
 .trainer-myCourses .trainer-course-card.theme-violet {
-  --tone-soft: var(--color-bg-muted);
+  --tone-soft: #f8fafc;
   --tone-mid: #eef6f2;
-  --tone-ink: var(--color-primary);
+  --tone-ink: #0B3D2E;
   --tone-icon: #0B3D2E;
 }
 
 .trainer-myCourses .trainer-course-card.theme-amber {
-  --tone-soft: var(--color-bg-muted);
+  --tone-soft: #f8fafc;
   --tone-mid: #e7f5ef;
-  --tone-ink: var(--color-primary);
+  --tone-ink: #0B3D2E;
   --tone-icon: #10A879;
 }
 
 .trainer-myCourses .trainer-course-card.theme-teal {
-  --tone-soft: var(--color-bg-muted);
+  --tone-soft: #f1f5f9;
   --tone-mid: #e7f5ef;
-  --tone-ink: var(--color-text);
+  --tone-ink: #073B32;
   --tone-icon: #0B3D2E;
 }
 
 .trainer-myCourses .trainer-course-card:hover {
+  transform: translateY(-6px);
   box-shadow:
     0 18px 40px rgba(11, 61, 46, 0.1),
     0 4px 12px rgba(15, 23, 42, 0.05);
@@ -371,7 +376,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--tone-soft);
+  background: linear-gradient(160deg, var(--tone-soft) 0%, var(--tone-mid) 100%);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -379,7 +384,10 @@
 .trainer-myCourses .course-media-pattern {
   position: absolute;
   inset: 0;
-  background: none;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 10% 100%, color-mix(in srgb, var(--tone-icon) 18%, transparent), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 90% 0%, color-mix(in srgb, var(--tone-icon) 14%, transparent), transparent 50%),
+    radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--tone-icon) 10%, transparent), transparent 45%);
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -392,7 +400,7 @@
   z-index: 1;
   width: 72px;
   height: 72px;
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -417,7 +425,7 @@
 
 .trainer-myCourses .course-avatar-initial {
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--tone-ink);
   letter-spacing: -0.02em;
 }
@@ -442,8 +450,10 @@
   margin: 0 0 10px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 10px;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--tone-ink);
   background: var(--tone-soft);
 }
@@ -485,7 +495,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--mc-card-meta, var(--color-text-secondary));
   line-height: 1;
@@ -497,7 +507,7 @@
 .trainer-myCourses .meta-icon {
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -527,10 +537,11 @@
   width: 100%;
   height: 44px;
   padding: 0 16px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   font-size: 13px;
   font-weight: 700;
   font-family: inherit;
+  letter-spacing: 0.01em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -561,12 +572,14 @@
 }
 
 .trainer-myCourses .trainer-view-course-btn.is-solid:hover {
+  transform: translateY(-1px);
   filter: brightness(1.05);
   box-shadow: 0 8px 20px rgba(11, 61, 46, 0.3);
 }
 
 .trainer-myCourses .trainer-view-course-btn.is-outline:hover {
   background: var(--color-primary-light);
+  transform: translateY(-1px);
 }
 
 .trainer-myCourses .trainer-view-course-btn:focus-visible {
@@ -594,7 +607,7 @@
 .trainer-myCourses .three-dots-action-btn {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.9);
@@ -629,7 +642,7 @@
   top: calc(100% + 6px);
   background: var(--mc-menu-bg, var(--color-surface));
   border: 1px solid var(--mc-menu-border, var(--color-border));
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
   padding: 5px;
   width: 148px;
@@ -709,7 +722,7 @@
   --card-i: 0;
   background: transparent;
   border: 1.5px dashed color-mix(in srgb, var(--color-primary-bright) 45%, var(--color-border));
-  border-radius: var(--radius-lg);
+  border-radius: 22px;
   padding: 28px 20px;
   min-height: 300px;
   display: flex;
@@ -736,7 +749,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: none;
+  background: radial-gradient(circle at center, rgba(16, 168, 121, 0.08), transparent 65%);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -744,6 +757,7 @@
 .trainer-myCourses .create-new-course-card:hover {
   border-color: var(--color-primary-bright);
   background: rgba(236, 253, 245, 0.6);
+  transform: translateY(-6px);
   box-shadow: 0 14px 32px rgba(11, 61, 46, 0.1);
 }
 
@@ -761,8 +775,8 @@
   z-index: 1;
   width: 52px;
   height: 52px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-dark);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0B3D2E 0%, #10A879 100%);
   color: #FFFFFF;
   font-size: 26px;
   display: flex;
@@ -791,7 +805,7 @@
 .trainer-myCourses .create-card-subtitle {
   position: relative;
   z-index: 1;
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--color-text-muted);
   font-weight: 500;
   margin: 0;
@@ -838,7 +852,7 @@
 
   .trainer-myCourses .tc-hero {
     padding: 24px 20px;
-    border-radius: var(--radius-lg);
+    border-radius: 24px;
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
@@ -850,16 +864,16 @@
   }
 
   .trainer-myCourses .tc-statbar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .trainer-myCourses .trainer-stats-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
   .trainer-myCourses .trainer-courses-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
@@ -876,7 +890,9 @@
 /* Dark theme */
 [data-theme="dark"] .my-courses-container.trainer-myCourses,
 html.dark-mode .my-courses-container.trainer-myCourses {
-  background: none;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(16, 168, 121, 0.1), transparent 60%),
+    var(--mc-page-bg, var(--color-bg));
 }
 
 [data-theme="dark"] .trainer-myCourses .course-avatar-box,

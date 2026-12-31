@@ -4,11 +4,11 @@ import ActiveBatches from './ActiveBatches';
 
 const MyBatchs = () => {
     return (
-        <div className="pz-frame tb-page">
-            <header className="pz-page-head">
+        <div className="tb-page">
+            <header className="tb-page-head">
                 <div>
-                    <h1>My batches</h1>
-                    <p>Every batch you teach</p>
+                    <p>Assigned cohorts</p>
+                    <h1>My Batches</h1>
                 </div>
             </header>
             <ActiveBatches />

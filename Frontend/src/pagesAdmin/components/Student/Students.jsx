@@ -132,17 +132,16 @@ const Students = () => {
 
   const handleDelete = async (user) => {
     const ok = await confirmDelete(
-      `Delete ${user.name}?`,
-      "It moves to the Recycle bin and you can restore it for 15 days.",
-      "Delete student"
+      "Delete Student?",
+      `Are you sure you want to delete ${user.name}? This action cannot be undone.`
     );
     if (!ok) return;
     deleteOneUser(user._id || user.id, {
       onSuccess: () => {
-        showSuccess("Student moved to the Recycle bin");
+        showSuccess("Student has been deleted.");
       },
       onError: (err) => {
-        showError(getErrorMessage(err, "Couldn't delete the student. Try again."));
+        showError(getErrorMessage(err, "Failed to delete student"));
       },
     });
   };
@@ -152,10 +151,11 @@ const Students = () => {
     if (ids.length === 0) return;
 
     const ok = await confirmAction({
-      title: `Delete ${ids.length} ${ids.length === 1 ? "student" : "students"}?`,
-      text: "You can restore them from the Recycle bin for 15 days.",
-      tone: "danger",
-      confirmButtonText: "Delete",
+      title: "Delete selected students?",
+      text: `${ids.length} student(s) will be deleted.`,
+      icon: "warning",
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Yes, delete all",
     });
     if (!ok) return;
 
@@ -170,18 +170,18 @@ const Students = () => {
     setIsBulkProcessing(false);
 
     if (failCount === 0) {
-      showSuccess(`${successCount} ${successCount === 1 ? "student" : "students"} moved to the Recycle bin`);
+      showSuccess(`${successCount} student(s) deleted successfully.`);
     } else if (successCount > 0) {
-      showWarning(`${successCount} done, ${failCount} could not be changed. Try those again.`);
+      showWarning(`${successCount} succeeded, ${failCount} failed.`);
     } else {
-      showError(`${successCount} done, ${failCount} could not be changed. Try those again.`);
+      showError(`${successCount} succeeded, ${failCount} failed.`);
     }
   };
 
   return (
-    <div className="pz-frame admin-students-page">
+    <div className="admin-students-page">
       <header className="page-hero">
-        <h1 className="page-title">Students</h1>
+        <h1 className="page-title">Student management</h1>
         <p className="page-subtitle">
           Add students, update profiles and track who is enrolled in your courses.
         </p>

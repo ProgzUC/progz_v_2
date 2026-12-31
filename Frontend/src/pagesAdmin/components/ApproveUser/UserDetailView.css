@@ -11,9 +11,9 @@
   margin-bottom: 14px;
   padding: 8px 12px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: #475569;
   font: inherit;
   font-size: 0.9rem;
   font-weight: 650;
@@ -21,8 +21,8 @@
 }
 
 .ud-back:hover {
-  background: var(--color-bg-muted);
-  color: var(--color-primary);
+  background: #f1f5f9;
+  color: #0f766e;
 }
 
 .ud-shell {
@@ -36,59 +36,61 @@
   align-items: center;
   gap: 14px;
   padding: 20px 22px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(236, 253, 245, 0.85), #fff 70%);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
 .ud-avatar {
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--color-surface-dark);
+  background: linear-gradient(145deg, #0b3d2e, #10a879);
   color: #fff;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .ud-kicker {
   margin: 0 0 4px;
-  font-size: 0.8125rem;
+  font-size: 0.72rem;
   font-weight: 750;
-  color: var(--color-primary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #059669;
 }
 
 .ud-hero h1 {
   margin: 0;
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-text);
+  color: #0f172a;
 }
 
 .ud-email {
   margin: 4px 0 0;
-  color: var(--color-text-secondary);
+  color: #64748b;
   font-size: 0.9rem;
 }
 
 .ud-card {
   padding: 18px 20px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
 }
 
 .ud-card h2 {
   margin: 0 0 14px;
   font-size: 0.95rem;
   font-weight: 750;
-  color: var(--color-text);
+  color: #0f172a;
 }
 
 .ud-grid {
@@ -109,19 +111,19 @@
 }
 
 .ud-field label {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 650;
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .ud-field p {
   margin: 0;
   min-height: 42px;
   padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-muted);
-  color: var(--color-text);
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #0f172a;
   font-size: 0.92rem;
   line-height: 1.4;
   box-sizing: border-box;
@@ -129,6 +131,6 @@
 
 @media (max-width: 720px) {
   .ud-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

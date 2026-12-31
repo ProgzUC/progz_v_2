@@ -74,10 +74,10 @@ const EditProfile = () => {
 
             updateProfile.mutate(payload, {
                 onSuccess: () => {
-                    showSuccess('Profile saved');
+                    showSuccess('Profile updated successfully!');
                     leaveEditor();
                 },
-                onError: (err) => showError(err?.message || "Couldn't save your profile. Try again."),
+                onError: (err) => showError(err?.message || 'Failed to update profile'),
                 onSettled: () => setSaving(false),
             });
         } catch (uploadErr) {
@@ -102,7 +102,7 @@ const EditProfile = () => {
     }
 
     return (
-        <div className="pz-frame profile-wrapper">
+        <div className="profile-wrapper">
             <div className="profile-container">
                 <div className="profile-header">
                     <button className="back-btn" onClick={leaveEditor} aria-label="Back"><FaArrowLeft /></button>
@@ -150,9 +150,9 @@ const EditProfile = () => {
                                             name="name"
                                             value={formData.name || ''}
                                             disabled
-                                            style={{ backgroundColor: 'var(--color-bg-muted)', cursor: 'not-allowed' }}
+                                            style={{ backgroundColor: '#f5f5f5', cursor: 'not-allowed' }}
                                         />
-                                        <small style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>Only an admin can change this</small>
+                                        <small style={{ color: '#666', fontSize: '12px' }}>Only admin can edit this field</small>
                                     </div>
                                     <div className="form-group">
                                         <label>Email Address</label>
@@ -161,9 +161,9 @@ const EditProfile = () => {
                                             name="email"
                                             value={formData.email || ''}
                                             disabled
-                                            style={{ backgroundColor: 'var(--color-bg-muted)', cursor: 'not-allowed' }}
+                                            style={{ backgroundColor: '#f5f5f5', cursor: 'not-allowed' }}
                                         />
-                                        <small style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>Only an admin can change this</small>
+                                        <small style={{ color: '#666', fontSize: '12px' }}>Only admin can edit this field</small>
                                     </div>
                                     <div className="form-group">
                                         <label>Mobile Number</label>
@@ -172,9 +172,9 @@ const EditProfile = () => {
                                             name="phone"
                                             value={formData.phone || ''}
                                             disabled
-                                            style={{ backgroundColor: 'var(--color-bg-muted)', cursor: 'not-allowed' }}
+                                            style={{ backgroundColor: '#f5f5f5', cursor: 'not-allowed' }}
                                         />
-                                        <small style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>Only an admin can change this</small>
+                                        <small style={{ color: '#666', fontSize: '12px' }}>Only admin can edit this field</small>
                                     </div>
 
                                     <div className="form-group">
@@ -188,7 +188,7 @@ const EditProfile = () => {
                                         />
                                     </div>
                                     <div className="form-group">
-                                        <label>Date of birth</label>
+                                        <label>Date of Birth</label>
                                         <input
                                             type="date"
                                             name="dob"
@@ -242,9 +242,9 @@ const EditProfile = () => {
                                             name="role"
                                             value={formData.role || ''}
                                             disabled
-                                            style={{ backgroundColor: 'var(--color-bg-muted)', cursor: 'not-allowed' }}
+                                            style={{ backgroundColor: '#f5f5f5', cursor: 'not-allowed' }}
                                         />
-                                        <small style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>Only an admin can change this</small>
+                                        <small style={{ color: '#666', fontSize: '12px' }}>Only admin can edit this field</small>
                                     </div>
                                     <div className="form-group">
                                         <label>Education</label>

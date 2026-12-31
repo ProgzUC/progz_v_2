@@ -91,7 +91,7 @@ export default function TrainerAttendancePanel({ batch }) {
                 attendance: [{ studentId, status: newStatus }],
             });
         } catch {
-            showError("Couldn't update the attendance. Try again.");
+            showError("Failed to update attendance");
         }
     };
 
@@ -112,19 +112,19 @@ export default function TrainerAttendancePanel({ batch }) {
                 attendance: allPresent,
             });
 
-            showSuccess("Everyone is marked present");
+            showSuccess("Marked all present");
         } catch {
-            showError("Couldn't mark everyone present. Try again.");
+            showError("Failed to mark all present");
         }
     };
 
     const handleEndClass = async () => {
         const confirmed = await confirmAction({
-            title: "End this class?",
-            text: "Attendance is saved and students can no longer join.",
-            tone: "warning",
-            confirmButtonText: "End class",
-            cancelButtonText: "Keep teaching",
+            title: "End Class?",
+            text: "Are you sure you want to end this class session?",
+            icon: "question",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Yes, End Class",
         });
 
         if (!confirmed) return;
@@ -148,7 +148,7 @@ export default function TrainerAttendancePanel({ batch }) {
                 `Class ended at ${formatClockTime(endedSession.endTime)} (${endedSession.duration}). Present: ${presentCount}, Late: ${lateCount}, Absent: ${absentCount}`
             );
         } catch (error) {
-            showError(error.response?.data?.message || "Couldn't end the class. Try again.");
+            showError(error.response?.data?.message || "Failed to end class");
         }
     };
 
@@ -178,7 +178,7 @@ export default function TrainerAttendancePanel({ batch }) {
                             </>
                         ) : (
                             <>
-                                <i className="bi bi-broadcast"></i> Live class
+                                <i className="bi bi-broadcast"></i> Live Class Session
                             </>
                         )}
                     </h3>

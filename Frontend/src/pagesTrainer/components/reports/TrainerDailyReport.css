@@ -25,9 +25,11 @@
 
 .tdr-kicker {
   margin: 0 0 4px;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--color-text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
 }
 
 .tdr-hero h1 {
@@ -38,7 +40,7 @@
 
 .tdr-hero p {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: #64748b;
   max-width: 42rem;
 }
 
@@ -46,19 +48,19 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .tdr-date input {
   min-width: 180px;
   min-height: 42px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
   padding: 8px 12px;
   font: inherit;
-  background: var(--color-surface);
+  background: #fff;
 }
 
 .tdr-kpis {
@@ -77,7 +79,7 @@
   min-width: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
 }
 
 .tdr-kpis article:last-child {
@@ -86,8 +88,8 @@
 
 .tdr-kpis span {
   display: block;
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
+  font-size: 12px;
+  color: #64748b;
   margin-bottom: 6px;
   white-space: nowrap;
   overflow: hidden;
@@ -108,9 +110,9 @@
 }
 
 .tdr-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
   padding: 18px;
   min-width: 0;
 }
@@ -129,8 +131,8 @@
 }
 
 .tdr-card li {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   padding: 12px;
   display: grid;
   gap: 4px;
@@ -154,14 +156,14 @@
 }
 
 .tdr-card li span {
-  color: var(--color-text-secondary);
+  color: #64748b;
   font-size: 13px;
 }
 
 .tdr-join-btn {
   flex-shrink: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   min-height: 36px;
   padding: 8px 14px;
   background: var(--color-primary);
@@ -179,41 +181,42 @@
 .tdr-join-btn--sm {
   min-height: 32px;
   padding: 6px 10px;
-  font-size: 0.8125rem;
+  font-size: 12px;
 }
 
 .tdr-muted {
-  color: var(--color-text-muted);
+  color: #94a3b8;
   font-size: 13px;
 }
 
 .tdr-table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
 }
 
 .tdr-table-wrap table {
   width: 100%;
-  min-width: 560px;
+  min-width: 640px;
   border-collapse: collapse;
   font-size: 13px;
+  table-layout: fixed;
 }
 
 .tdr-table-wrap th,
 .tdr-table-wrap td {
   text-align: left;
-  padding: 12px 10px;
-  border-bottom: 1px solid var(--color-border);
+  padding: 12px 14px;
+  border-bottom: 1px solid #e2e8f0;
   vertical-align: middle;
 }
 
 .tdr-table-wrap th {
-  color: var(--color-text-secondary);
+  color: #64748b;
   font-weight: 600;
-  font-size: 0.8125rem;
-  background: var(--color-bg-muted);
+  font-size: 12px;
+  background: #f8fafc;
   white-space: nowrap;
 }
 
@@ -239,24 +242,24 @@
   min-width: 64px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .tdr-status.is-live {
-  background: var(--color-success-bg);
-  color: var(--color-primary);
+  background: #ecfdf5;
+  color: #047857;
 }
 
 .tdr-status.is-ended {
-  background: var(--color-bg-muted);
-  color: var(--color-text-secondary);
+  background: #f1f5f9;
+  color: #64748b;
 }
 
 .tdr-fetching {
   margin: 0 0 12px;
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
+  font-size: 12px;
+  color: #64748b;
 }
 
 @media (max-width: 900px) {
@@ -269,12 +272,20 @@
     align-items: stretch;
   }
 
+  .tdr-kpis,
   .tdr-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tdr-kpis article,
   .tdr-kpis article:last-child {
     border: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 900px) {
+  /* The hero stacks here, so the 260px basis would become empty height */
+  .tdr-hero > div {
+    flex: 0 0 auto;
   }
 }

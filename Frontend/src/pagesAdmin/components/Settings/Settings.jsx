@@ -389,7 +389,7 @@ function BrandingPanel() {
     setDraft(next);
     setDirty(false);
     import("../../../utils/toast").then(({ showSuccess }) => {
-      showSuccess("Branding saved");
+      showSuccess("Branding saved — sidebar updated");
     });
   };
 
@@ -566,7 +566,7 @@ function AnnouncementsPanel() {
       showSuccess(result?.message || "Announcement published");
       await loadItems();
     } catch (err) {
-      showError(err.response?.data?.message || err.message || "Couldn't publish the announcement. Try again.");
+      showError(err.response?.data?.message || err.message || "Failed to publish announcement");
     } finally {
       setSending(false);
     }
@@ -578,7 +578,7 @@ function AnnouncementsPanel() {
       showSuccess(result?.message || "Announcement updated");
       await loadItems();
     } catch (err) {
-      showError(err.response?.data?.message || "Couldn't update the announcement. Try again.");
+      showError(err.response?.data?.message || "Failed to update announcement");
     }
   };
 
@@ -588,7 +588,7 @@ function AnnouncementsPanel() {
       showSuccess("Announcement deleted");
       await loadItems();
     } catch (err) {
-      showError(err.response?.data?.message || "Couldn't delete the announcement. Try again.");
+      showError(err.response?.data?.message || "Failed to delete announcement");
     }
   };
 
@@ -844,7 +844,7 @@ function NotificationsPanel() {
       setDirty(false);
       showSuccess("Notification preferences saved");
     } catch (err) {
-      showError(err.message || "Couldn't save the notification preferences. Try again.");
+      showError(err.message || "Could not save notification preferences");
     }
   };
 
@@ -974,7 +974,7 @@ function GoogleMeetPanel() {
       if (!data?.url) throw new Error("Google login URL missing");
       window.location.href = data.url;
     } catch (error) {
-      showError(error.response?.data?.message || error.message || "Couldn't repair the Meet access. Try again.");
+      showError(error.response?.data?.message || error.message || "Could not repair Meet access");
       setBusy(false);
     }
   };
@@ -1073,7 +1073,7 @@ export default function Settings() {
   const [title, subtitle] = TITLES[active] || TITLES.appearance;
 
   return (
-    <div className="pz-frame admin-settings-shell">
+    <div className="admin-settings-shell">
       <header className="as-page-head">
         <div className="as-page-head-text">
           <h1>Settings</h1>

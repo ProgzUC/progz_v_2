@@ -171,7 +171,7 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
         setSuccessMsg("");
 
         if (!currentPwdInput || !newPwdInput || !confirmPwdInput) {
-            setError("Fill in all three password fields.");
+            setError("Please fill in all password fields.");
             return;
         }
 
@@ -190,13 +190,13 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
             newPassword: newPwdInput
         }, {
             onSuccess: () => {
-                setSuccessMsg("Password changed");
+                setSuccessMsg("Password changed successfully!");
                 setTimeout(() => {
                     onClose();
                 }, 900);
             },
             onError: (err) => {
-                setError(getErrorMessage(err, "Couldn't update the password. Try again."));
+                setError(getErrorMessage(err, "Failed to update password. Try again."));
             }
         });
     };
@@ -211,14 +211,14 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
 
         // Validate Profile Fields
         if (!form.dob || !form.gender || !form.location || !form.education) {
-            setError("Fill in your date of birth, gender, address and education.");
+            setError("Please fill in all required fields (DOB, Gender, Address, Education).");
             return;
         }
 
         // DOB Format Validation
         const dobRegex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
         if (!dobRegex.test(form.dob)) {
-            setError("Enter the date of birth as DD/MM/YYYY.");
+            setError("Date of Birth must be in DD/MM/YYYY format.");
             return;
         }
 
@@ -251,10 +251,10 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
                 onSuccess: (updatedData) => {
                     if (onSave) onSave(updatedData);
                     onClose();
-                    showSuccess("Profile saved");
+                    showSuccess("Profile Updated: Your profile has been successfully updated!");
                 },
                 onError: (err) => {
-                    setError(getErrorMessage(err, "Couldn't update profile. Try again."));
+                    setError(getErrorMessage(err, "Failed to update profile."));
                 }
             });
         } catch (uploadErr) {
@@ -267,10 +267,10 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
     return (
         <div className="profile-modal-overlay" role="dialog" aria-modal="true" onClick={(e) => e.target.classList.contains('profile-modal-overlay') && onClose()}>
             <div className="profile-modal-box profile-modal-animate">
-                <p className="profile-modal-title">{mode === "password" ? "Change password" : "Edit profile"}</p>
+                <p className="profile-modal-title">{mode === "password" ? "Change Password" : "Edit Profile"}</p>
                 {mode !== "password" && (
                     <>
-                        <p className="profile-modal-section-title">Photo</p>
+                        <p className="profile-modal-section-title">Profile Photo</p>
                         <div className="profile-input-row">
                             <FileDropZone
                                 compact
@@ -287,9 +287,9 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
                             )}
                         </div>
 
-                        <p className="profile-modal-section-title">Personal details</p>
+                        <p className="profile-modal-section-title">Personal Details</p>
                         <div className="profile-input-row">
-                            <label>Date of birth</label>
+                            <label>Date of Birth</label>
                             <div className="dob-input-container">
                                 <input
                                     type="text"
@@ -343,7 +343,7 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
                             <textarea name="location" value={form.location || ""} onChange={handleChange} rows="3"></textarea>
                         </div>
 
-                        <p className="profile-modal-section-title" style={{ marginTop: '25px' }}>Education and work</p>
+                        <p className="profile-modal-section-title" style={{ marginTop: '25px' }}>Education & Employment</p>
                         <div className="profile-input-row">
                             <label>Education</label>
                             <input type="text" name="education" value={form.education || ""} onChange={handleChange} />
@@ -387,7 +387,7 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
                 {mode === "password" && (
                     <>
                         <div className="profile-input-row">
-                            <label>Current password</label>
+                            <label>Current Password</label>
                             <div className="password-input-wrapper">
                                 <input
                                     type={showCurrentPwd ? "text" : "password"}
@@ -405,7 +405,7 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
                             </div>
                         </div>
                         <div className="profile-input-row">
-                            <label>New password</label>
+                            <label>New Password</label>
                             <div className="password-input-wrapper">
                                 <input
                                     type={showNewPwd ? "text" : "password"}
@@ -423,7 +423,7 @@ const EditProfileModel = ({ currentData, mode = "edit", onClose, onSave }) => {
                             </div>
                         </div>
                         <div className="profile-input-row">
-                            <label>Type the new password again</label>
+                            <label>Re-enter Password</label>
                             <div className="password-input-wrapper">
                                 <input
                                     type={showConfirmPwd ? "text" : "password"}
@@ -491,21 +491,51 @@ const Info = ({ profile, openEdit, openPassword }) => {
 
                     <div className="sp-hero-actions">
                         <button className="sp-edit-btn" onClick={openEdit}>
-                            Edit profile <FaEdit />
+                            Edit Profile <FaEdit />
                         </button>
                         <button className="sp-security-btn" onClick={openPassword}>
-                            Change password <FaShieldAlt />
+                            Security Settings <FaShieldAlt />
                         </button>
                     </div>
                 </div>
 
+                <div className="sp-hero-stats">
+                    <div className="sp-hero-stat">
+                        <div className="sp-detail-icon tone-green"><FaIdBadge /></div>
+                        <div className="sp-detail-content">
+                            <span className="sp-detail-label">Role</span>
+                            <span className="sp-detail-value">Student</span>
+                        </div>
+                    </div>
+                    <div className="sp-hero-stat">
+                        <div className="sp-detail-icon tone-purple"><FaEnvelope /></div>
+                        <div className="sp-detail-content">
+                            <span className="sp-detail-label">Email</span>
+                            <span className="sp-detail-value email-text">{profile.email}</span>
+                        </div>
+                    </div>
+                    <div className="sp-hero-stat">
+                        <div className="sp-detail-icon tone-blue"><MdPhone /></div>
+                        <div className="sp-detail-content">
+                            <span className="sp-detail-label">Mobile</span>
+                            <span className="sp-detail-value">{profile.phone}</span>
+                        </div>
+                    </div>
+                    <div className="sp-hero-stat">
+                        <div className="sp-detail-icon tone-orange"><FaMapMarkerAlt /></div>
+                        <div className="sp-detail-content">
+                            <span className="sp-detail-label">Location</span>
+                            <span className="sp-detail-value">{profile.location || ""}</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <section className="sp-details-section">
                 <div className="sp-section-header">
                     <div className="sp-section-title-group">
                         <span className="sp-section-title-icon"><FaUser /></span>
-                        <h2>Personal details</h2>
+                        <h2>Personal Details</h2>
                     </div>
                 </div>
                 <div className="sp-details-grid">
@@ -533,7 +563,7 @@ const Info = ({ profile, openEdit, openPassword }) => {
                     <div className="sp-detail-box">
                         <div className="sp-detail-icon tone-orange"><FaCalendarAlt /></div>
                         <div className="sp-detail-content">
-                            <span className="sp-detail-label">Date of birth</span>
+                            <span className="sp-detail-label">Date of Birth</span>
                             <span className="sp-detail-value">{profile.dob || ""}</span>
                         </div>
                     </div>
@@ -558,7 +588,7 @@ const Info = ({ profile, openEdit, openPassword }) => {
                 <div className="sp-section-header">
                     <div className="sp-section-title-group">
                         <span className="sp-section-title-icon"><FaBriefcase /></span>
-                        <h2>Education and work</h2>
+                        <h2>Education & Employment</h2>
                     </div>
                 </div>
                 <div className="sp-details-grid">
@@ -640,7 +670,7 @@ const CourseGrid = ({ courses, profileName }) => {
     return (
         <div className="profile-courses-main">
             <div className="profile-courses-header">
-                <h2 className="profile-courses-title">My courses</h2>
+                <h2 className="profile-courses-title">My Courses</h2>
                 <div className="profile-filter-tabs">
                     <button className={`profile-tab ${filter === "ongoing" ? "active" : ""}`} onClick={() => setFilter("ongoing")}>
                         Ongoing
@@ -667,7 +697,7 @@ const CourseGrid = ({ courses, profileName }) => {
                                 <div className="profile-course-card-top">
                                     <CourseThumb courseName={c.courseName || c.title} />
                                     <span className={`profile-card-badge ${isCompleted ? 'badge-completed' : 'badge-progress'}`}>
-                                        {isCompleted ? "Completed" : "In progress"}
+                                        {isCompleted ? "COMPLETED" : "IN PROGRESS"}
                                     </span>
                                 </div>
                                 <div className="profile-course-card-body">
@@ -689,7 +719,7 @@ const CourseGrid = ({ courses, profileName }) => {
                                     <div className="profile-card-footer">
                                         {isCompleted ? (
                                             <button className="profile-view-cert" onClick={(e) => handleCertificate(e, c)}>
-                                                View certificate
+                                                🎉 View Certificate
                                             </button>
                                         ) : (
                                             <button
@@ -751,23 +781,68 @@ const ProfilePage = () => {
     }
 
     const courses = coursesData?.enrolledCourses || [];
+    const completedCount = courses.filter(c => (c.progressPercentage || 0) === 100).length;
+    const ongoingCount = courses.filter(c => (c.progressPercentage || 0) < 100).length;
 
+    // Advanced Metrics for the Stats Cards Row
+    const totalLessons = courses.reduce((acc, c) => acc + (c.totalLessons || 0), 0);
+    const totalCompletedLessons = courses.reduce((acc, c) => acc + (c.completedLessons || 0), 0);
+    const overallProgress = totalLessons > 0 ? Math.round((totalCompletedLessons / totalLessons) * 100) : 0;
 
     return (
-        <div className="pz-frame profile-root">
+        <div className="profile-root">
             <div className="profile-container-outer">
-                <header className="pz-page-head">
-                    <div>
-                        <h1>My profile</h1>
-                        <p>Your details, courses and password</p>
-                    </div>
-                </header>
+                <div className="profile-greeting-header">
+                    <button
+                        type="button"
+                        className="sp-back-btn"
+                        onClick={() => navigate('/student-dashboard')}
+                        aria-label="Back"
+                    >
+                        <FaArrowLeft />
+                    </button>
+                </div>
 
                 <Info
                     profile={profile}
                     openEdit={() => { setModalMode("edit"); setIsModelOpen(true); }}
                     openPassword={() => { setModalMode("password"); setIsModelOpen(true); }}
                 />
+
+                <div className="profile-stats-row">
+                    <div className="profile-stat-card stat-ongoing">
+                        <div className="stat-icon-wrapper"><BiBook /></div>
+                        <div className="stat-data">
+                            <span className="stat-label">Ongoing Courses</span>
+                            <span className="stat-value">{ongoingCount}</span>
+                            <span className="stat-subtext">Keep learning!</span>
+                        </div>
+                    </div>
+                    <div className="profile-stat-card stat-completed">
+                        <div className="stat-icon-wrapper"><BiTrophy /></div>
+                        <div className="stat-data">
+                            <span className="stat-label">Completed Courses</span>
+                            <span className="stat-value">{completedCount}</span>
+                            <span className="stat-subtext">Keep it up!</span>
+                        </div>
+                    </div>
+                    <div className="profile-stat-card stat-lessons">
+                        <div className="stat-icon-wrapper"><BiTimeFive /></div>
+                        <div className="stat-data">
+                            <span className="stat-label">Total Lessons</span>
+                            <span className="stat-value">{totalLessons}</span>
+                            <span className="stat-subtext">Across all courses</span>
+                        </div>
+                    </div>
+                    <div className="profile-stat-card stat-progress">
+                        <div className="stat-icon-wrapper"><BiTrendingUp /></div>
+                        <div className="stat-data">
+                            <span className="stat-label">Overall Progress</span>
+                            <span className="stat-value">{overallProgress}%</span>
+                            <span className="stat-subtext">Keep going strong!</span>
+                        </div>
+                    </div>
+                </div>
 
                 <section className="sp-details-section">
                     <CourseGrid courses={courses} profileName={profile?.name} />

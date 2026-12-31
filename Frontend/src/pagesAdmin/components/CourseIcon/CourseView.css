@@ -44,7 +44,7 @@
 .course-view-page .cv-hero-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
 }
@@ -52,7 +52,7 @@
 .course-view-page .cv-hero-banner {
   height: 120px;
   width: 100%;
-  background: var(--color-primary-active);
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-bright) 55%, var(--color-primary-muted) 100%);
   background-size: cover;
   background-position: center;
   display: flex;
@@ -69,12 +69,12 @@
 .course-view-page .cv-header-id {
   color: #fff;
   font-weight: 500;
-  font-size: 0.8125rem;
+  font-size: 12px;
   max-width: min(100%, 360px);
   text-align: right;
   word-break: break-word;
   padding: 6px 10px;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(6px);
 }
@@ -99,8 +99,8 @@
 .course-view-page .cv-icon-circle {
   width: 72px;
   height: 72px;
-  background: var(--color-primary);
-  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-primary-muted) 0%, var(--color-primary-bright) 100%);
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -168,7 +168,7 @@
 .course-view-page .cv-preview-btn,
 .course-view-page .cv-edit-btn {
   margin-top: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 10px 18px;
   font-weight: 600;
   font-size: 14px;
@@ -201,7 +201,7 @@
 .course-view-page .cv-panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   padding: 22px 24px;
   box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
 }
@@ -217,7 +217,7 @@
   background: var(--color-bg-muted);
   min-height: 72px;
   padding: 16px 18px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   line-height: 1.6;
   color: var(--color-text);
   word-break: break-word;
@@ -267,9 +267,11 @@
 }
 
 .course-view-page .cv-module-picker-label {
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--color-text-muted, var(--color-text-secondary));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #64748b);
 }
 
 /* Curriculum list */
@@ -313,8 +315,8 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--color-primary-muted) 0%, var(--color-primary-bright) 100%);
   color: #fff;
 }
 
@@ -330,7 +332,7 @@
 .course-view-page .cv-drill-list > .cv-module-toggle,
 .course-view-page .cv-drill-list > .cv-section-toggle {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--color-surface);
   box-shadow: none;
 }
@@ -352,8 +354,8 @@
 }
 
 .course-view-page .cv-module-toggle:hover {
-  background: var(--color-surface);
-  border-color: var(--color-border-strong);
+  background: #FFFFFF;
+  border-color: #cbd5e1;
 }
 
 .course-view-page .cv-module-toggle-left {
@@ -367,7 +369,7 @@
 .course-view-page .cv-module-index {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: var(--color-primary-light);
   color: var(--color-primary-bright);
   font-weight: 700;
@@ -393,20 +395,20 @@
 }
 
 .course-view-page .cv-module-meta {
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--color-text-secondary);
   font-weight: 500;
 }
 
 .course-view-page .cv-section-card {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--color-surface);
   overflow: hidden;
 }
 
 .course-view-page .cv-section-card.open {
-  border-color: var(--color-border);
+  border-color: #f1f5f9;
 }
 
 .course-view-page .cv-section-toggle {
@@ -427,7 +429,7 @@
 }
 
 .course-view-page .cv-section-toggle:hover {
-  background: var(--color-surface);
+  background: #FFFFFF;
 }
 
 .course-view-page .cv-section-toggle.active {
@@ -445,7 +447,7 @@
 
 .course-view-page .cv-list-icon {
   font-size: 20px;
-  color: var(--color-text-muted);
+  color: #8B9AAB;
   flex-shrink: 0;
 }
 
@@ -455,12 +457,12 @@
   color: var(--color-text-muted);
   font-size: 14px;
   background: var(--color-bg-muted);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   border: 1px dashed var(--color-border);
 }
 
 .course-view-page .cv-section-details {
-  background-color: var(--color-surface);
+  background-color: #FFFFFF;
   padding: 16px 18px 18px;
   border-top: 1px solid var(--color-border);
 }
@@ -480,10 +482,12 @@
 }
 
 .course-view-page .cv-detail-block h4 {
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-text-secondary);
   margin: 0 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .course-view-page .cv-detail-block p {
@@ -504,7 +508,7 @@
   background: var(--color-surface);
   padding: 12px 14px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
 }
 
 /* File rows inside section details (scoped) */
@@ -515,7 +519,7 @@
   gap: 12px;
   background: var(--color-surface);
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   border: 1px solid var(--color-border);
   margin-bottom: 8px;
 }
@@ -546,14 +550,14 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   font-size: 16px;
   text-decoration: none !important;
 }
 
 .course-view-page .cv-action-icon.view {
-  color: var(--color-text-secondary);
-  background: var(--color-bg-muted);
+  color: #718096;
+  background: #f1f5f9;
 }
 
 .course-view-page .cv-action-icon.download {
@@ -573,7 +577,6 @@
   }
 
   .course-view-page .cv-hero-left {
-    flex: none;
     flex-direction: row;
     align-items: center;
   }
@@ -600,6 +603,12 @@
   .course-view-page .cv-icon-circle {
     width: 56px;
     height: 56px;
-    border-radius: var(--radius-md);
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .course-view-page .cv-hero-left {
+    flex: 0 0 auto;
   }
 }

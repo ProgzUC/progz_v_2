@@ -33,8 +33,8 @@ const Role = ({ formData, setFormData, onNext, onBack, subtitle }) => {
             </div>
 
             <div className="form-actions">
-                <button type="button" className="pz-btn" onClick={onBack}>Back</button>
-                <button type="button" className="pz-btn is-primary" onClick={onNext}>Next</button>
+                <button type="button" className="btn-cancel" onClick={onBack}>Cancel</button>
+                <button type="button" className="btn-next" onClick={onNext}>Next</button>
             </div>
         </div>
     );

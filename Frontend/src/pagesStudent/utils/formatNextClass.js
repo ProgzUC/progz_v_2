@@ -324,11 +324,3 @@ export function getClassWindowEndMs(nextClassAt, endTimeHm, timeZone = CLASS_TZ,
 }
 
 export { CLASS_TZ };
-
-/** "15:42 - 17:12 Asia/Kolkata" → "3:42 pm to 5:12 pm" */
-export const formatTimingText = (text) =>
-  String(text || "")
-    .replace(/\s*Asia\/Kolkata\b/i, "")
-    .replace(/\b(\d{1,2}:\d{2})\b(?!\s*[ap]m)/gi, (time) => formatScheduleHm(time) || time)
-    .replace(/\s*[-–]\s*/g, " to ")
-    .trim();

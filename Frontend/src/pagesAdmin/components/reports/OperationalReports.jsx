@@ -27,8 +27,7 @@ import {
   Cell,
   CartesianGrid,
 } from "recharts";
-
-import { showError } from "../../../utils/toast";
+import { showError } from "../../../utils/toast";
 
 function useAccentPaint() {
   const { accentSwatch } = useAdminTheme();
@@ -84,10 +83,10 @@ export default function OperationalReports() {
   const [activeTab, setActiveTab] = useState("executive");
 
   return (
-    <div className="pz-frame or-page">
+    <div className="or-page">
       <header className="or-header">
         <div>
-          <h1>Analytics</h1>
+          <h1>Reports & Analytics</h1>
           <p>Track attendance, enrollments, trainer load, and batch health across the academy.</p>
         </div>
       </header>
@@ -217,7 +216,7 @@ function AttendanceTab() {
       setExporting(true);
       await downloadAttendanceCSV();
     } catch {
-      showError("Couldn't export the attendance logs. Try again.");
+      showError("Failed to export attendance logs.");
     } finally {
       setExporting(false);
     }

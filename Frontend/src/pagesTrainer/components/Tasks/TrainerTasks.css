@@ -31,13 +31,13 @@
 
 .trainer-tasks-hero p {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .trainer-tasks-back {
   display: inline-block;
   margin-bottom: 8px;
-  color: var(--color-primary);
+  color: #059669;
   font-weight: 600;
   text-decoration: none;
 }
@@ -47,8 +47,8 @@
   align-items: center;
   justify-content: center;
   padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
+  border-radius: 10px;
+  background: #10a879;
   color: #fff;
   font-weight: 600;
   text-decoration: none;
@@ -58,9 +58,9 @@
 }
 
 .trainer-tasks-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
   padding: 18px 20px;
   margin-bottom: 16px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
@@ -74,7 +74,7 @@
 .trainer-tasks-desc {
   margin: 0;
   white-space: pre-wrap;
-  color: var(--color-text);
+  color: #334155;
   line-height: 1.5;
 }
 
@@ -92,7 +92,7 @@
 .trainer-tasks-column {
   background: var(--color-bg);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   padding: 12px;
   min-height: 280px;
 }
@@ -118,7 +118,7 @@
   justify-content: center;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -138,7 +138,7 @@
 .trainer-task-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -152,7 +152,7 @@
 .trainer-task-card p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: 12px;
 }
 
 .trainer-task-card-meta {
@@ -162,7 +162,7 @@
 }
 
 .trainer-task-card-meta span {
-  font-size: 0.75rem;
+  font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 999px;
@@ -185,61 +185,61 @@
 
 @media (max-width: 980px) {
   .trainer-tasks-board {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .trainer-tasks-table-wrap table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 0;
+  min-width: 720px;
 }
 
 .trainer-tasks-table-wrap th,
 .trainer-tasks-table-wrap td {
   text-align: left;
   padding: 12px 10px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #f1f5f9;
   vertical-align: top;
   font-size: 14px;
 }
 
 .trainer-tasks-table-wrap th {
-  color: var(--color-text-secondary);
+  color: #64748b;
   font-weight: 500;
-  font-size: 0.8125rem;
+  font-size: 12px;
 }
 
 .muted {
-  color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  color: #64748b;
+  font-size: 12px;
 }
 
 .status-chip {
   display: inline-flex;
   padding: 4px 8px;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
-  background: var(--color-bg-muted);
-  color: var(--color-text-secondary);
+  background: #f1f5f9;
+  color: #475569;
 }
 
 .status-chip.status-submitted,
 .status-chip.status-late,
 .status-chip.status-reviewed {
-  background: var(--color-success-bg);
-  color: var(--color-primary);
+  background: #ecfdf5;
+  color: #047857;
 }
 
 .status-chip.status-overdue {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 .status-chip.status-needs_changes {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .submission-bits {
@@ -249,15 +249,15 @@
 }
 
 .submission-bits a {
-  color: var(--color-primary);
+  color: #059669;
   font-weight: 600;
   text-decoration: none;
 }
 
 .feedback-box textarea {
   width: 100%;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
   padding: 8px;
   font: inherit;
   resize: vertical;
@@ -270,24 +270,20 @@
   flex-wrap: wrap;
 }
 
-.feedback-box {
-  min-width: 0;
-}
-
 .feedback-actions button {
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   padding: 7px 10px;
-  background: var(--color-primary);
+  background: #10a879;
   color: #fff;
   font-weight: 600;
   cursor: pointer;
 }
 
 .feedback-actions button.ghost {
-  background: var(--color-surface);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
 }
 
 @media (max-width: 768px) {
@@ -302,5 +298,12 @@
 
   .trainer-tasks-cta {
     width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  /* The hero stacks here, so the 260px basis would become empty height */
+  .trainer-tasks-hero > div {
+    flex: 0 0 auto;
   }
 }

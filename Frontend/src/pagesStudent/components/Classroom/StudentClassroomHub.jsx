@@ -33,7 +33,7 @@ export default function StudentClassroomHub() {
         showSuccess(`Attendance marked (${result.status})`);
       }
     } catch (err) {
-      showError(err?.response?.data?.message || err?.message || "Couldn't open the Meet link. Try again.");
+      showError(err?.response?.data?.message || err?.message || "Could not open Meet link");
     }
   };
 
@@ -41,11 +41,11 @@ export default function StudentClassroomHub() {
 
   if (isError) {
     return (
-      <div className="pz-frame sc-hub-page">
+      <div className="sc-hub-page">
         <div className="sc-hub-container">
           <ErrorState
             title="Classrooms could not be loaded"
-            message="Check your connection and try again."
+            message="Please try again to load your scheduled classes."
             onRetry={() => refetch()}
           />
         </div>
@@ -54,15 +54,20 @@ export default function StudentClassroomHub() {
   }
 
   return (
-    <div className="pz-frame sc-hub-page">
+    <div className="sc-hub-page">
       <div className="sc-hub-container">
-        <header className="pz-page-head">
+        <header className="sc-hub-header">
           <div>
+            <p className="sc-hub-kicker">Live Sessions</p>
             <h1>Classroom</h1>
-            <p>
-              Join your live classes here. Your attendance is marked when you enter.
+            <p className="sc-hub-sub">
+              Join your scheduled live classes directly from here. Attendance is tracked automatically when you enter.
             </p>
           </div>
+          <span className="sc-hub-count">
+            <i className="bi bi-camera-video-fill" aria-hidden="true"></i>
+            {joinableBatches.length} Active {joinableBatches.length === 1 ? "Class" : "Classes"}
+          </span>
         </header>
 
         {joinableBatches.length === 0 ? (

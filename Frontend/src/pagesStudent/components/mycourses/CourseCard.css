@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
 
 /* GLOBAL STYLES */
 * {
@@ -10,11 +11,13 @@
 }
 
 .student-mycourses-page {
-    background-color: var(--color-bg-muted) !important;
+    background-color: #f8fafc !important;
     min-height: calc(100vh - var(--navbar-height));
     overflow-x: visible !important;
 }
 
+.student-mycourses-page,
+.container-fluid.student-mycourses-page,
 .student-mycourses-page .container {
     width: 100%;
     max-width: none;
@@ -46,8 +49,8 @@
     width: 80px;
     height: calc(100vh - var(--navbar-height));
     z-index: 2;
-    background: var(--color-surface);
-    border-right: 1px solid var(--color-border);
+    background: #ffffff;
+    border-right: 1px solid #e6eee9;
     overflow: hidden;
     transition: width 0.22s ease, flex-basis 0.22s ease;
 }
@@ -66,7 +69,7 @@
     width: 100%;
     padding: 18px 0 24px;
     flex: 1;
-    background: var(--color-surface);
+    background: #ffffff;
     overflow-y: auto;
     overflow-x: hidden;
     transition: padding 0.22s ease;
@@ -83,8 +86,8 @@
 }
 
 .student-mycourses-page .rail-nav::-webkit-scrollbar-thumb {
-    background: var(--color-border);
-    border-radius: var(--radius-sm);
+    background: #cbd5e1;
+    border-radius: 8px;
 }
 
 .student-mycourses-page .rail-item {
@@ -100,10 +103,10 @@
     margin: 0;
     border: none;
     background: transparent;
-    border-radius: var(--radius-md);
+    border-radius: 12px;
     cursor: pointer;
     text-align: left;
-    color: var(--color-text);
+    color: #334155;
     line-height: 1;
     appearance: none;
     transition: background 0.15s ease, width 0.22s ease;
@@ -139,7 +142,7 @@
 .student-mycourses-page .rail-icon {
     width: 44px;
     height: 44px;
-    border-radius: var(--radius-md);
+    border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -148,8 +151,8 @@
     font-size: 15px;
     font-weight: 700;
     line-height: 1;
-    background: var(--color-border);
-    color: var(--color-text-secondary);
+    background: #e2e8f0;
+    color: #718096;
 }
 
 .student-mycourses-page .rail-item.active .rail-icon {
@@ -183,7 +186,7 @@
 .student-mycourses-page .rail-item-title {
     font-size: 14px;
     font-weight: 500;
-    color: var(--color-text);
+    color: #1e293b;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -195,8 +198,8 @@
 }
 
 .student-mycourses-page .rail-item-meta {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
+    font-size: 11px;
+    color: #94a3b8;
     white-space: nowrap;
 }
 
@@ -218,7 +221,7 @@
 }
 
 .student-mycourses-page .left-section::-webkit-scrollbar-thumb {
-    background: var(--color-border);
+    background: #cbd5e1;
     border-radius: var(--radius-md);
 }
 
@@ -231,10 +234,10 @@
 }
 
 .student-mycourses-page .courses-heading {
-    font-family: var(--font-family-base);
+    font-family: Lato, system-ui, -apple-system, sans-serif;
     font-weight: 700;
     font-size: 26px;
-    color: var(--color-text);
+    color: #0f172a;
     margin: 0;
     line-height: 1;
 }
@@ -243,6 +246,7 @@
     font-size: 13px;
     font-weight: 500;
     color: var(--color-text-secondary);
+    letter-spacing: 0.2px;
 }
 
 /* LEFT COURSE LIST */
@@ -265,7 +269,7 @@
 }
 
 .student-mycourses-page .course-card:hover {
-    border-color: var(--color-border-strong);
+    border-color: #cbd5e1;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
@@ -284,7 +288,7 @@
 .student-mycourses-page .course-thumb {
     width: 56px;
     height: 56px;
-    border-radius: var(--radius-md);
+    border-radius: 12px;
     object-fit: cover;
     flex-shrink: 0;
     font-size: 24px !important;
@@ -306,15 +310,17 @@
 }
 
 .student-mycourses-page .tag-text {
-    font-size: 0.75rem;
+    font-size: 10px;
     font-weight: 700;
-    color: var(--color-text-secondary);
+    color: #475569;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
 .student-mycourses-page .course-title {
     font-size: 15px;
     font-weight: 700;
-    color: var(--color-text);
+    color: #0f172a;
     margin: 0 0 10px 0;
     line-height: 1.2;
     white-space: nowrap;
@@ -331,9 +337,9 @@
 }
 
 .student-mycourses-page .percent {
-    font-size: 0.75rem;
+    font-size: 11px;
     font-weight: 700;
-    color: var(--color-text);
+    color: #0f172a;
     min-width: 26px;
 }
 
@@ -354,7 +360,7 @@
 }
 
 .student-mycourses-page .lessons {
-    font-size: 0.75rem;
+    font-size: 11px;
     color: var(--color-text-secondary);
     display: flex;
     align-items: center;
@@ -386,17 +392,17 @@
 }
 
 .student-mycourses-page .right-section::-webkit-scrollbar-thumb {
-    background: var(--color-border);
+    background: #cbd5e1;
     border-radius: var(--radius-md);
 }
 
 /* LARGE CARD */
 .student-mycourses-page .large-card {
     width: 100%;
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
+    background: #ffffff;
+    border-radius: 20px;
     border: none;
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 8px 28px rgba(11, 61, 46, 0.06);
     display: flex;
     gap: 24px;
     padding: 20px;
@@ -408,7 +414,7 @@
     position: relative;
     width: 168px;
     height: 168px;
-    border-radius: var(--radius-lg);
+    border-radius: 16px;
     overflow: hidden;
     flex-shrink: 0;
     background: #0b1220;
@@ -417,7 +423,7 @@
 .student-mycourses-page .large-thumb {
     width: 100%;
     height: 100%;
-    border-radius: var(--radius-lg);
+    border-radius: 16px;
     object-fit: cover;
     font-size: 54px !important;
 }
@@ -432,11 +438,35 @@
 }
 
 .student-mycourses-page .fullstack-thumb {
-    background: #0b3d2e;
+    background:
+        radial-gradient(circle at 18% 80%, rgba(16, 168, 121, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(11, 61, 46, 0.7), transparent 46%),
+        linear-gradient(160deg, #071410 0%, #0b1f18 48%, #05080c 100%);
+}
+
+.student-mycourses-page .fullstack-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(110, 231, 183, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 231, 183, 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+}
+
+.student-mycourses-page .fullstack-code {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: rgba(110, 231, 183, 0.45);
+    letter-spacing: -1px;
 }
 
 .student-mycourses-page .large-thumb-serif {
-    font-family: inherit;
+    font-family: "Playfair Display", Georgia, serif;
     font-size: 22px;
     font-weight: 700;
     color: #ffffff;
@@ -454,10 +484,32 @@
     flex-direction: column;
     align-items: center;
     margin: 0;
+    letter-spacing: 0.04em;
 }
 
 .student-mycourses-page .fullstack-title span {
     display: block;
+}
+
+.student-mycourses-page .large-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--color-primary);
+    color: #ffffff;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    z-index: 5;
+}
+
+.student-mycourses-page .badge-dot {
+    font-size: 14px;
+    line-height: 1;
 }
 
 .student-mycourses-page .large-content {
@@ -472,8 +524,8 @@
 
 .student-mycourses-page .large-title {
     font-size: 26px;
-    font-weight: 700;
-    color: var(--color-text);
+    font-weight: 800;
+    color: #073B32;
     margin: 0 0 10px;
     line-height: 1.2;
     letter-spacing: -0.4px;
@@ -488,7 +540,7 @@
     border-radius: 999px;
     background: var(--color-primary-soft);
     color: var(--color-primary);
-    font-size: 0.8125rem;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
 }
@@ -518,18 +570,49 @@
     margin-bottom: 0;
 }
 
+.student-mycourses-page .student-join-class-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--color-primary, #10A879);
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background 0.2s, transform 0.15s;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.student-mycourses-page .student-join-class-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+}
+
+.student-mycourses-page .student-join-class-btn:hover {
+    background: var(--color-primary-hover, #0d8f4a);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
 .student-mycourses-page .large-class-meta {
     display: flex;
     align-items: center;
     gap: 6px;
     margin: 0 0 8px;
-    font-size: 0.8125rem;
-    color: var(--color-text-secondary);
+    font-size: 12px;
+    color: #718096;
     line-height: 1.3;
 }
 
 .student-mycourses-page .large-next-class {
-    color: var(--color-primary, var(--color-primary));
+    color: var(--color-primary, #10A879);
     font-weight: 600;
 }
 
@@ -539,6 +622,39 @@
     align-items: center;
     gap: 12px;
     margin: 4px 0 14px;
+}
+
+.student-mycourses-page .student-attendance-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-primary, #10A879);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.student-mycourses-page .student-live-meet-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+}
+
+.student-mycourses-page .student-live-meet-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
+    color: #fff;
 }
 
 .student-mycourses-page .large-progress-section {
@@ -560,13 +676,13 @@
 .student-mycourses-page .progress-label {
     font-size: 14px;
     font-weight: 700;
-    color: var(--color-text);
+    color: #073B32;
     line-height: 1;
 }
 
 .student-mycourses-page .progress-value {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--color-primary);
     line-height: 1;
 }
@@ -574,7 +690,7 @@
 .student-mycourses-page .large-progress-bar {
     width: 100%;
     height: 8px;
-    background: var(--color-bg-muted);
+    background: #f1f5f9;
     border-radius: 50px;
     overflow: hidden;
 }
@@ -590,7 +706,7 @@
     display: block;
     margin: 10px 0 0;
     font-size: 13px;
-    color: var(--color-text-muted);
+    color: #8B9AAB;
     font-weight: 500;
 }
 
@@ -611,7 +727,7 @@
 .student-mycourses-page .curriculum-main-title {
     font-size: 20px;
     font-weight: 700;
-    color: var(--color-text);
+    color: #073B32;
     margin: 0;
     line-height: 1.2;
 }
@@ -619,7 +735,7 @@
 .student-mycourses-page .curriculum-stats {
     font-size: 13px;
     font-weight: 500;
-    color: var(--color-text-muted);
+    color: #8B9AAB;
     line-height: 1.2;
     white-space: nowrap;
 }
@@ -635,9 +751,11 @@
 }
 
 .student-mycourses-page .curriculum-module-picker-label {
-    font-size: 0.8125rem;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--color-text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #8B9AAB;
 }
 
 .student-mycourses-page .module-header-static {
@@ -656,9 +774,9 @@
 }
 
 .student-mycourses-page .module-accordion-item {
-    background: var(--color-surface);
+    background: #ffffff;
     border: none;
-    border-radius: var(--radius-lg);
+    border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 6px 20px rgba(11, 61, 46, 0.05);
     transition: all 0.2s ease;
@@ -675,7 +793,7 @@
     gap: 14px;
     padding: 14px 18px;
     margin: 0;
-    background: var(--color-surface);
+    background: #ffffff;
     border: none;
     cursor: pointer;
     text-align: left;
@@ -683,7 +801,7 @@
 }
 
 .student-mycourses-page .module-header:hover {
-    background: var(--color-surface);
+    background: #ffffff;
 }
 
 .student-mycourses-page .module-header-copy {
@@ -703,7 +821,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
+    border-radius: 10px;
     background: var(--color-primary-soft);
     color: var(--color-primary);
     font-size: 13px;
@@ -716,7 +834,7 @@
     width: 100%;
     font-size: 15px;
     font-weight: 700;
-    color: var(--color-text);
+    color: #073B32;
     line-height: 1.3;
     white-space: nowrap;
     overflow: hidden;
@@ -725,8 +843,8 @@
 
 .student-mycourses-page .module-meta {
     display: block;
-    font-size: 0.8125rem;
-    color: var(--color-text-muted);
+    font-size: 12px;
+    color: #8B9AAB;
     font-weight: 500;
     line-height: 1.3;
 }
@@ -749,7 +867,7 @@
 .student-mycourses-page .module-body {
     overflow: hidden;
     transition: max-height 0.4s ease, opacity 0.3s ease;
-    background: var(--color-surface);
+    background: #ffffff;
 }
 
 .student-mycourses-page .module-lessons-list {
@@ -760,7 +878,7 @@
 }
 
 .student-mycourses-page .module-chevron {
-    color: var(--color-text-muted);
+    color: #8B9AAB;
     font-size: 14px;
     flex-shrink: 0;
 }
@@ -772,8 +890,8 @@
 }
 
 .student-mycourses-page .lesson-topic.is-open .lesson-row {
-    background: var(--color-success-bg);
-    border-color: var(--color-primary-muted, color-mix(in srgb, var(--color-success) 35%, transparent));
+    background: #f0fdfa;
+    border-color: var(--color-primary-muted, #99f6e4);
     border-radius: 12px 12px 0 0;
 }
 
@@ -789,8 +907,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 0.8125rem;
-    color: var(--color-text-secondary);
+    font-size: 12px;
+    color: #64748b;
     font-weight: 500;
 }
 
@@ -799,15 +917,15 @@
     align-items: center;
     padding: 1px 8px;
     border-radius: 999px;
-    background: var(--color-success-bg);
-    color: var(--color-primary);
+    background: #dcfce7;
+    color: #166534;
     font-weight: 700;
 }
 
 .student-mycourses-page .lesson-topic-panel {
     padding: 12px;
-    background: var(--color-bg-muted);
-    border: 1px solid var(--color-primary-muted, color-mix(in srgb, var(--color-success) 35%, transparent));
+    background: #f8fafc;
+    border: 1px solid var(--color-primary-muted, #99f6e4);
     border-top: 0;
     border-radius: 0 0 12px 12px;
 }
@@ -820,8 +938,8 @@
 .student-mycourses-page .unmatched-recordings-block {
     margin-top: 18px;
     padding: 18px;
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
+    background: #fff;
+    border-radius: 16px;
     box-shadow: 0 6px 20px rgba(11, 61, 46, 0.05);
 }
 
@@ -834,21 +952,23 @@
     padding: 10px 14px;
     margin-bottom: 4px;
     border-radius: var(--radius-md);
-    background: var(--color-bg-muted);
-    border: 1px dashed var(--color-primary-muted, var(--color-border-strong));
+    background: #f1f5f9;
+    border: 1px dashed var(--color-primary-muted, #94a3b8);
 }
 
 .student-mycourses-page .module-videos-label {
     margin: 0 0 6px;
-    font-size: 0.8125rem;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--color-text-muted, var(--color-text-secondary));
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-text-muted, #64748b);
 }
 
 .student-mycourses-page .module-videos-locked {
     margin: 0;
     font-size: 13px;
-    color: var(--color-text-secondary);
+    color: #64748b;
 }
 
 .student-mycourses-page .module-videos-list {
@@ -866,16 +986,16 @@
     gap: 6px;
     padding: 6px 12px;
     border-radius: var(--radius-full);
-    background: var(--color-surface);
-    border: 1px solid var(--color-primary, var(--color-primary));
-    color: var(--color-primary, var(--color-primary));
+    background: #fff;
+    border: 1px solid var(--color-primary, #0f766e);
+    color: var(--color-primary, #0f766e);
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
 }
 
 .student-mycourses-page .module-video-link:hover {
-    background: var(--color-primary, var(--color-primary));
+    background: var(--color-primary, #0f766e);
     color: #fff;
 }
 
@@ -883,7 +1003,7 @@
 .student-mycourses-page .lesson-row {
     width: 100%;
     padding: 12px 16px;
-    background: var(--color-bg-muted);
+    background: #f8fafc;
     border-radius: var(--radius-md);
     border: 1px solid transparent;
     display: flex;
@@ -895,6 +1015,7 @@
 .student-mycourses-page .lesson-row:hover {
     background: var(--color-primary-light);
     border-color: var(--color-primary-muted);
+    box-shadow: inset 3px 0 0 var(--color-primary-muted);
 }
 
 .student-mycourses-page .lesson-circle-icon {
@@ -907,7 +1028,7 @@
     flex: 1;
     font-size: 14px;
     font-weight: 500;
-    color: var(--color-text);
+    color: #334155;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -926,11 +1047,11 @@
     align-items: center;
     gap: 5px;
     padding: 5px 12px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-full);
     border: 1px solid var(--color-primary);
     background: var(--color-primary-soft);
     color: var(--color-primary);
-    font-size: 0.8125rem;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -958,10 +1079,10 @@
 .student-mycourses-page .open-btn {
     padding: 5px 16px;
     border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border-strong);
+    border: 1px solid #cbd5e1;
     background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 0.8125rem;
+    color: #0f172a;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -979,6 +1100,34 @@
 }
 
 /* BACK BUTTON */
+.student-mycourses-page .jc-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #475569;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.student-mycourses-page .back-icon-circle {
+    width: 32px;
+    height: 32px;
+    background: var(--color-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.student-mycourses-page .jc-back-btn:hover .back-icon-circle {
+    background: #cbd5e1;
+}
+
 /* RESPONSIVE */
 @media (max-width: 768px) {
     .student-mycourses-page .mycourses-rail {
@@ -1007,26 +1156,34 @@
 
     .student-mycourses-page .large-card {
         flex-direction: column;
-        align-items: stretch;
-        gap: 16px;
+        text-align: center;
         padding: 16px;
     }
 
     .student-mycourses-page .large-thumb-container {
         width: 100%;
-        height: 120px;
+        height: 168px;
     }
 
     .student-mycourses-page .module-lessons-list {
         padding: 0 12px 14px 16px;
     }
 
+    .student-mycourses-page .large-content {
+        align-items: center;
+    }
 
+    .student-mycourses-page .large-batch-pill {
+        align-self: center;
+    }
 
     .student-mycourses-page .large-title {
         font-size: 22px;
     }
 
+    .student-mycourses-page .large-progress-section {
+        width: 100%;
+    }
 
     .student-mycourses-page .courses-header-left {
         padding: 16px 16px 12px 16px;
@@ -1077,7 +1234,7 @@
 .mc-grid-header h1 {
     margin: 0;
     font-size: 1.55rem;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--color-text);
     letter-spacing: -0.02em;
 }
@@ -1100,14 +1257,14 @@
 
 .mc-courses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
     gap: 18px;
 }
 
 .mc-course-card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: 18px;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -1118,6 +1275,7 @@
 }
 
 .mc-course-card:hover {
+    transform: translateY(-2px);
     box-shadow: var(--shadow-md);
     border-color: var(--color-primary-muted);
 }
@@ -1132,7 +1290,7 @@
 .mc-card-thumb-wrap {
     width: 52px;
     height: 52px;
-    border-radius: var(--radius-lg);
+    border-radius: 14px;
     overflow: hidden;
     flex-shrink: 0;
     background: var(--color-primary-light);
@@ -1154,7 +1312,7 @@
 }
 
 .mc-batch-badge {
-    font-size: 0.8125rem;
+    font-size: 11.5px;
     font-weight: 700;
     padding: 4px 10px;
     border-radius: 999px;
@@ -1164,8 +1322,8 @@
 }
 
 .mc-pct-badge {
-    font-size: 0.8125rem;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
     padding: 4px 10px;
     border-radius: 999px;
     background: var(--color-primary-light);
@@ -1182,7 +1340,7 @@
 .mc-card-body h3 {
     margin: 0;
     font-size: 1.05rem;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--color-text);
     line-height: 1.3;
 }
@@ -1229,6 +1387,11 @@
     color: var(--color-primary);
 }
 
+.student-mycourses-page--detail {
+    padding-top: 0 !important;
+    width: 100%;
+}
+
 .student-mycourses-page--detail .right-section {
     display: block !important;
     height: auto;
@@ -1247,12 +1410,12 @@
 @media (max-width: 768px) {
     .mc-grid-container,
     .mc-detail-shell {
-        padding-left: 0;
-        padding-right: 0;
+        padding-left: 16px;
+        padding-right: 16px;
     }
 
     .mc-courses-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -1262,23 +1425,23 @@
     margin: 8px 0 18px;
     padding: 6px;
     width: fit-content;
-    background: var(--color-bg-muted);
-    border-radius: var(--radius-lg);
+    background: #eef2f7;
+    border-radius: 14px;
 }
 
 .mc-course-tabs button {
     border: 0;
     background: transparent;
-    color: var(--color-text-secondary);
+    color: #475569;
     font-weight: 700;
     padding: 8px 16px;
-    border-radius: var(--radius-sm);
+    border-radius: 10px;
     cursor: pointer;
 }
 
 .mc-course-tabs button.is-active {
-    background: var(--color-surface);
-    color: var(--color-primary, var(--color-primary));
+    background: #fff;
+    color: var(--color-primary, #0f766e);
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
@@ -1292,9 +1455,9 @@
 .mc-days-list,
 .mc-days-player,
 .mc-days-panel {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border, var(--color-border));
-    border-radius: var(--radius-lg);
+    background: #fff;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 18px;
     padding: 16px;
 }
 
@@ -1306,7 +1469,7 @@
 .mc-day-card + .mc-day-card {
     margin-top: 14px;
     padding-top: 14px;
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid #eef2f7;
 }
 
 .mc-day-head {
@@ -1327,22 +1490,22 @@
 .mc-player-sub,
 .mc-days-empty {
     margin: 4px 0 0;
-    color: var(--color-text-secondary);
+    color: #64748b;
     font-size: 13px;
 }
 
 .mc-day-chip {
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 800;
     padding: 4px 8px;
     border-radius: 999px;
-    background: var(--color-success-bg);
-    color: var(--color-primary);
+    background: #dcfce7;
+    color: #166534;
 }
 
 .mc-day-chip--soft {
-    background: var(--color-info-bg);
-    color: var(--color-info);
+    background: #e0f2fe;
+    color: #075985;
 }
 
 .mc-day-sessions {
@@ -1358,26 +1521,26 @@
     align-items: center;
     width: 100%;
     text-align: left;
-    border: 1px solid var(--color-border);
-    background: var(--color-bg-muted);
-    border-radius: var(--radius-md);
+    border: 1px solid #e5e7eb;
+    background: #f8fafc;
+    border-radius: 12px;
     padding: 10px 12px;
     cursor: pointer;
 }
 
 .mc-session-row.is-active {
-    border-color: var(--color-primary, var(--color-primary));
-    background: var(--color-success-bg);
+    border-color: var(--color-primary, #0f766e);
+    background: #f0fdfa;
 }
 
 .mc-session-icon {
     width: 36px;
     height: 36px;
-    border-radius: var(--radius-sm);
+    border-radius: 10px;
     display: grid;
     place-items: center;
-    background: var(--color-surface);
-    color: var(--color-primary, var(--color-primary));
+    background: #fff;
+    color: var(--color-primary, #0f766e);
     font-size: 18px;
 }
 
@@ -1390,29 +1553,31 @@
 
 .mc-session-copy strong {
     font-size: 13.5px;
-    color: var(--color-text);
+    color: #0f172a;
 }
 
 .mc-session-copy span {
-    font-size: 0.8125rem;
-    color: var(--color-text-secondary);
+    font-size: 12px;
+    color: #64748b;
 }
 
 .mc-session-status {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    color: #94a3b8;
 }
 
 .mc-session-status.has-rec {
-    color: var(--color-primary, var(--color-primary));
+    color: var(--color-primary, #0f766e);
 }
 
 .mc-player-kicker {
     margin: 0 0 4px;
-    font-size: 0.8125rem;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--color-text-secondary);
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .mc-player-empty {
@@ -1423,16 +1588,16 @@
     justify-content: center;
     text-align: center;
     gap: 8px;
-    color: var(--color-text-secondary);
+    color: #64748b;
 }
 
 .mc-player-empty i {
     font-size: 32px;
-    color: var(--color-primary, var(--color-primary));
+    color: var(--color-primary, #0f766e);
 }
 
 .mc-player-empty h3 {
-    color: var(--color-text);
+    color: #0f172a;
 }
 
 .lesson-recordings-stack {
@@ -1443,10 +1608,20 @@
 
 @media (max-width: 900px) {
     .mc-days-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .mc-days-player {
         position: static;
+    }
+}
+
+@media (max-width: 480px) {
+    .student-mycourses-page .curriculum-header-row {
+        flex-wrap: wrap;
+    }
+
+    .student-mycourses-page .curriculum-stats {
+        white-space: normal;
     }
 }

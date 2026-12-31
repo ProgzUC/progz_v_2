@@ -127,12 +127,12 @@ const CourseView = () => {
   const levelLabel = course.level || course.difficulty || "";
 
   return (
-    <div className="pz-frame course-view-page">
+    <div className="course-view-page">
       <div className="cv-page-inner">
         <section className="cv-hero-card">
           <div className="cv-hero-top">
-            <button type="button" className="pz-back" onClick={() => navigate("/trainer-dashboard/courses")}>
-              <i className="bi bi-arrow-left" aria-hidden="true" /> All courses
+            <button type="button" className="cv-course-id" onClick={() => navigate("/trainer-dashboard/courses")}>
+              Back to courses
             </button>
             {displayId && (
             <button type="button" className="cv-course-id" onClick={copyCourseId} title="Copy course ID">
@@ -179,11 +179,11 @@ const CourseView = () => {
             <div className="cv-hero-actions">
               <button type="button" className="cv-preview-btn" onClick={() => setShowPreview(true)}>
                 <span className="cv-play-circle"><FaPlay /></span>
-                Preview
+                Preview Course
               </button>
               <button type="button" className="cv-edit-btn" onClick={() => navigate(`/trainer-dashboard/courses/${courseId}/edit`)}>
                 <span className="cv-edit-icon"><FaEdit /></span>
-                Edit course
+                Edit Course
               </button>
             </div>
           </div>

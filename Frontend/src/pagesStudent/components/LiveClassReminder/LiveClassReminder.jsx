@@ -2,9 +2,20 @@ import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import "./LiveClassReminder.css";
 import { useStudentCourses, useStudentBatches } from "../../../hooks/useStudentCourses";
-import { showInfo, showSuccess } from "../../../utils/toast";
-import NextClassCard from "../../../components/dashboard/NextClassCard";
+import { toast } from "react-toastify";
+import {
+  BiVideo,
+  BiTimeFive,
+  BiCalendar,
+  BiCopy,
+  BiX,
+  BiMinus,
+  BiChevronUp,
+  BiBroadcast,
+  BiCheck,
+} from "react-icons/bi";
 import {
   CLASS_TZ,
   ensureClassTiming,
@@ -94,17 +105,13 @@ function isToday(value) {
   }
 }
 
-/** variant "hero" renders inline on the dashboard, where the floating reminder stays hidden. */
-export default function LiveClassReminder({ variant = "floating", fallback = null }) {
+export default function LiveClassReminder() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const { data, isSuccess: coursesOk } = useStudentCourses();
   const { data: batchesData, isSuccess: batchesOk, isError: batchesFailed } = useStudentBatches();
   const onClassroomPage = /\/classroom\//.test(location.pathname);
-  const isHero = variant === "hero";
-  const isHidden =
-    !isHero && (onClassroomPage || location.pathname.replace(/\/$/, "") === "/student-dashboard");
   const [refreshTick, setRefreshTick] = useState(0);
 
   // Popup only: pick a class from My Batches (same list as the cards),
@@ -259,8 +266,7 @@ export default function LiveClassReminder({ variant = "floating", fallback = nul
   }, [classInfo?.batchId, classInfo?.classTiming?.startTime, classStartAt]);
 
   // UI state
-  // null: the user has not chosen, so it stays a small pill and covers nothing
-  const [isMinimized, setIsMinimized] = useState(null);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [timeLeft, setTimeLeft] = useState(() =>
@@ -294,13 +300,15 @@ export default function LiveClassReminder({ variant = "floating", fallback = nul
   useEffect(() => {
     if (!classTargetKey) {
       setIsDismissed(false);
-      setIsMinimized(null);
+      setIsMinimized(false);
       return;
     }
     const dismissed =
       sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
     setIsDismissed(dismissed);
-    setIsMinimized(!dismissed && sessionStorage.getItem(MINIMIZED_KEY) === classTargetKey ? true : null);
+    setIsMinimized(
+      !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === classTargetKey
+    );
   }, [classTargetKey]);
 
   // Update countdown every second (IST schedule instant, not raw API UTC wall-clock)
@@ -327,8 +335,8 @@ export default function LiveClassReminder({ variant = "floating", fallback = nul
 
   // Wait for my-batches when possible so popup matches the batch cards
   const dataReady = batchesOk || Boolean(batchesData) || (batchesFailed && coursesOk);
-  if (!dataReady || !classInfo || !classStartAt || isHidden || (isDismissed && !isHero)) {
-    return isHero && dataReady ? fallback : null;
+  if (!dataReady || !classInfo || !classStartAt || isDismissed || onClassroomPage) {
+    return null;
   }
 
   const remaining = Number.isFinite(timeLeft.total)
@@ -364,19 +372,17 @@ export default function LiveClassReminder({ variant = "floating", fallback = nul
   // Hide after class end — even if a stale session was left open
   const isEnded = pastScheduleEnd && msUntilStart < 0;
 
-  if (isEnded) return isHero ? fallback : null;
+  if (isEnded) return null;
   // Show next class up to 14 days ahead (match trainer)
   if (!isLiveNow && msUntilStart > UPCOMING_WINDOW_MS) {
-    return isHero ? fallback : null;
+    return null;
   }
 
   const displayTime = Number.isFinite(timeLeft.total) ? timeLeft : remaining;
 
-  const collapsed = isMinimized ?? true;
-
   const handleMinimize = (e) => {
     e.stopPropagation();
-    const next = !collapsed;
+    const next = !isMinimized;
     setIsMinimized(next);
     if (next && classTargetKey) sessionStorage.setItem(MINIMIZED_KEY, classTargetKey);
     else sessionStorage.removeItem(MINIMIZED_KEY);
@@ -393,21 +399,21 @@ export default function LiveClassReminder({ variant = "floating", fallback = nul
   const handleCopyLink = (e) => {
     e.stopPropagation();
     if (!classInfo.meetLink) {
-      showInfo("Trainer/admin has not shared the Google Meet link yet.");
+      toast.info("Trainer/admin has not shared the Google Meet link yet.");
       return;
     }
     const link = classInfo.meetLink;
     const markCopied = () => {
       setCopied(true);
-      showSuccess("Meet link copied");
+      toast.success("Google Meet link copied");
       setTimeout(() => setCopied(false), 2000);
     };
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(link).then(markCopied).catch(() => {
-        showInfo(`Meet link: ${link}`);
+        toast.info(`Meet link: ${link}`);
       });
     } else {
-      showInfo(`Meet link: ${link}`);
+      toast.info(`Meet link: ${link}`);
     }
   };
 
@@ -419,7 +425,7 @@ export default function LiveClassReminder({ variant = "floating", fallback = nul
         window.open(classInfo.meetLink, "_blank", "noopener,noreferrer");
         return;
       }
-      showInfo("Class is starting! Wait for the trainer to open the classroom.");
+      toast.info("Class is starting! Wait for the trainer to open the classroom.");
       if (classInfo.courseId) {
         navigate(`/student-dashboard/course-details/${classInfo.courseId}`);
       }
@@ -441,24 +447,164 @@ export default function LiveClassReminder({ variant = "floating", fallback = nul
     return label;
   })();
 
-  const status = isLiveNow ? "live" : isStartingSoon ? "soon" : "upcoming";
-  const title = classInfo.courseName || classInfo.batchName || "Your class";
-  const place = classInfo.courseName ? classInfo.batchName : "";
-  const card = (
-    <NextClassCard
-      variant={isHero ? "hero" : collapsed ? "pill" : "popup"}
-      status={status}
-      title={title}
-      subtitle={[place, scheduleLabel].filter(Boolean).join(", ")}
-      time={displayTime}
-      joinLabel={"Join class"}
-      onJoin={handleJoinClass}
-      onCopy={classInfo.meetLink ? handleCopyLink : undefined}
-      copied={copied}
-      onToggle={handleMinimize}
-      onDismiss={handleDismiss}
-    />
+  // ── MINIMIZED DOCKED PILL VIEW ──
+  const popup = isMinimized ? (
+      <aside
+        className={`live-reminder-pill ${isLiveNow ? "is-live" : isStartingSoon ? "is-soon" : ""}`}
+        onClick={handleMinimize}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => e.key === "Enter" && handleMinimize(e)}
+        aria-label="Expand live class reminder"
+      >
+        <span className="reminder-pill-dot" />
+        <span className="reminder-pill-title">
+          {isLiveNow ? (
+            <strong>LIVE NOW</strong>
+          ) : isStartingSoon ? (
+            <>Starts in <strong>{String(displayTime.minutes).padStart(2, "0")}:{String(displayTime.seconds).padStart(2, "0")}</strong></>
+          ) : (
+            <>Next Class: <strong>{classInfo.batchName || classInfo.courseName || "Batch"}</strong></>
+          )}
+        </span>
+        <button
+          type="button"
+          className="pill-expand-btn"
+          aria-label="Expand reminder"
+        >
+          <BiChevronUp />
+        </button>
+      </aside>
+  ) : (
+    <aside
+      className={`live-class-popup-card ${isLiveNow ? "card-live-now" : isStartingSoon ? "card-starting-soon" : "card-upcoming"}`}
+      role="region"
+      aria-label="Live Class Countdown and Reminder"
+    >
+      {/* Top Header Bar */}
+      <div className="popup-top-bar">
+        <div className="popup-status-badge">
+          {isLiveNow ? (
+            <>
+              <span className="badge-pulse-live" />
+              <BiBroadcast className="badge-icon-live" />
+              <span>LIVE NOW</span>
+            </>
+          ) : isStartingSoon ? (
+            <>
+              <span className="badge-pulse-soon" />
+              <BiTimeFive />
+              <span>STARTING SOON</span>
+            </>
+          ) : (
+            <>
+              <span className="badge-dot-upcoming" />
+              <BiCalendar />
+              <span>UPCOMING CLASS</span>
+            </>
+          )}
+        </div>
+
+        <div className="popup-actions">
+          <button
+            type="button"
+            className="popup-btn-icon"
+            onClick={handleMinimize}
+            title="Minimize reminder"
+            aria-label="Minimize reminder"
+          >
+            <BiMinus />
+          </button>
+          <button
+            type="button"
+            className="popup-btn-icon"
+            onClick={handleDismiss}
+            title="Close reminder"
+            aria-label="Close reminder"
+          >
+            <BiX />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Info */}
+      <div className="popup-body">
+        <h4 className="popup-course-title">
+          {classInfo.courseName || "Live Mentorship Session"}
+        </h4>
+        <p className="popup-batch-name">
+          {classInfo.batchName ? `Batch: ${classInfo.batchName}` : "Active Academy Batch"}
+        </p>
+
+        {/* Schedule Timing Subtitle */}
+        <div className="popup-time-meta">
+          <BiTimeFive aria-hidden="true" />
+          <span>{scheduleLabel}</span>
+        </div>
+
+        {/* Countdown Digits Grid */}
+        {!isLiveNow ? (
+          <div className="popup-countdown-grid">
+            {displayTime.days > 0 && (
+              <div className="countdown-tile">
+                <span className="countdown-digit">{String(displayTime.days).padStart(2, "0")}</span>
+                <span className="countdown-unit">Days</span>
+              </div>
+            )}
+            <div className="countdown-tile">
+              <span className="countdown-digit">{String(displayTime.hours).padStart(2, "0")}</span>
+              <span className="countdown-unit">Hours</span>
+            </div>
+            <div className="countdown-tile">
+              <span className="countdown-digit">{String(displayTime.minutes).padStart(2, "0")}</span>
+              <span className="countdown-unit">Mins</span>
+            </div>
+            <div className="countdown-tile">
+              <span className="countdown-digit digit-active">{String(displayTime.seconds).padStart(2, "0")}</span>
+              <span className="countdown-unit">Secs</span>
+            </div>
+          </div>
+        ) : (
+          <div className="popup-live-banner">
+            <span className="live-banner-ring" />
+            <span className="live-banner-text">Session has started! Join your mentor &amp; batch now.</span>
+          </div>
+        )}
+      </div>
+
+      {/* Action Buttons */}
+      <div className="popup-footer">
+        <button
+          type="button"
+          className={`popup-btn-join ${isLiveNow ? "btn-glow-pulse" : ""}`}
+          onClick={handleJoinClass}
+          aria-label={isLiveNow ? "Join live class now" : "Open class meeting"}
+        >
+          <BiVideo className="join-btn-icon" />
+          <span>
+            {isLiveNow
+              ? "Join Class Now"
+              : isStartingSoon
+                ? "Ready to Join"
+                : "Join Class"}
+          </span>
+        </button>
+
+        {classInfo.meetLink && (
+          <button
+            type="button"
+            className="popup-btn-copy"
+            onClick={handleCopyLink}
+            title="Copy Google Meet link"
+            aria-label="Copy Google Meet link"
+          >
+            {copied ? <BiCheck className="copy-ok" /> : <BiCopy />}
+          </button>
+        )}
+      </div>
+    </aside>
   );
 
-  return isHero ? card : createPortal(card, document.body);
+  if (typeof document === "undefined") return popup;
+  return createPortal(popup, document.body);
 }

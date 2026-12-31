@@ -166,23 +166,22 @@ export default function MonitoringDashboard() {
       showSuccess(`Error marked as ${newStatus ? "resolved" : "unresolved"}`);
       loadErrorLogs();
     } catch (err) {
-      showError(err.message || "Couldn't update the error status. Try again.");
+      showError(err.message || "Failed to update error status");
     }
   };
 
   const handleDeleteError = async (id) => {
     const ok = await confirmDelete(
-      "Delete this error entry?",
-      "It can't be restored.",
-      "Delete entry"
+      "Delete Error Log?",
+      "Are you sure you want to permanently delete this error log entry?"
     );
     if (!ok) return;
     try {
       await deleteErrorLog(id);
-      showSuccess("Error entry deleted");
+      showSuccess("Error entry deleted successfully");
       loadErrorLogs();
     } catch (err) {
-      showError(err.message || "Couldn't delete the error. Try again.");
+      showError(err.message || "Failed to delete error");
     }
   };
 
@@ -230,10 +229,10 @@ export default function MonitoringDashboard() {
   };
 
   return (
-    <div className="pz-frame monitoring-container">
+    <div className="monitoring-container">
       <div className="monitoring-header">
         <div>
-          <h1>Monitoring</h1>
+          <h1>System Diagnostics & Monitoring</h1>
           <p className="subtitle">Real-time health, operations audit, and telemetry</p>
         </div>
         <div className="tab-buttons">

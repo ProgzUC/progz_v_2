@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import TextField from '../TextField';
+import './EducationEmployment.css';
 import AppSelect from '../../components/common/AppSelect/AppSelect';
 
 const EducationEmployment = ({ onCancel, onSubmit, initialValues = {} }) => {
@@ -16,19 +16,19 @@ const EducationEmployment = ({ onCancel, onSubmit, initialValues = {} }) => {
     const [errors, setErrors] = useState({});
 
     const experienceOptions = [
-        { value: '', label: 'Choose experience' },
+        { value: '', label: 'Select Experience' },
         { value: 'fresher', label: 'Fresher' },
-        { value: '1-3', label: '1 to 3 years' },
-        { value: '3-5', label: '3 to 5 years' },
-        { value: '5+', label: '5+ years' }
+        { value: '1-3', label: '1 - 3 Years' },
+        { value: '3-5', label: '3 - 5 Years' },
+        { value: '5+', label: '5+ Years' }
     ];
 
     const formFields = [
-        { id: 'education', label: 'Education', type: 'text', placeholder: 'e.g. B.E. Computer Science', required: 'Enter your education.' },
-        { id: 'university', label: 'University or school', type: 'text', required: 'Enter your university or school.' },
-        { id: 'profession', label: 'Profession', type: 'text', placeholder: 'e.g. Student, Developer', required: 'Enter your profession.' },
-        { id: 'experience', label: 'Experience', type: 'select', options: experienceOptions, required: 'Choose your experience.' },
-        { id: 'employmentStatus', label: 'Employment status', type: 'text', placeholder: 'e.g. Looking for a job', required: 'Enter your employment status.' },
+        { id: 'education', label: 'Education', type: 'text', placeholder: 'Enter education' },
+        { id: 'university', label: 'University / School', type: 'text', placeholder: 'Enter university or school' },
+        { id: 'profession', label: 'Profession', type: 'text', placeholder: 'Enter profession' },
+        { id: 'experience', label: 'Experience', type: 'select', options: experienceOptions },
+        { id: 'employmentStatus', label: 'Employment Status', type: 'text', placeholder: 'Enter employment status' },
     ];
 
     const handleChange = (e) => {
@@ -48,7 +48,7 @@ const EducationEmployment = ({ onCancel, onSubmit, initialValues = {} }) => {
 
         formFields.forEach(field => {
             if (!formData[field.id].trim()) {
-                newErrors[field.id] = field.required;
+                newErrors[field.id] = `${field.label} is required`;
                 isValid = false;
             }
         });
@@ -61,47 +61,42 @@ const EducationEmployment = ({ onCancel, onSubmit, initialValues = {} }) => {
     };
 
     return (
-        <form
-            className="auth-form"
-            noValidate
-            onSubmit={(e) => {
-                e.preventDefault();
-                handleCreate();
-            }}
-        >
-            <div className="auth-grid">
-                {formFields.map((field) => field.type === 'select' ? (
-                    <div key={field.id} className="pz-field">
-                        <span>{field.label}</span>
-                        <AppSelect
-                            className={errors[field.id] ? 'error' : ''}
-                            name={field.id}
-                            value={formData[field.id]}
-                            onChange={handleChange}
-                            aria-label={field.label}
-                            options={field.options}
-                        />
-                        {errors[field.id] && <span className="pz-field-error">{errors[field.id]}</span>}
+        <div className="education-container">
+            <h2 className="page-title">Education & Employment Details</h2>
+
+            <form className="form-grid" onSubmit={(e) => e.preventDefault()}>
+                {formFields.map((field) => (
+                    <div key={field.id} className="form-group">
+                        <label className="form-label">{field.label}</label>
+                        {field.type === 'select' ? (
+                            <AppSelect
+                                className={`form-select ${errors[field.id] ? 'error' : ''}`}
+                                name={field.id}
+                                value={formData[field.id]}
+                                onChange={handleChange}
+                                aria-label={field.label}
+                                options={field.options}
+                            />
+                        ) : (
+                            <input
+                                type={field.type}
+                                name={field.id}
+                                placeholder={field.placeholder}
+                                className={`form-input ${errors[field.id] ? 'error' : ''}`}
+                                value={formData[field.id]}
+                                onChange={handleChange}
+                            />
+                        )}
+                        {errors[field.id] && <span className="error-message">{errors[field.id]}</span>}
                     </div>
-                ) : (
-                    <TextField
-                        key={field.id}
-                        id={`signup-${field.id}`}
-                        type="text"
-                        name={field.id}
-                        label={field.label}
-                        placeholder={field.placeholder}
-                        value={formData[field.id]}
-                        onChange={handleChange}
-                        error={errors[field.id]}
-                    />
                 ))}
+            </form>
+
+            <div className="button-group-ee">
+                <button className="btn btn-cancel" onClick={onCancel}>Cancel</button>
+                <button className="btn btn-next" onClick={handleCreate}>Create</button>
             </div>
-            <div className="auth-actions">
-                <button type="button" className="pz-btn" onClick={onCancel}>Back</button>
-                <button type="submit" className="pz-btn is-primary">Create account</button>
-            </div>
-        </form>
+        </div>
     );
 };
 

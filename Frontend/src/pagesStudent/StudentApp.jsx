@@ -18,7 +18,7 @@ import ClassStudio from "../pagesTrainer/components/ClassStudio/ClassStudio";
 import StudentAnnouncements from "./components/Announcements/StudentAnnouncements";
 import StudentProgress from "./components/Progress/StudentProgress";
 
-import StudentShell from "./components/Shell/StudentShell";
+import Header from "./components/Header/Header";
 import CourseDetails from "./components/CourseDetails/CourseDetails";
 import AnnouncementBanner from "../components/common/AnnouncementBanner/AnnouncementBanner";
 import LiveClassReminder from "./components/LiveClassReminder/LiveClassReminder";
@@ -35,46 +35,39 @@ export default function StudentApp() {
 
   const handleLogout = async () => {
     await logout();
-    showSuccess("You are logged out");
+    showSuccess("Logged out successfully");
     navigate('/');
   };
 
-  const pages = (
-    <div className={`student-main-content${hideChrome ? " student-main-content--classroom" : ""}`}>
-      <Routes>
-        <Route path="/" element={<StudentDashboard />} />
-        <Route path="/browse" element={<CategoryPage />} />
-        <Route path="/course-details/:courseId" element={<CourseDetails />} />
-        <Route path="/course-details" element={<CourseDetails />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/certificate" element={<CertificateView />} />
-        <Route path="/my-courses" element={<Dashboard />} />
-        <Route path="/my-batches" element={<MyBatches />} />
-        <Route path="/tasks" element={<StudentTasks />} />
-        <Route path="/tasks/:taskId" element={<StudentTaskDetail />} />
-        <Route path="/compiler" element={<CompilerPage />} />
-        <Route path="/my-attendance" element={<StudentAttendance />} />
-        <Route path="/classroom/:batchId" element={<StudentClassroom />} />
-        <Route path="/classroom" element={<StudentClassroomHub />} />
-        <Route path="/class-studio" element={<ClassStudio />} />
-        <Route path="/progress" element={<StudentProgress />} />
-        <Route path="/projects" element={<StudentProjects />} />
-        <Route path="/announcements" element={<StudentAnnouncements />} />
-      </Routes>
-    </div>
-  );
-
   return (
-    <div className="student-app-layout">
-      {hideChrome ? (
-        pages
-      ) : (
-        <StudentShell onLogout={handleLogout}>
-          <AnnouncementBanner source="student" />
-          {pages}
-        </StudentShell>
-      )}
-      <LiveClassReminder />
+    <div className={`student-app-layout student-header${hideChrome ? " student-app-layout--classroom" : ""}`}>
+      {!hideChrome ? <Header onLogout={handleLogout} /> : null}
+      <div className={`student-shell${hideChrome ? " student-shell--classroom" : ""}`}>
+        {!hideChrome ? <AnnouncementBanner source="student" /> : null}
+        <LiveClassReminder />
+        <main className={`student-main-content${hideChrome ? " student-main-content--classroom" : ""}`}>
+          <Routes>
+            <Route path="/" element={<StudentDashboard />} />
+            <Route path="/browse" element={<CategoryPage />} />
+            <Route path="/course-details/:courseId" element={<CourseDetails />} />
+            <Route path="/course-details" element={<CourseDetails />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/certificate" element={<CertificateView />} />
+            <Route path="/my-courses" element={<Dashboard />} />
+            <Route path="/my-batches" element={<MyBatches />} />
+            <Route path="/tasks" element={<StudentTasks />} />
+            <Route path="/tasks/:taskId" element={<StudentTaskDetail />} />
+            <Route path="/compiler" element={<CompilerPage />} />
+            <Route path="/my-attendance" element={<StudentAttendance />} />
+            <Route path="/classroom/:batchId" element={<StudentClassroom />} />
+            <Route path="/classroom" element={<StudentClassroomHub />} />
+            <Route path="/class-studio" element={<ClassStudio />} />
+            <Route path="/progress" element={<StudentProgress />} />
+            <Route path="/projects" element={<StudentProjects />} />
+            <Route path="/announcements" element={<StudentAnnouncements />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   );
 }

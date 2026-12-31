@@ -42,9 +42,9 @@ export default function AttendanceReport() {
       : 0;
 
   return (
-    <div className="pz-frame admin-attendance-page">
+    <div className="admin-attendance-page">
       <header className="page-hero">
-        <h1 className="page-title">Attendance</h1>
+        <h1 className="page-title">Attendance Reports</h1>
         <p className="page-subtitle">
           Review batch attendance, spot low participation, and export student-wise reports.
         </p>
@@ -57,6 +57,7 @@ export default function AttendanceReport() {
       <div className="content-card">
         <div className="card-toolbar">
           <div className="toolbar-copy">
+            <p className="card-kicker">Reports</p>
             <h2 className="card-title">Student-wise attendance</h2>
           </div>
 

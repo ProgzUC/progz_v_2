@@ -1,0 +1,557 @@
+/* No page scroll on login — keep layout centered */
+html:has(.auth-page-layout),
+body:has(.auth-page-layout) {
+  height: 100%;
+  overflow: hidden;
+}
+
+#root:has(.auth-page-layout) {
+  height: 100%;
+  overflow: hidden;
+}
+
+.auth-page-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.auth-container {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: center;
+  background: var(--color-surface);
+  font-family: var(--font-family-base);
+  overflow: hidden;
+}
+
+/* LEFT SIDE — full height, form truly centered */
+.auth-left {
+  flex: 1 1 auto;
+  width: 730px;
+  max-width: 52%;
+  padding: 40px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  background: var(--color-surface);
+}
+
+.welcome {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  letter-spacing: 0.5px;
+}
+
+.auth-title {
+  font-size: 36px;
+  font-weight: 700;
+  color: #000;
+  margin-bottom: 24px;
+}
+
+.auth-form {
+  width: 100%;
+}
+
+/* INPUT STYLING */
+.auth-input-group {
+  margin-bottom: 16px;
+}
+
+.auth-input-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  border-bottom: 1.5px solid var(--color-border);
+  padding-bottom: 6px;
+  position: relative;
+  transition: border-color 0.3s;
+  background: transparent;
+}
+
+.auth-input-group.has-error .input-wrapper {
+  border-bottom-color: var(--color-error);
+}
+
+.input-wrapper:focus-within {
+  border-bottom-color: var(--color-primary);
+}
+
+.auth-input-group.has-error .input-wrapper:focus-within {
+  border-bottom-color: var(--color-error);
+}
+
+.field-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-error);
+}
+
+.auth-form-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-error) 35%, transparent);
+  background: color-mix(in srgb, var(--color-error) 10%, #fff);
+  color: var(--color-error);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.input-icon {
+  font-size: 18px;
+  color: var(--color-text-muted);
+  margin-right: 12px;
+  flex-shrink: 0;
+  pointer-events: none;
+  transform: none !important;
+}
+
+.input-wrapper:focus-within .input-icon {
+  color: var(--color-primary);
+}
+
+/* Beat global #root input:focus ring — click should not show a box */
+#root .auth-page-layout .input-wrapper input,
+#root .auth-page-layout .input-wrapper input:hover,
+#root .auth-page-layout .input-wrapper input:focus,
+#root .auth-page-layout .input-wrapper input:focus-visible,
+#root .auth-page-layout .input-wrapper input:active,
+.auth-page-layout .input-wrapper input,
+.auth-page-layout .input-wrapper input:hover,
+.auth-page-layout .input-wrapper input:focus,
+.auth-page-layout .input-wrapper input:focus-visible,
+.auth-page-layout .input-wrapper input:active {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  border: none !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  font-size: 15px;
+  color: #333 !important;
+  -webkit-text-fill-color: #333 !important;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  caret-color: var(--color-primary);
+}
+
+.input-wrapper input::placeholder {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  opacity: 1;
+  -webkit-text-fill-color: var(--color-text-muted);
+}
+
+#root .auth-page-layout .input-wrapper input:-webkit-autofill,
+#root .auth-page-layout .input-wrapper input:-webkit-autofill:hover,
+#root .auth-page-layout .input-wrapper input:-webkit-autofill:focus,
+#root .auth-page-layout .input-wrapper input:-webkit-autofill:active,
+.auth-page-layout .input-wrapper input:-webkit-autofill,
+.auth-page-layout .input-wrapper input:-webkit-autofill:hover,
+.auth-page-layout .input-wrapper input:-webkit-autofill:focus,
+.auth-page-layout .input-wrapper input:-webkit-autofill:active {
+  -webkit-text-fill-color: #333 !important;
+  caret-color: var(--color-primary);
+  transition: background-color 99999s ease-out 0s;
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
+}
+
+.auth-page-layout .input-wrapper:focus-within {
+  outline: none;
+  box-shadow: none;
+}
+
+.eye-icon {
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 10px;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  line-height: 1;
+  transform: none;
+}
+
+.eye-icon:hover,
+.eye-icon:active {
+  transform: none !important;
+}
+
+.eye-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.eye-icon:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.input-wrapper:hover,
+.input-wrapper:focus-within {
+  transform: none !important;
+}
+
+/* OPTIONS */
+.options-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #555;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 0;
+  /* Override label default */
+}
+
+.remember input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.forgot,
+.forgot-btn {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.forgot:hover,
+.forgot-btn:hover {
+  text-decoration: underline;
+}
+
+.forgot-btn:focus-visible,
+.back-link:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.back-link {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+/* BUTTON */
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+  transition: all var(--transition-base);
+}
+
+.login-btn:hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* REGISTER TEXT */
+.register-text {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+.register-link {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* SOCIAL LOGIN */
+.social-section {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.or-text {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.social-row {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+}
+
+.social-icon {
+  font-size: 28px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.facebook {
+  color: #1877F2;
+}
+
+.apple {
+  color: #000;
+}
+
+
+.social-icon:hover {
+  transform: scale(1.15);
+}
+
+/* RIGHT SIDE — portrait art (579x841), fit viewport without crop/scroll */
+.auth-right {
+  --auth-art-h: calc(100dvh - 48px);
+  --auth-art-w: min(579px, 42vw, calc(var(--auth-art-h) * 579 / 841));
+  width: var(--auth-art-w);
+  height: calc(var(--auth-art-w) * 841 / 579);
+  max-height: var(--auth-art-h);
+  margin: auto 4%;
+  border-radius: 16px;
+  flex-shrink: 0;
+  align-self: center;
+  overflow: hidden;
+  background: var(--color-bg-muted);
+}
+
+.pattern {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .auth-left {
+    width: 100%;
+    max-width: 100%;
+    padding: 30px;
+    /* Keep the whole form reachable on short screens (landscape, keyboard open) */
+    justify-content: safe center;
+    overflow-y: auto;
+  }
+
+  .auth-right {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-left {
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
+
+  .auth-form,
+  .auth-left form {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Never stretch every button here: the eye button sits inside the password
+     field, and at full width it covers the input and blocks typing. */
+  .auth-left .login-btn,
+  .auth-left .forgot-btn,
+  .auth-left .back-link {
+    min-height: 44px;
+  }
+
+  .auth-left .input-wrapper .eye-icon {
+    width: 44px;
+    height: 44px;
+    margin: -10px -8px -10px 4px;
+  }
+}
+
+@media (max-width: 420px) {
+  .auth-left {
+    padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .auth-subtitle {
+    margin-top: -12px;
+    margin-bottom: 20px;
+  }
+}
+
+/* ADDED STYLES FOR FORGOT PASSWORD FLOW */
+
+.auth-subtitle {
+  color: #666;
+  font-size: 14px;
+  margin-top: -30px;
+  margin-bottom: 30px;
+  line-height: 1.5;
+}
+
+.auth-error {
+  color: var(--color-error);
+  background: var(--color-error-bg);
+  padding: 10px 15px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-error-bg);
+}
+
+/* POPUP */
+.auth-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+.auth-popup {
+  background: var(--color-surface);
+  padding: 40px;
+  border-radius: 24px;
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.9) translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.popup-icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+  background: var(--color-success-bg);
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.auth-popup h3 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.auth-popup p {
+  color: #666;
+  font-size: 15px;
+  margin-bottom: 30px;
+  line-height: 1.5;
+}
+
+.popup-btn {
+  width: 100%;
+}
+
+.privacy-page-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.privacy-page-layout > .container {
+  flex: 1;
+}
+
+/* Declared after the base .auth-subtitle rule so it applies on phones */
+@media (max-width: 640px) {
+  .auth-subtitle {
+    margin-top: -12px;
+    margin-bottom: 20px;
+  }
+}

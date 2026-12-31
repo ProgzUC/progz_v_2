@@ -122,7 +122,7 @@ const CourseTrainers = () => {
           setSelectedInstructorId("");
         },
         onError: (err) => {
-          showError(err.message || "Couldn't update the instructors. Try again.");
+          showError(err.message || "Failed to update instructors");
           setIsUpdating(false);
         },
       }
@@ -131,7 +131,7 @@ const CourseTrainers = () => {
 
   const handleAddInstructor = () => {
     if (!selectedInstructorId) {
-      showWarning("Choose an instructor from the list");
+      showWarning("Please select an instructor from the list first.");
       return;
     }
     const user = allUsers.find((u) => u._id === selectedInstructorId);
@@ -149,7 +149,7 @@ const CourseTrainers = () => {
       return;
     }
     if (!selectedStudentId) {
-      showWarning("Choose a student from the list");
+      showWarning("Please select a student from the list first.");
       return;
     }
 
@@ -161,7 +161,7 @@ const CourseTrainers = () => {
           setSelectedStudentId("");
         },
         onError: (err) => {
-          showError(err.response?.data?.message || err.response?.data?.msg || "Couldn't add the student. Try again.");
+          showError(err.response?.data?.message || err.response?.data?.msg || "Could not add student");
         },
       }
     );

@@ -22,7 +22,7 @@ export default function GoogleConnectCard({
       setStatus(data);
     } catch (error) {
       setStatus({ connected: false, configured: false });
-      showError(error.response?.data?.message || "Couldn't load the Google connection. Try again.");
+      showError(error.response?.data?.message || "Could not load Google connection");
     }
   };
 
@@ -44,7 +44,7 @@ export default function GoogleConnectCard({
       if (!data?.url) throw new Error("Google login URL missing");
       window.location.href = data.url;
     } catch (error) {
-      showError(error.response?.data?.message || error.message || "Couldn't connect Google. Try again.");
+      showError(error.response?.data?.message || error.message || "Could not start Google connect");
       setBusy(false);
     }
   };
@@ -56,7 +56,7 @@ export default function GoogleConnectCard({
       showSuccess("Google account disconnected");
       await load();
     } catch (error) {
-      showError(error.response?.data?.message || "Couldn't disconnect Google. Try again.");
+      showError(error.response?.data?.message || "Could not disconnect Google");
     } finally {
       setBusy(false);
     }

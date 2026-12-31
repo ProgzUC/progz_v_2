@@ -3,15 +3,61 @@
    ================================ */
 
 .layout {
+  display: flex;
   width: 100%;
   min-height: 100vh;
   background: var(--color-bg);
-  color: var(--color-text);
+}
+
+.content {
+  flex: 1;
+  margin-left: var(--sidebar-collapsed);
+  transition: margin-left var(--transition-slow), width var(--transition-slow);
+  width: calc(100% - var(--sidebar-collapsed));
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100vh;
+  background: var(--color-bg);
+  border-left: none;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
 }
 
 .admin-page-body {
-  position: relative;
-  min-width: 0;
+  flex: 1;
+}
+
+.layout.sidebar-collapsed .content {
+  margin-left: var(--sidebar-collapsed);
+  width: calc(100% - var(--sidebar-collapsed));
+}
+
+/* Hover expand: push dashboard to the right so nothing is covered */
+.layout.sidebar-hover-expanded .content {
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+}
+
+@media (max-width: 768px) {
+  .content,
+  .layout.sidebar-collapsed .content,
+  .layout.sidebar-hover-expanded .content {
+    margin-left: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-page-body {
+    min-width: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .admin-notify-dock {
+    top: 10px;
+    right: 12px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -32,6 +78,7 @@
 .layout .as-choice-card,
 .layout .as-segment button,
 .layout .count-btn:not(:disabled),
+.layout .menu-item,
 .layout .admin-menu-toggle {
   transition:
     background 0.2s ease,
@@ -66,7 +113,7 @@
 .layout .content .student-combo-selected-main:focus,
 .layout .content .student-combo-selected-main:focus-visible {
   background: transparent !important;
-  color: var(--color-text, var(--color-text));
+  color: var(--color-text, #1a1a1a);
 }
 
 .layout .content .student-combo-option:hover,
@@ -74,8 +121,8 @@
 .layout .content .student-combo-option:focus,
 .layout .content .student-combo-option:focus-visible,
 .layout .content .student-combo-option.is-active {
-  background: var(--color-bg-muted) !important;
-  color: var(--color-text, var(--color-text));
+  background: #f8fafc !important;
+  color: var(--color-text, #1a1a1a);
   border-color: transparent;
 }
 
@@ -83,8 +130,8 @@
 .layout .content .student-combo-option.is-selected:hover,
 .layout .content .student-combo-option.is-selected:active,
 .layout .content .student-combo-option.is-selected.is-active {
-  background: var(--color-success-bg) !important;
-  color: var(--color-text, var(--color-text));
+  background: #ecfdf5 !important;
+  color: var(--color-text, #1a1a1a);
 }
 
 .layout .as-btn-primary:hover,
@@ -94,8 +141,8 @@
 }
 
 .layout .as-btn-danger:hover {
-  background: var(--color-error-bg);
-  border-color: color-mix(in srgb, var(--color-error) 35%, transparent);
+  background: #ffe4e6;
+  border-color: #fda4af;
   color: #9f1239;
 }
 
@@ -165,6 +212,7 @@
 .layout .monitor-table tbody tr:hover > td:first-child,
 .layout .or-table tbody tr:hover > td:first-child,
 .layout .table-card table tbody tr:hover > td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-primary-muted);
 }
 
 /* Keep empty / disabled rows calm */
@@ -308,9 +356,9 @@
   align-items: center;
   gap: 4px !important;
   padding: 3px !important;
-  background: var(--color-bg-muted) !important;
-  border: 1px solid var(--color-border) !important;
-  border-radius: var(--radius-md) !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
   overflow: hidden;
 }
 
@@ -322,27 +370,27 @@
   align-items: center;
   justify-content: center;
   border: none !important;
-  border-radius: var(--radius-sm) !important;
+  border-radius: 9px !important;
   background: transparent !important;
-  color: var(--color-text-secondary) !important;
+  color: #64748b !important;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .admin-action-btn:hover {
-  background: var(--color-surface) !important;
-  color: var(--color-primary) !important;
+  background: #fff !important;
+  color: #0f766e !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .admin-action-btn--success:hover {
-  background: var(--color-success-bg) !important;
-  color: var(--color-primary) !important;
+  background: #ecfdf5 !important;
+  color: #059669 !important;
 }
 
 .admin-action-btn--danger:hover {
-  background: var(--color-error-bg) !important;
-  color: var(--color-error) !important;
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
 }
 
 .admin-action-btn svg {

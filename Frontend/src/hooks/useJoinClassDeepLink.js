@@ -57,7 +57,7 @@ export default function useJoinClassDeepLink({ role = "student" } = {}) {
       } catch (err) {
         handledRef.current = null;
         showError(
-          err.response?.data?.message || err.message || "Couldn't join the class. Try again."
+          err.response?.data?.message || err.message || "Could not join class"
         );
         clearParam();
       } finally {
