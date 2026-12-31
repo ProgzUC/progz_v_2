@@ -427,11 +427,6 @@ body:has(.auth-page-layout) {
     min-height: 44px;
   }
 
-  .auth-left .input-wrapper .eye-icon {
-    width: 44px;
-    height: 44px;
-    margin: -10px -8px -10px 4px;
-  }
 }
 
 @media (max-width: 420px) {
@@ -553,5 +548,49 @@ body:has(.auth-page-layout) {
   .auth-subtitle {
     margin-top: -12px;
     margin-bottom: 20px;
+  }
+}
+
+/* Touch screens: the whole field row takes the tap, and the eye button keeps
+   its own space beside the input. The signup page also styles .eye-icon
+   (absolute, over the input), so position is reset here. */
+@media (max-width: 900px), (pointer: coarse) {
+  .auth-page-layout .auth-input-group {
+    margin-bottom: 10px;
+  }
+
+  .auth-page-layout .auth-input-group label {
+    margin-bottom: 0;
+  }
+
+  .auth-page-layout .input-wrapper {
+    padding-bottom: 0;
+  }
+
+  .auth-page-layout .input-wrapper .input-icon {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    margin: -9px 0 0;
+  }
+
+  #root .auth-page-layout .input-wrapper input,
+  #root .auth-page-layout .input-wrapper input:hover,
+  #root .auth-page-layout .input-wrapper input:focus,
+  #root .auth-page-layout .input-wrapper input:focus-visible,
+  #root .auth-page-layout .input-wrapper input:active {
+    height: 46px;
+    padding: 0 0 0 30px;
+    /* Under 16px, iPhones zoom the page when the field is tapped */
+    font-size: 16px;
+    touch-action: manipulation;
+  }
+
+  #root .auth-page-layout .input-wrapper .eye-icon {
+    position: static;
+    translate: none;
+    width: 44px;
+    height: 44px;
+    margin: 0;
   }
 }
