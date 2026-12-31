@@ -79,6 +79,9 @@ const sessionExistsForDateKey = async (batchId, dateKey, timeZone) => {
  * Join can auto-mark attendance without waiting for trainer Start.
  */
 export const runAutoStartSessions = async () => {
+  // Students may join only after the trainer starts class.
+  return { sessionsStarted: 0, skipped: "trainer_must_start" };
+
   const batches = await Batch.find({
     status: { $in: ["upcoming", "active"] },
     daysOfWeek: { $exists: true, $ne: [] },
@@ -283,7 +286,7 @@ export const runAutoEndStaleSessions = async () => {
       continue;
     }
 
-    if (isSessionCurrentlyLive(session, batch, now)) continue;
+    if (isSessionCurrentlyLive(session, batch?.classTiming, now)) continue;
 
     await ClassSession.updateOne({ _id: session._id }, { $set: { endTime: now } });
     ended += 1;

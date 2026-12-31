@@ -30,9 +30,8 @@ async function createCohost(accessToken, spaceName, email) {
  * Extra Google Connect is not required.
  */
 export async function syncBatchMeetCohosts(batchDoc) {
-  const batch = batchDoc?._id
-    ? batchDoc
-    : await Batch.findById(batchDoc);
+  const batchId = batchDoc?._id || batchDoc;
+  const batch = batchId ? await Batch.findById(batchId) : null;
   if (!batch?.meetSpaceName) {
     return { assigned: 0, skipped: "no_space" };
   }
@@ -113,9 +112,7 @@ export async function syncBatchMeetCohosts(batchDoc) {
       status: row.status,
       assignedAt: new Date(),
     }));
-  if (typeof batch.save === "function") {
-    await batch.save();
-  }
+  await batch.save();
 
   return {
     assigned: results.filter((r) => r.status === "assigned" || r.status === "already_assigned").length,

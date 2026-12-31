@@ -9,6 +9,7 @@ import {
     endClass,
     getClassSessions,
     getStudentAttendance,
+    getStudentLiveClass,
     getBatchAttendanceReport,
     getTrainerDailyReport,
     getStudentDailyReport,
@@ -156,6 +157,7 @@ router.get("/batch/:batchId", protect, authorizeRoles("trainer", "admin"), getCl
  *         description: Attendance retrieved
  */
 router.get("/student/me", protect, authorizeRoles("student"), getStudentAttendance);
+router.get("/student/live/:batchId", protect, authorizeRoles("student"), getStudentLiveClass);
 
 router.get(
     "/student/me/daily",

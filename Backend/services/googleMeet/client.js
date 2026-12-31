@@ -307,6 +307,26 @@ export async function getMeetSpace(spaceNameOrCode) {
   return meetRequest("GET", `spaces/${id}`);
 }
 
+/** Kick everyone out of the current Meet conference when the trainer ends class. */
+export async function endActiveMeetConference(spaceName) {
+  const id = spaceId(spaceName);
+  if (!id) return { ended: false, skipped: "no_space" };
+  try {
+    await meetRequest("POST", `spaces/${id}:endActiveConference`, { data: {} });
+    return { ended: true };
+  } catch (error) {
+    const message = String(error.message || "");
+    if (
+      error.status === 400 ||
+      error.status === 404 ||
+      /no active conference|FAILED_PRECONDITION|not found/i.test(message)
+    ) {
+      return { ended: false, skipped: message || "no_active_conference" };
+    }
+    throw error;
+  }
+}
+
 export async function listConferenceRecords({ spaceName, pageSize = 20 } = {}) {
   const params = { pageSize };
   if (spaceName) {

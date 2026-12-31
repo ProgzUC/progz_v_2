@@ -102,6 +102,13 @@ test("admin-added batch trainers can control the live class and save the recordi
   const trainerIdsAfterManage = (afterManage.trainers || []).map((row) => String(row.trainer));
   assert.ok(trainerIdsAfterManage.includes(String(trainerC._id)));
 
+  const studentToken = await login(student.email);
+  const earlyJoin = await request(app)
+    .post("/api/class-session/join")
+    .set(authHeader(studentToken))
+    .send({ batchId });
+  assert.equal(earlyJoin.status, 400);
+
   const started = await request(app)
     .post("/api/class-session/start")
     .set(authHeader(trainerAToken))
@@ -109,6 +116,12 @@ test("admin-added batch trainers can control the live class and save the recordi
   assert.equal(started.status, 201, JSON.stringify(started.body));
   const sessionId = started.body._id;
   assert.ok(sessionId);
+
+  const joined = await request(app)
+    .post("/api/class-session/join")
+    .set(authHeader(studentToken))
+    .send({ batchId });
+  assert.equal(joined.status, 200, JSON.stringify(joined.body));
 
   const outsiderTopic = await request(app)
     .patch(`/api/class-session/${sessionId}/topic`)
@@ -150,6 +163,13 @@ test("admin-added batch trainers can control the live class and save the recordi
     .set(authHeader(trainerBToken))
     .send({ notes: "" });
   assert.equal(ended.status, 200, JSON.stringify(ended.body));
+  assert.ok(ended.body.durationMinutes >= 1);
+
+  const afterEnd = await request(app)
+    .post("/api/class-session/join")
+    .set(authHeader(studentToken))
+    .send({ batchId });
+  assert.equal(afterEnd.status, 400);
 
   const session = await ClassSession.findById(sessionId);
   session.meetRecordingUrl = "https://drive.google.com/file/d/recording123/view";

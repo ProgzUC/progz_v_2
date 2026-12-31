@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import { BiLinkExternal, BiVideo, BiRefresh } from "react-icons/bi";
 import { useJoinClass } from "../../../hooks/useClassSession";
+import { getStudentLiveClass } from "../../../api/classSessionApi";
 import Loader from "../../../components/common/Loader/Loader";
 import { showError, showSuccess } from "../../../utils/toast";
 import "./StudentClassroom.css";
@@ -17,6 +18,7 @@ export default function StudentClassroom() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [waitingForTrainer, setWaitingForTrainer] = useState(false);
+  const [classEnded, setClassEnded] = useState(false);
   const [joining, setJoining] = useState(true);
   const openedRef = useRef(false);
   const successToastRef = useRef(false);
@@ -35,6 +37,7 @@ export default function StudentClassroom() {
       setBatchName(result?.session?.batch?.name || "");
       setStatus(result?.status || "");
       setWaitingForTrainer(false);
+      setClassEnded(false);
       setError("");
       if (!successToastRef.current) {
         successToastRef.current = true;
@@ -53,7 +56,9 @@ export default function StudentClassroom() {
         err.response?.data?.message || err.message || "Could not join class";
       const waiting =
         /has not started yet|wait for the trainer/i.test(String(message));
-      setWaitingForTrainer(waiting);
+      const ended = Boolean(err.response?.data?.ended) || /class has ended/i.test(String(message));
+      setWaitingForTrainer(waiting && !ended);
+      setClassEnded(ended);
       setError(message);
       if (!waiting && !silent) {
         showError(message);
@@ -79,6 +84,24 @@ export default function StudentClassroom() {
     return () => clearInterval(timer);
   }, [waitingForTrainer, batchId, attemptJoin]);
 
+  // After join, watch for trainer End Class so the student session also ends
+  useEffect(() => {
+    if (!batchId || waitingForTrainer || classEnded || joining || error) return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const live = await getStudentLiveClass(batchId);
+        if (!live?.live) {
+          setClassEnded(true);
+          setMeetLink("");
+          setError("This class has ended.");
+        }
+      } catch {
+        /* keep the current classroom state if the status check fails */
+      }
+    }, 5_000);
+    return () => clearInterval(timer);
+  }, [batchId, waitingForTrainer, classEnded, joining, error]);
+
   const openMeet = () => {
     if (!meetLink) {
       showError("Google Meet link is not available");
@@ -91,6 +114,18 @@ export default function StudentClassroom() {
     return (
       <div className="student-classroom">
         <Loader message="Joining class & marking attendance…" />
+      </div>
+    );
+  }
+
+  if (classEnded) {
+    return (
+      <div className="student-classroom student-classroom--waiting">
+        <button type="button" className="sc-back" onClick={() => navigate("/student-dashboard")}>
+          <FaArrowLeft /> Back
+        </button>
+        <h1>Class ended</h1>
+        <p>Your trainer ended this class. You can leave Google Meet now.</p>
       </div>
     );
   }
@@ -166,7 +201,7 @@ export default function StudentClassroom() {
           <button type="button" className="sc-open-meet" onClick={openMeet} disabled={!meetLink}>
             Open Google Meet <BiLinkExternal />
           </button>
-          {meetLink ? <p className="sc-link">{meetLink}</p> : null}
+          <p className="sc-link">Join from this page after your trainer starts class.</p>
         </div>
       </div>
     </div>

@@ -30,6 +30,12 @@ const classSessionSchema = new mongoose.Schema(
             default: null,
         },
 
+        /** Portal class length in minutes, saved when the trainer ends class */
+        durationMinutes: {
+            type: Number,
+            default: null,
+        },
+
         /** When the trainer clicked Join Class / started the session */
         trainerJoinedAt: {
             type: Date,

@@ -9,7 +9,10 @@ import {
   meetSessionEnrichment,
   ensureBatchMeetLink,
   prepareTrainerCohostJoin,
+  endActiveMeetConference,
 } from "../services/googleMeet/index.js";
+import { isOrganizerMeetReady, runWithMeetUser } from "../services/googleMeet/client.js";
+import { findOrganizerConnection } from "../services/googleOAuth/connections.js";
 
 /** Minutes after session start before a join is marked Late */
 const LATE_GRACE_MINUTES = 10;
@@ -260,6 +263,11 @@ export async function joinClass(req, res) {
             let created = false;
 
             if (!session) {
+                if (!topic) {
+                    return res.status(400).json({
+                        message: "Select a topic before starting class",
+                    });
+                }
                 session = await ClassSession.create({
                     batch: batchId,
                     trainer: userId,
@@ -269,8 +277,8 @@ export async function joinClass(req, res) {
                     attendance: buildRoster(batch),
                     topicsCovered: [],
                 });
-                if (topic) applyCurrentTopic(session, topic);
-                if (topic) await session.save();
+                applyCurrentTopic(session, topic);
+                await session.save();
                 created = true;
             } else {
                 let dirty = false;
@@ -305,9 +313,22 @@ export async function joinClass(req, res) {
             }
 
             const session = await ClassSession.findOne({ batch: batchId, endTime: null });
-            if (!session) {
+            if (!session || !session.trainerJoinedAt) {
+                const endedToday = await ClassSession.findOne({
+                    batch: batchId,
+                    endTime: { $ne: null },
+                })
+                    .sort({ endTime: -1 })
+                    .select("endTime")
+                    .lean();
+                const endedRecently =
+                    endedToday?.endTime &&
+                    Date.now() - new Date(endedToday.endTime).getTime() < 12 * 60 * 60 * 1000;
                 return res.status(400).json({
-                    message: "Class has not started yet. Please wait for the trainer to start the class.",
+                    message: endedRecently
+                        ? "This class has ended."
+                        : "Class has not started yet. Please wait for the trainer to start the class.",
+                    ended: Boolean(endedRecently),
                 });
             }
 
@@ -461,10 +482,26 @@ export async function endClass(req, res) {
 
         // Update session
         session.endTime = new Date();
+        session.durationMinutes = Math.max(
+            1,
+            Math.round((session.endTime - session.startTime) / 1000 / 60)
+        );
         if (notes) {
             session.notes = notes;
         }
         await session.save();
+
+        try {
+            const batch = await Batch.findById(session.batch).select("meetSpaceName").lean();
+            if (batch?.meetSpaceName && (await isOrganizerMeetReady())) {
+                const organizer = await findOrganizerConnection();
+                await runWithMeetUser(organizer?.user, () =>
+                    endActiveMeetConference(batch.meetSpaceName)
+                );
+            }
+        } catch (err) {
+            console.error("Meet conference end after class end failed:", err);
+        }
 
         // Best-effort Meet participant reconcile (no UI; fills meet* fields)
         try {
@@ -490,7 +527,9 @@ export async function endClass(req, res) {
             });
 
         // Calculate duration
-        const duration = Math.floor((session.endTime - session.startTime) / 1000 / 60); // minutes
+        const duration =
+            session.durationMinutes ||
+            Math.max(1, Math.round((session.endTime - session.startTime) / 1000 / 60));
 
         // Return populated session with duration
         const populatedSession = await ClassSession.findById(session._id)
@@ -591,9 +630,15 @@ export async function getClassSessions(req, res) {
         const sessionsWithDuration = sessions.map((session) => {
             let duration = null;
             if (session.endTime) {
-                const durationMinutes = Math.floor(
-                    (new Date(session.endTime) - new Date(session.startTime)) / 1000 / 60
-                );
+                const durationMinutes =
+                    session.durationMinutes ||
+                    session.meetDurationMinutes ||
+                    Math.max(
+                        1,
+                        Math.round(
+                            (new Date(session.endTime) - new Date(session.startTime)) / 1000 / 60
+                        )
+                    );
                 duration = `${durationMinutes} minutes`;
             }
 
@@ -618,6 +663,56 @@ export async function getClassSessions(req, res) {
     } catch (error) {
         console.error("Get class sessions error:", error);
         res.status(500).json({ message: "Failed to fetch class sessions" });
+    }
+}
+
+/**
+ * @desc    Live class status for the logged-in student
+ * @route   GET /api/class-session/student/live/:batchId
+ * @access  Private (Student)
+ */
+export async function getStudentLiveClass(req, res) {
+    try {
+        const studentId = req.user.id;
+        const { batchId } = req.params;
+        const batch = await Batch.findById(batchId).select("students").lean();
+        if (!batch) {
+            return res.status(404).json({ message: "Batch not found" });
+        }
+        const enrolled = (batch.students || []).some((id) => String(id) === String(studentId));
+        if (!enrolled) {
+            return res.status(403).json({ message: "You are not enrolled in this batch" });
+        }
+
+        const session = await ClassSession.findOne({ batch: batchId, endTime: null })
+            .select("_id startTime trainerJoinedAt currentTopic")
+            .lean();
+        if (session?.trainerJoinedAt) {
+            return res.json({
+                live: true,
+                ended: false,
+                sessionId: session._id,
+                startedAt: session.trainerJoinedAt || session.startTime,
+            });
+        }
+
+        const lastEnded = await ClassSession.findOne({
+            batch: batchId,
+            endTime: { $ne: null },
+        })
+            .sort({ endTime: -1 })
+            .select("endTime durationMinutes meetDurationMinutes")
+            .lean();
+
+        return res.json({
+            live: false,
+            ended: Boolean(lastEnded?.endTime),
+            endedAt: lastEnded?.endTime || null,
+            durationMinutes: lastEnded?.durationMinutes || lastEnded?.meetDurationMinutes || null,
+        });
+    } catch (error) {
+        console.error("Student live class status error:", error);
+        res.status(500).json({ message: "Failed to fetch live class status" });
     }
 }
 
@@ -654,10 +749,17 @@ export async function getStudentAttendance(req, res) {
 
             if (studentAttendance) {
                 let duration = null;
+                let durationMinutes = null;
                 if (session.endTime) {
-                    const durationMinutes = Math.floor(
-                        (new Date(session.endTime) - new Date(session.startTime)) / 1000 / 60
-                    );
+                    durationMinutes =
+                        session.durationMinutes ||
+                        session.meetDurationMinutes ||
+                        Math.max(
+                            1,
+                            Math.round(
+                                (new Date(session.endTime) - new Date(session.startTime)) / 1000 / 60
+                            )
+                        );
                     duration = `${durationMinutes} minutes`;
                 }
 
@@ -673,6 +775,7 @@ export async function getStudentAttendance(req, res) {
                     meetLeftAt: studentAttendance.meetLeftAt || null,
                     meetAttendedMinutes: studentAttendance.meetAttendedMinutes ?? null,
                     meetDurationMinutes: session.meetDurationMinutes ?? null,
+                    durationMinutes,
                     duration,
                     notes: session.notes,
                 });

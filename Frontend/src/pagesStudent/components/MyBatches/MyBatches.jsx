@@ -7,7 +7,6 @@ import Loader from "../../../components/common/Loader/Loader";
 import { ErrorState } from "../../../components/common/PageState";
 import { useStudentBatches } from "../../../hooks/useStudentCourses";
 import { formatNextClass } from "../../utils/formatNextClass";
-import { showSuccess, showInfo } from "../../../utils/toast";
 import "./MyBatches.css";
 
 const STATUS_FILTERS = [
@@ -91,20 +90,6 @@ export default function MyBatches() {
       </div>
     );
   }
-
-  const copyMeet = (link) => {
-    if (!link) {
-      showInfo("No meet link for this batch yet.");
-      return;
-    }
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(link)
-        .then(() => showSuccess("Meet link copied"))
-        .catch(() => showSuccess(`Meet link: ${link}`));
-    } else {
-      showSuccess(`Meet link: ${link}`);
-    }
-  };
 
   const openCourse = (courseId) => {
     navigate("/student-dashboard/my-courses", {
@@ -199,9 +184,9 @@ export default function MyBatches() {
           <button
             type="button"
             className="sb-batch-card__secondary"
-            onClick={() => copyMeet(batch.meetLink)}
+            onClick={() => navigate(`/student-dashboard/classroom/${batch.batchId}`)}
           >
-            Meet link
+            Join class
           </button>
           <button
             type="button"

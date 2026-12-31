@@ -46,7 +46,7 @@ after(async () => {
   await stopTestApp();
 });
 
-test("cron auto-starts session; student join via meet path marks Present", async () => {
+test("cron does not auto-start class; student waits until the trainer starts", async () => {
   const trainer = await createActiveUser({
     email: "auto-trainer@progz.test",
     role: "trainer",
@@ -96,14 +96,34 @@ test("cron auto-starts session; student join via meet path marks Present", async
     .send({ studentId: String(student._id) });
 
   const result = await runAutoStartSessions();
-  assert.ok(result.sessionsStarted >= 1);
+  assert.equal(result.sessionsStarted, 0);
+
+  const missing = await ClassSession.findOne({ batch: batchId, endTime: null });
+  assert.equal(missing, null);
+
+  const blocked = await request(app)
+    .post("/api/class-session/join")
+    .set(authHeader(studentToken))
+    .send({ batchId });
+  assert.equal(blocked.status, 400);
+
+  const started = await request(app)
+    .post("/api/class-session/join")
+    .set(authHeader(trainerToken))
+    .send({
+      batchId,
+      currentTopic: {
+        courseId: course.body._id,
+        moduleIndex: 0,
+        sectionIndex: 0,
+        topicTitle: "S1",
+      },
+    });
+  assert.equal(started.status, 200, JSON.stringify(started.body));
 
   const session = await ClassSession.findOne({ batch: batchId, endTime: null });
   assert.ok(session);
-  const entry = session.attendance.find((a) => String(a.student) === String(student._id));
-  assert.ok(entry);
-  assert.equal(entry.status, "Absent");
-  assert.equal(entry.joinedAt, null);
+  assert.ok(session.trainerJoinedAt);
 
   const joined = await request(app)
     .post("/api/class-session/join")

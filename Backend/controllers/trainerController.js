@@ -61,6 +61,7 @@ export const trainerBootstrap = async (req, res) => {
       const key = String(session.batch);
       if (liveByBatch.has(key)) continue;
       const batch = batches.find((b) => String(b._id) === key);
+      if (!session.trainerJoinedAt) continue;
       if (!isSessionCurrentlyLive(session, batch?.classTiming)) continue;
       // Session day must be today — never keep Saturday open session as "live" for Sunday nextClassAt
       const sessionDay = session.startTime ? istDayKey(session.startTime) : null;

@@ -207,8 +207,7 @@ export default function LiveClassReminder() {
         if (!isToday(c._resolvedStartMs)) return false;
         if (now > c._windowEndMs) return false;
         const untilStart = c._resolvedStartMs - now;
-        // LIVE only after start, or ≤15 min early when trainer already opened session
-        if (untilStart <= 0) return true;
+        // LIVE only after the trainer starts class
         return Boolean(c.isLiveSession) && untilStart <= EARLY_LIVE_MS;
       })
       .sort(newestFirst);
@@ -362,8 +361,8 @@ export default function LiveClassReminder() {
   const isLiveNow =
     scheduleIsToday &&
     !pastScheduleEnd &&
-    (msUntilStart <= 0 ||
-      (hasActiveSession && msUntilStart <= EARLY_LIVE_MS));
+    hasActiveSession &&
+    msUntilStart <= EARLY_LIVE_MS;
 
   // Starting soon: within next 30 minutes of the next class
   const isStartingSoon =
@@ -590,17 +589,6 @@ export default function LiveClassReminder() {
           </span>
         </button>
 
-        {classInfo.meetLink && (
-          <button
-            type="button"
-            className="popup-btn-copy"
-            onClick={handleCopyLink}
-            title="Copy Google Meet link"
-            aria-label="Copy Google Meet link"
-          >
-            {copied ? <BiCheck className="copy-ok" /> : <BiCopy />}
-          </button>
-        )}
       </div>
     </aside>
   );

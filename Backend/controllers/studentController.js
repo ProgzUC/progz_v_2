@@ -154,7 +154,7 @@ function pickNextClass(enrolledCourses) {
         nextClassAt: course.nextClassAt,
         classTiming: course.classTiming,
         daysOfWeek: course.daysOfWeek,
-        meetLink: course.meetLink,
+        meetLink: null,
         isLiveSession: Boolean(course.isLiveSession),
         liveSessionId: course.liveSessionId || null,
         liveSessionStartedAt: course.liveSessionStartedAt || null,
@@ -441,7 +441,7 @@ export async function getStudentCourses(req, res) {
             const timing = timingByBatch.get(batchKey);
             const sessionDay = session.startTime ? istDayKey(session.startTime) : null;
             const sameDay = !sessionDay || !todayKey || sessionDay === todayKey;
-            if (isSessionCurrentlyLive(session, timing) && sameDay) {
+            if (isSessionCurrentlyLive(session, timing) && sameDay && session.trainerJoinedAt) {
                 liveByBatch.set(batchKey, session);
             } else {
                 const endAt = getLiveWindowEnd(session.startTime, timing) || new Date();
@@ -558,7 +558,7 @@ export async function getStudentCourses(req, res) {
                 batchId,
                 batchIds: courseBatches.map((item) => item._id),
                 batchName: batch?.name || null,
-                meetLink: batch?.meetLink || courseBatches.find((item) => item.meetLink)?.meetLink || null,
+                meetLink: null,
                 classTiming: batch?.classTiming || null,
                 daysOfWeek: batch?.daysOfWeek || [],
                 batchStatus: batch?.status || null,
@@ -610,6 +610,19 @@ export async function getStudentBatches(req, res) {
 
         const byId = new Map(batches.map((b) => [String(b._id), b]));
         const progressByBatch = new Map();
+        const batchIds = batches.map((batch) => batch._id);
+        const liveSessions = batchIds.length
+            ? await ClassSession.find({
+                  batch: { $in: batchIds },
+                  endTime: null,
+                  trainerJoinedAt: { $ne: null },
+              })
+                  .select("_id batch startTime trainerJoinedAt")
+                  .lean()
+            : [];
+        const liveByBatch = new Map(
+            liveSessions.map((session) => [String(session.batch), session])
+        );
 
         for (const batch of batches) {
             const bid = String(batch._id);
@@ -674,7 +687,7 @@ export async function getStudentBatches(req, res) {
                 timing: timingStr,
                 classTiming: batch.classTiming || null,
                 daysOfWeek: batch.daysOfWeek || [],
-                meetLink: batch.meetLink || null,
+                meetLink: null,
                 courseNames: courseNameList,
                 courses: progress.courses?.length
                     ? progress.courses
@@ -688,6 +701,8 @@ export async function getStudentBatches(req, res) {
                         ? Math.round((progress.completed / progress.total) * 100)
                         : 0,
                 nextClassAt: resolveNextClassAt(batch),
+                isLiveSession: liveByBatch.has(bid),
+                liveSessionId: liveByBatch.get(bid)?._id || null,
             };
         });
 
@@ -823,7 +838,7 @@ export async function getCourseProgress(req, res) {
                 endDate: batch.endDate,
                 status: batch.status,
                 classTiming: batch.classTiming,
-                meetLink: batch.meetLink,
+                meetLink: null,
                 daysOfWeek: batch.daysOfWeek,
                 nextClassAt: resolveNextClassAt(batch),
             }
@@ -980,7 +995,7 @@ export async function getStudentCatalogCourse(req, res) {
                 modules,
                 batchId: batch?._id || null,
                 batchName: batch?.name || null,
-                meetLink: batch?.meetLink || null,
+                meetLink: null,
                 classTiming: batch?.classTiming || null,
                 daysOfWeek: batch?.daysOfWeek || [],
                 nextClassAt: resolveNextClassAt(batch),

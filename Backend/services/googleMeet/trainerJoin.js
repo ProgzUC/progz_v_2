@@ -33,22 +33,38 @@ export async function prepareTrainerCohostJoin(batch, trainerUserId) {
     };
   }
 
-  if (batch?.meetSpaceName && (await isOrganizerMeetReady())) {
+  const liveBatch = batch?._id ? await Batch.findById(batch._id) : null;
+  const meetLink = liveBatch?.meetLink || batch?.meetLink;
+  const spaceName = liveBatch?.meetSpaceName || batch?.meetSpaceName;
+
+  if (spaceName && (await isOrganizerMeetReady())) {
     const organizer = await findOrganizerConnection();
     try {
       await runWithMeetUser(organizer?.user, () =>
-        openMeetForJoinWithoutHost(batch.meetSpaceName)
+        openMeetForJoinWithoutHost(spaceName)
       );
     } catch (error) {
       console.warn("Could not prepare admin Meet for co-host:", error.message || error);
     }
-    const liveBatch = await Batch.findById(batch._id);
-    if (liveBatch) await syncBatchMeetCohosts(liveBatch);
+    const sync = liveBatch ? await syncBatchMeetCohosts(liveBatch) : { results: [] };
+    const mine = (sync.results || []).find(
+      (row) => String(row.trainerId) === String(trainerUserId)
+    );
+    const assigned = ["assigned", "already_assigned"].includes(mine?.status);
+    if (!assigned) {
+      return {
+        ok: false,
+        code: "trainer_cohost_failed",
+        message:
+          mine?.error ||
+          "Could not make you a Meet co-host with your login email. Ask admin to repair Google Meet access, then Start Class again.",
+      };
+    }
   }
 
   return {
     ok: true,
     googleEmail: loginEmail,
-    meetLink: withMeetAuthUser(batch.meetLink, loginEmail),
+    meetLink: withMeetAuthUser(meetLink, loginEmail),
   };
 }

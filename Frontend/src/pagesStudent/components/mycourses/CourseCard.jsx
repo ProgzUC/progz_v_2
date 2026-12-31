@@ -107,7 +107,7 @@ function LargeCourseCard({ course, onContinue }) {
                         <p className="large-title">{course.courseName}</p>
                         <span className="large-batch-pill">{course.batchName || "Enrolled"}</span>
                     </div>
-                    {batchId && meetLink ? (
+                    {batchId ? (
                         <button
                             type="button"
                             className="student-join-class-btn"
@@ -147,7 +147,7 @@ function LargeCourseCard({ course, onContinue }) {
                         <i className="bi bi-play-fill" aria-hidden="true"></i>
                         Continue
                     </button>
-                    {batchId && (course.meetLink || meetLink) ? (
+                    {batchId ? (
                         <button
                             type="button"
                             className="student-live-meet-btn"

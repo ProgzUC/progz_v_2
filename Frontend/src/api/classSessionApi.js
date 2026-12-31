@@ -38,6 +38,9 @@ export const getClassSessions = (batchId, filters = {}) => {
 export const getStudentAttendance = () =>
     axiosInstance.get("/class-session/student/me").then(res => res.data);
 
+export const getStudentLiveClass = (batchId) =>
+    axiosInstance.get(`/class-session/student/live/${batchId}`).then((res) => res.data);
+
 // Get batch attendance report (admin/trainer)
 export const getBatchAttendanceReport = (batchId) =>
     axiosInstance.get(`/class-session/batch/${batchId}/report`).then(res => res.data);

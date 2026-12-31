@@ -9,6 +9,7 @@ export {
   listParticipantSessions,
   listConferenceRecordings,
   parseMeetingCodeFromLink,
+  endActiveMeetConference,
 } from "./client.js";
 
 export { ensureBatchMeetLink, backfillMissingBatchMeetLinks } from "./ensureBatchMeet.js";

@@ -139,7 +139,7 @@ export default function StudentClassroomHub() {
                       <i className="bi bi-camera-video-fill" aria-hidden="true"></i>
                       Join Classroom
                     </button>
-                    {batch.meetLink ? (
+                    {batch.isLiveSession ? (
                       <button
                         type="button"
                         className="sc-btn sc-btn--ghost"

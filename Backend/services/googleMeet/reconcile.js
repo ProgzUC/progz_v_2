@@ -98,6 +98,34 @@ function participantEmail(participant) {
   return null;
 }
 
+function participantDisplayName(participant) {
+  return (
+    participant?.signedinUser?.displayName ||
+    participant?.signedInUser?.displayName ||
+    participant?.signed_in_user?.display_name ||
+    participant?.anonymousUser?.displayName ||
+    participant?.anonymous_user?.displayName ||
+    ""
+  );
+}
+
+function normalizePersonName(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function namesLikelyMatch(left, right) {
+  const a = normalizePersonName(left);
+  const b = normalizePersonName(right);
+  if (!a || !b) return false;
+  if (a === b || a.includes(b) || b.includes(a)) return true;
+  const tokensA = new Set(a.split(" ").filter((token) => token.length > 2));
+  const tokensB = b.split(" ").filter((token) => token.length > 2);
+  return tokensB.some((token) => tokensA.has(token));
+}
+
 async function attendedMinutesForParticipant(participantName) {
   try {
     const sessions = await listParticipantSessions(participantName);
@@ -271,50 +299,86 @@ async function reconcileClassSessionWithAuth(session) {
 
     const participants = await listParticipants(conference.name);
     const emailToMeet = new Map();
+    const meetPeople = [];
 
     for (const p of participants) {
       const email = participantEmail(p);
       const name = p.name;
       if (!name) continue;
       const stats = await attendedMinutesForParticipant(name);
+      const displayName = participantDisplayName(p);
+      const joinedAt = stats.joinedAt || p.earliestStartTime || p.earliest_start_time || null;
+      const leftAt = stats.leftAt || p.latestEndTime || p.latest_end_time || null;
+      let minutes = stats.minutes;
+      if ((!minutes || minutes <= 0) && joinedAt) {
+        minutes = sessionDurationMinutes(joinedAt, leftAt || new Date());
+      }
+      const row = {
+        ...stats,
+        minutes,
+        joinedAt: joinedAt ? new Date(joinedAt) : null,
+        leftAt: leftAt ? new Date(leftAt) : null,
+        email: email || null,
+        displayName,
+      };
+      meetPeople.push(row);
       if (email) {
-        emailToMeet.set(email.toLowerCase(), { ...stats, email });
+        emailToMeet.set(email.toLowerCase(), row);
       }
     }
 
     const studentIds = (session.attendance || []).map((a) => a.student);
     const users = await User.find({ _id: { $in: studentIds } })
-      .select("email")
+      .select("email name")
       .lean();
-    const idToEmail = new Map(users.map((u) => [String(u._id), String(u.email || "").toLowerCase()]));
+    const idToUser = new Map(users.map((u) => [String(u._id), u]));
 
     const scheduledMinutes =
       scheduledDurationMinutes(batch) || session.meetDurationMinutes || 60;
     const matchedEmails = new Set();
+    const usedPeople = new Set();
 
     for (const entry of session.attendance) {
-      const email = idToEmail.get(String(entry.student));
-      const meet = email ? emailToMeet.get(email) : null;
+      const user = idToUser.get(String(entry.student));
+      const email = String(user?.email || "").toLowerCase();
+      let meet = email ? emailToMeet.get(email) : null;
+      if (!meet && user?.name) {
+        const nameMatches = meetPeople.filter(
+          (person) => !usedPeople.has(person) && namesLikelyMatch(user.name, person.displayName)
+        );
+        if (nameMatches.length === 1) meet = nameMatches[0];
+      }
       if (meet) {
-        matchedEmails.add(email);
-        entry.meetEmail = meet.email;
+        usedPeople.add(meet);
+        if (meet.email) matchedEmails.add(meet.email);
+        entry.meetEmail = meet.email || email || null;
         entry.meetJoinedAt = meet.joinedAt;
         entry.meetLeftAt = meet.leftAt;
         entry.meetAttendedMinutes = meet.minutes;
         if (meet.leftAt) entry.leftAt = meet.leftAt;
         if (meet.joinedAt && !entry.joinedAt) entry.joinedAt = meet.joinedAt;
-        entry.status = statusFromMeet({
-          joinedAt: meet.joinedAt,
-          minutes: meet.minutes,
-          conferenceStart: session.meetActualStart || session.startTime,
-          scheduledMinutes,
-        });
+        // Portal join stays Present/Late. Meet-only joins still count as attended.
+        if (!entry.joinedAt || entry.status === "Absent") {
+          entry.status = statusFromMeet({
+            joinedAt: meet.joinedAt,
+            minutes: Math.max(meet.minutes || 0, 1),
+            conferenceStart: session.meetActualStart || session.startTime,
+            scheduledMinutes: Math.min(scheduledMinutes, session.meetDurationMinutes || scheduledMinutes),
+          });
+          if (entry.status === "Absent" && meet.joinedAt) {
+            entry.status = "Present";
+          }
+        }
+      } else if (entry.joinedAt) {
+        entry.meetEmail = email || null;
+        entry.meetJoinedAt = entry.meetJoinedAt || null;
+        entry.meetLeftAt = entry.meetLeftAt || null;
+        entry.meetAttendedMinutes = entry.meetAttendedMinutes ?? 0;
       } else {
         entry.meetEmail = email || null;
         entry.meetJoinedAt = null;
         entry.meetLeftAt = null;
         entry.meetAttendedMinutes = 0;
-        // Meet is source of truth when conference exists: mark Absent if never in Meet
         entry.status = "Absent";
       }
     }
