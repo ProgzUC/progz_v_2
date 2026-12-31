@@ -73,10 +73,10 @@ export const useDeleteBatch = () => {
         onSuccess: () => {
             invalidateBatchScheduleQueries(queryClient);
             queryClient.invalidateQueries({ queryKey: ["courses"] });
-            showSuccess("Batch moved to the Recycle bin");
+            showSuccess("Batch has been deleted.");
         },
         onError: (err) => {
-            showError(getErrorMessage(err, "Couldn't delete the batch. Try again."));
+            showError(getErrorMessage(err, "Failed to delete batch"));
         }
     });
 };

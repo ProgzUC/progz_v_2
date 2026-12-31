@@ -64,7 +64,7 @@
 .student-course-preview-view .accordion-icon {
   flex-shrink: 0;
   font-size: 14px;
-  color: var(--color-text-secondary);
+  color: #64748b;
   transition: transform 0.2s ease;
 }
 
@@ -87,10 +87,10 @@
   width: 28px;
   height: 28px;
   flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  border-radius: 8px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 12px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -100,7 +100,7 @@
 .student-preview-empty {
   text-align: center;
   padding: 40px 16px;
-  color: var(--color-text-muted);
+  color: #999;
   margin: 0;
 }
 
@@ -120,7 +120,7 @@
   padding: 0;
   font-size: 15px;
   font-weight: 500;
-  color: var(--color-text);
+  color: #111;
 }
 
 .student-course-preview-view .back-icon-circle {

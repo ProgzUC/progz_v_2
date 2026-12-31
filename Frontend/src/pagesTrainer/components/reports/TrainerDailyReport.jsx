@@ -4,7 +4,6 @@ import "./TrainerDailyReport.css";
 import { useTrainerDailyReport } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
 import { EmptyState, ErrorState } from "../../../components/common/PageState";
-import { formatTimingText } from "../../../pagesStudent/utils/formatNextClass";
 
 function todayIST() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -73,14 +72,15 @@ export default function TrainerDailyReport() {
   }, [data]);
 
   return (
-    <section className="pz-frame trainer-daily-page">
-      <header className="pz-page-head">
+    <section className="trainer-daily-page">
+      <header className="tdr-hero">
         <div>
-          <h1>Daily report</h1>
+          <p className="tdr-kicker">Reports</p>
+          <h1>Daily attendance</h1>
           <p>
             {weekdayLabel
-              ? `Classes and attendance on ${weekdayLabel}`
-              : "Classes and attendance on the day you pick"}
+              ? `Showing ${weekdayLabel}. Join class opens classroom with topics.`
+              : "Your batches for the selected day — schedule and session attendance."}
           </p>
         </div>
         <label className="tdr-date">
@@ -124,7 +124,7 @@ export default function TrainerDailyReport() {
                     <li key={String(batch.batchId)}>
                       <div className="tdr-scheduled-copy">
                         <strong>{batch.batchName}</strong>
-                        <span>{formatTimingText(batch.timing) || "Time not set"}</span>
+                        <span>{batch.timing || "Timing not set"}</span>
                       </div>
                       <button
                         type="button"
@@ -148,7 +148,7 @@ export default function TrainerDailyReport() {
                 />
               ) : (
                 <div className="tdr-table-wrap">
-                  <table className="pz-table">
+                  <table>
                     <thead>
                       <tr>
                         <th scope="col">Batch</th>

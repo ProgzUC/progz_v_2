@@ -26,7 +26,7 @@
 }
 
 .layout.sidebar-hover-expanded .course-preview-overlay--student {
-  left: 0;
+  left: var(--sidebar-width);
 }
 
 @media (max-width: 768px) {
@@ -80,9 +80,11 @@
 
 .course-preview-eyebrow {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--color-primary);
+  color: #10A879;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .course-preview-topbar h2 {
@@ -122,8 +124,8 @@
 
 .course-preview-hero {
   height: 120px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-dark);
+  border-radius: 12px;
+  background: linear-gradient(90deg, #0B3D2E, #10A879);
   color: var(--color-surface);
   display: flex;
   align-items: flex-end;
@@ -152,7 +154,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  color: var(--color-primary);
+  color: #10A879;
   font-size: 24px;
   flex-shrink: 0;
 }
@@ -198,7 +200,7 @@
 
 .course-preview-section p {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: #718096;
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -213,7 +215,7 @@
 .course-preview-modules {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   padding: 12px;
 }
 
@@ -240,13 +242,13 @@
 }
 
 .course-preview-module-btn.active {
-  background: var(--color-bg-muted);
-  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  background: #f8fafc;
+  border-color: #86efac;
 }
 
 .course-preview-section-card {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   margin-bottom: 10px;
   overflow: hidden;
 }
@@ -277,13 +279,13 @@
 .course-preview-block h4 {
   margin: 0 0 6px;
   font-size: 13px;
-  color: var(--color-primary);
+  color: #10A879;
 }
 
 .course-preview-block p,
 .course-preview-block li,
 .course-preview-empty {
-  color: var(--color-text-secondary);
+  color: #718096;
   font-size: 14px;
   line-height: 1.45;
 }
@@ -294,7 +296,7 @@
 }
 
 .course-preview-block a {
-  color: var(--color-primary);
+  color: #0f766e;
   word-break: break-all;
 }
 
@@ -328,13 +330,13 @@
 
 .course-preview-edit-btn {
   background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid #cbd5e1;
   color: var(--color-text);
 }
 
 .course-preview-save-btn {
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
+  background: #10A879;
+  border: 1px solid #10A879;
   color: var(--color-surface);
 }
 

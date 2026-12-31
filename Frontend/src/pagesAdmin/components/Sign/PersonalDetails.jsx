@@ -50,7 +50,7 @@ const personalDetailsConfig = [
     },
     {
         id: 'dob',
-        label: 'Date of birth',
+        label: 'Date of Birth',
         type: 'date',
         placeholder: '',
         width: 'half'
@@ -134,7 +134,7 @@ const PersonalDetails = ({ formData, setFormData, onNext, onCancel }) => {
 
     return (
         <div className="personal-details-container">
-            <h2 className="section-title">Personal details</h2>
+            <h2 className="section-title">Personal Details</h2>
             <form className="details-form">
                 <div className="form-grid">
                     {personalDetailsConfig.map((field) => (
@@ -185,8 +185,8 @@ const PersonalDetails = ({ formData, setFormData, onNext, onCancel }) => {
                     ))}
                 </div>
                 <div className="form-actions">
-                    <button type="button" className="pz-btn" onClick={onCancel}>Cancel</button>
-                    <button type="button" className="pz-btn is-primary" onClick={handleNextClick}>Next</button>
+                    <button type="button" className="btn-cancel" onClick={onCancel}>Cancel</button>
+                    <button type="button" className="btn-next" onClick={handleNextClick}>Next</button>
                 </div>
             </form>
         </div>

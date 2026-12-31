@@ -19,7 +19,7 @@ export default function CourseDetails() {
 
   if (!courseId) {
     return (
-      <div className="pz-frame course-details-page student-container">
+      <div className="course-details-page student-container">
         <button className="course-details-back" type="button" onClick={() => navigate("/student-dashboard/browse")}>
           <BiArrowBack /> Back
         </button>
@@ -38,7 +38,7 @@ export default function CourseDetails() {
   const course = data?.course;
   if (isError) {
     return (
-      <div className="pz-frame course-details-page student-container">
+      <div className="course-details-page student-container">
         <ErrorState
           title="Course could not be loaded"
           message="This outline did not come through. You can try again or go back to the catalog."
@@ -52,7 +52,7 @@ export default function CourseDetails() {
 
   if (!course) {
     return (
-      <div className="pz-frame course-details-page student-container">
+      <div className="course-details-page student-container">
         <EmptyState
           title="Course not found"
           message="This course is no longer in the catalog."
@@ -77,7 +77,7 @@ export default function CourseDetails() {
   };
 
   return (
-    <div className="pz-frame course-details-page">
+    <div className="course-details-page">
       <div className="student-container">
         <button className="course-details-back" type="button" onClick={() => navigate(-1)}>
           <BiArrowBack /> Back

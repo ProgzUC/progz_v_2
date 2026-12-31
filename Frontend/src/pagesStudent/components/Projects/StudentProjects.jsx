@@ -39,14 +39,19 @@ export default function StudentProjects() {
   }, [projects, search]);
 
   return (
-    <div className="pz-frame student-projects-page">
+    <div className="student-projects-page">
       <div className="spj-container">
-        <header className="pz-page-head">
+        <header className="spj-header-card">
           <div>
-            <h1>My projects</h1>
-            <p>
-              Tasks you submitted with a GitHub link, live demo or files
+            <p className="spj-kicker">Hands-on work</p>
+            <h1>My Projects</h1>
+            <p className="spj-sub">
+              Submitted assignments with GitHub, live demo, and file links appear here as your project portfolio.
             </p>
+          </div>
+          <div className="spj-count">
+            <strong>{projects.length}</strong>
+            <span>{projects.length === 1 ? "project" : "projects"}</span>
           </div>
         </header>
 

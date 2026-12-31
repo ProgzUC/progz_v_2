@@ -50,7 +50,7 @@ const ViewBatch = () => {
       showSuccess(result?.msg || "Google Meet created");
       await refetch();
     } catch (error) {
-      showError(error.response?.data?.message || "Couldn't create Google Meet. Try again.");
+      showError(error.response?.data?.message || "Could not create Google Meet");
     } finally {
       setCreatingMeet(false);
     }
@@ -183,7 +183,7 @@ const ViewBatch = () => {
       : "—";
 
   return (
-    <div className="pz-frame view-batch-page">
+    <div className="view-batch-page">
       <div className="view-batch-header">
         <button
           type="button"
@@ -294,13 +294,13 @@ const ViewBatch = () => {
             </div>
             <div className="info-item">
               <span className="info-label">
-                <FaCalendar /> Start date:
+                <FaCalendar /> Start Date:
               </span>
               <span className="info-value">{formatDate(batch.startDate)}</span>
             </div>
             <div className="info-item">
               <span className="info-label">
-                <FaCalendar /> End date:
+                <FaCalendar /> End Date:
               </span>
               <span className="info-value">{formatDate(batch.endDate)}</span>
             </div>

@@ -1,208 +1,668 @@
-/* Add student / add instructor: steps on top, one card per step */
-.user-enrollment-page .sidebar-header h1 {
-  margin: 0;
-  font-size: 28px;
+.user-enrollment-page {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  min-height: calc(100vh - 40px);
+  background-color: var(--color-surface);
+  font-family: var(--font-family-base), sans-serif;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* Sidebar Styles - Balanced Signup Design */
+.sidebar {
+  position: relative;
+  width: 25%;
+  min-width: 250px;
+  max-width: 330px;
+  background-color: var(--color-primary)4D;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  border-radius: var(--radius-lg);
+  margin-right: 30px;
+}
+
+
+.sidebar-header h1 {
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  color: #000;
+  margin: 0 0 50px 0;
+  font-family: var(--font-family-base), sans-serif;
 }
 
-.user-enrollment-page .steps-container {
+.sidebar-header h2 {
+  display: none;
+}
+
+/* Steps Container */
+.steps-container {
   display: flex;
-  gap: 10px;
-  margin: 18px 0 20px;
+  flex-direction: column;
+  gap: 185px !important;
+  margin-top: 0;
 }
 
-.user-enrollment-page .step-item {
+/* Step item */
+.step-item {
   display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding-top: 12px;
-  border-top: 4px solid var(--color-border);
-  color: var(--color-text-secondary);
+  align-items: flex-start;
+  gap: 15px;
+  position: relative;
+  padding-bottom: 0;
 }
 
-.user-enrollment-page .step-item.active,
-.user-enrollment-page .step-item.completed {
-  border-top-color: var(--color-primary);
-  color: var(--color-text);
+.step-item:last-child {
+  padding-bottom: 0;
 }
 
-.user-enrollment-page .step-indicator {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
+/* Connector Line - Gray base line */
+.step-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 50px !important;
+  left: 25px !important;
+  transform: translateX(-50%) !important;
+  width: 4px !important;
+  height: 188px !important;
+  /* Perfectly bridges the gap */
+  background-color: var(--color-text-muted) !important;
+  z-index: 0;
+}
+
+/* Connector Line - Green flowing progress line */
+.step-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 50px !important;
+  left: 25px !important;
+  transform: translateX(-50%) !important;
+  width: 4px !important;
+  height: 0 !important;
+  /* Starts at top with 0 height */
+  background-color: var(--color-primary) !important;
+  z-index: 1;
+  transition: height 0.6s ease-in-out;
+  /* Flows from top to bottom */
+}
+
+.step-item.completed:not(:last-child)::after {
+  height: 188px !important;
+  /* Grows to bridge the gap completely */
+}
+
+
+.step-indicator {
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  background: var(--color-bg-muted);
-  font-size: 14px;
-  font-weight: 700;
+  background-color: #e0e0e0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 600;
+  font-size: 18px;
+  color: #555;
+  border: 1px solid #ccc;
+  z-index: 1;
+  flex-shrink: 0;
+  margin-bottom: 0;
 }
 
-.user-enrollment-page .step-item.active .step-indicator,
-.user-enrollment-page .step-item.completed .step-indicator {
+.step-item.active .step-indicator,
+.step-item.completed .step-indicator {
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+  border: none;
+}
+
+.step-label {
+  font-family: var(--font-family-base), sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  margin-top: 12px;
+}
+
+/* Content Area Styles */
+.content-area {
+  flex: 1;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  box-sizing: border-box;
+  justify-content: flex-start;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 20px;
+
+  /* Reduced margin */
+  color: #000;
+}
+
+.details-form {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+  row-gap: 16px;
+
+  /* Compact row gap */
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Compact gap */
+}
+
+.form-group.full-width {
+  grid-column: span 2;
+}
+
+.form-group label {
+  font-size: 13px;
+  /* Slightly smaller font */
+  font-weight: 600;
+  color: #333;
+}
+
+.form-control {
+  background: #EFEFEF;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  /* Compact padding */
+  font-size: 14px;
+  color: #333;
+  outline: none !important;
+  width: 100%;
+  box-sizing: border-box;
+  /* Avoid transition:all — animating size/shadow looks like a shake */
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.form-control:hover,
+.form-control:focus,
+.form-control:focus-visible,
+.form-control:active {
+  transform: none !important;
+}
+
+.form-control:focus {
+  background: var(--color-surface);
+  border-color: var(--color-primary) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.form-control::placeholder {
+  color: var(--color-text-muted, #8B9AAB);
+  opacity: 1;
+  transform: none;
+}
+
+textarea.form-control {
+  min-height: 80px;
+  /* Reduced height */
+  resize: none;
+}
+
+/* DOB Alignment Fix - Refined targeting for internal text */
+.personal-details-container .input-wrapper {
+  width: 100% !important;
+  display: flex !important;
+  position: relative;
+  justify-content: flex-start !important;
+  align-items: center;
+}
+
+.personal-details-container .input-wrapper .form-control {
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  transform: none;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #666;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  transition: color 0.15s ease;
+  z-index: 10;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.password-toggle:hover,
+.password-toggle:focus,
+.password-toggle:focus-visible,
+.password-toggle:active {
+  color: var(--color-primary);
+  transform: none !important;
+  translate: 0 -50%;
+  outline: none;
+  box-shadow: none;
+}
+
+.password-toggle svg {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  flex-shrink: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.personal-details-container .input-wrapper input[type="date"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 100% !important;
+  background: #EFEFEF !important;
+  display: block !important;
+  text-align: left !important;
+  padding-left: 14px !important;
+  /* Ensure consistency with padding */
+}
+
+/* Targeting internal browser alignment for date inputs */
+.personal-details-container .input-wrapper input[type="date"]::-webkit-datetime-edit {
+  display: flex !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: 100% !important;
+}
+
+.personal-details-container .input-wrapper input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  display: flex !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+
+/* Form Actions */
+.user-enrollment-page .form-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 10px 0 20px 0;
+  border-top: 1px solid #eee;
+}
+
+.btn-cancel,
+.btn-next,
+.btn-submit {
+  padding: 8px 30px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  border: 1.5px solid transparent;
+}
+
+.btn-cancel {
+  border: 1.5px solid #ccc;
+  background: var(--color-surface);
+  color: #333;
+}
+
+.btn-cancel:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn-next,
+.btn-submit {
   background: var(--color-primary);
   color: var(--color-text-on-primary);
 }
 
-.user-enrollment-page .step-label {
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.user-enrollment-page .content-area {
-  padding: 24px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.user-enrollment-page .section-title {
-  margin: 0 0 18px;
-  font-size: 19px;
-  font-weight: 650;
-}
-
-.user-enrollment-page .form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px 24px;
-}
-
-.user-enrollment-page .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.user-enrollment-page .form-group.full-width {
-  grid-column: 1 / -1;
-}
-
-.user-enrollment-page .form-group label {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.user-enrollment-page .form-control {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 11px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 15px;
-}
-
-.user-enrollment-page .form-control:focus {
+.btn-next:hover,
+.btn-submit:hover {
+  background: var(--color-primary-hover);
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
-.user-enrollment-page .form-control::placeholder {
-  color: var(--color-text-muted);
+/* Validation Styles */
+.error-message {
+  color: #dc3545;
+  font-size: 11px;
+  margin-top: 2px;
 }
 
-.user-enrollment-page .form-control.is-invalid {
-  border-color: var(--color-error);
-  background-image: none;
+.form-control.is-invalid {
+  border-color: #dc3545 !important;
+  background-color: #fff8f8 !important;
 }
 
-.user-enrollment-page textarea.form-control {
-  min-height: 96px;
-  resize: vertical;
+.form-control.is-invalid:focus {
+  box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2) !important;
 }
 
-.user-enrollment-page .input-wrapper {
-  position: relative;
+/* Role Selection Styles */
+.role-container {
+  width: 100%;
 }
 
-.user-enrollment-page .input-wrapper input:not([type="date"]) {
-  padding-right: 50px;
+.role-selection {
+  display: flex;
+  gap: 40px;
+  margin-top: 20px;
 }
 
-.user-enrollment-page .icon-calendar {
-  display: none;
-}
-
-.user-enrollment-page .password-toggle {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--color-text-secondary);
-}
-
-.user-enrollment-page .password-toggle:hover {
-  color: var(--color-primary);
-}
-
-.user-enrollment-page .error-message {
-  font-size: 14px;
-  color: var(--color-error);
-}
-
-.user-enrollment-page .role-option {
-  display: inline-flex;
+.role-option {
+  display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 46px;
-  padding: 0 18px 0 14px;
-  border: 1px solid var(--color-primary);
-  border-radius: 11px;
-  background: var(--color-primary-light);
-  font-weight: 600;
+  cursor: pointer;
 }
 
-.user-enrollment-page .role-radio {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--color-primary);
-}
-
-.user-enrollment-page .role-custom-radio {
+.role-radio {
   display: none;
 }
 
-.user-enrollment-page .form-actions {
+.role-custom-radio {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #666;
+  border-radius: 50%;
+  position: relative;
   display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 24px;
+  justify-content: center;
+  align-items: center;
 }
 
-@media (max-width: 699.98px) {
-  .user-enrollment-page .sidebar-header h1 {
-    font-size: 25px;
+.role-radio:checked+.role-custom-radio {
+  border-color: var(--color-primary);
+}
+
+.role-radio:checked+.role-custom-radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background-color: var(--color-primary);
+  border-radius: 50%;
+}
+
+.role-label {
+  font-size: 16px;
+  color: #333;
+  font-weight: 500;
+}
+
+
+
+/* Responsive Breakpoints */
+
+/* Tablet (max-width: 1024px) */
+@media (max-width: 1024px) {
+  .user-enrollment-page {
+    flex-direction: column;
+    height: auto;
+    overflow-y: auto;
+    /* Allow scroll */
+    padding: 20px;
   }
 
-  .user-enrollment-page .step-item:not(.active) .step-label {
+  .sidebar {
+    width: 100%;
+    max-width: none;
+    min-height: auto;
+    padding: 30px;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    height: auto;
+    margin-right: 0;
+    margin-bottom: 30px;
+    border-radius: var(--radius-lg);
+  }
+
+  .steps-container {
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+    overflow-x: auto;
+  }
+
+  .step-item {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    min-width: 80px;
+    padding-bottom: 0;
+    align-items: center;
+  }
+
+  .step-item:not(:last-child)::after {
     display: none;
   }
 
-  .user-enrollment-page .step-item:not(.active) {
-    flex: 0 0 56px;
+  .step-label {
+    font-size: 14px;
+    margin-top: 0;
   }
 
-  .user-enrollment-page .content-area {
-    padding: 18px 16px;
+  .content-area {
+    padding: 0;
+    height: auto;
+    overflow-y: visible;
   }
 
-  .user-enrollment-page .form-grid {
+  /* Keep 2 columns on tablet as requested */
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+
+  .form-group.full-width {
+    grid-column: span 2;
+  }
+
+  .btn-cancel,
+  .btn-next,
+  .btn-submit {
+    margin-top: 100px;
+  }
+
+  .steps-container {
+    display: flex;
+    flex-direction: row !important;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    padding: 10px 0;
+    gap: 0;
+  }
+
+  /* Step item becomes column */
+  .step-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 33% !important;
+    position: relative;
+  }
+
+  /* Circle on top (OK) */
+  .step-indicator {
+    margin-bottom: 10px !important;
+    width: 45px !important;
+    height: 45px !important;
+    z-index: 2;
+  }
+
+  /* Convert vertical line → horizontal connector between circles */
+  .step-line {
+    width: 70% !important;
+    height: 4px !important;
+    background: var(--color-text-muted) !important;
+    left: 120px !important;
+    position: relative;
+    top: -40px !important;
+    /* moves line between circles */
+    z-index: 1;
+
+  }
+
+  /* Last item should not show connector */
+  .step-item:last-child .step-line {
+    display: none !important;
+  }
+
+  /* Labels under the circles */
+  .step-label {
+    margin-top: 10px !important;
+    text-align: center !important;
+    font-weight: 600;
+    font-size: 14px !important;
+    max-width: 120px;
+  }
+}
+
+/* Mobile (max-width: 700px) */
+@media (max-width: 700px) {
+  .user-enrollment-page {
+    padding: 10px;
+  }
+
+  .sidebar {
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-grid {
     grid-template-columns: 1fr;
+    /* Stack fields */
   }
 
-  .user-enrollment-page .form-actions > * {
-    flex: 1;
+  .form-group.full-width {
+    grid-column: span 1;
+  }
+
+  /* ------- BUTTON FIX (Cancel ABOVE Next) ------- */
+  .user-enrollment-page .form-actions {
+    display: flex;
+    flex-direction: row;
+    /* Horizontal layout */
+    justify-content: center;
+    /* Center buttons */
+    gap: 12px;
+    /* Space between buttons */
+    width: 100%;
+    align-items: center;
+  }
+
+  .btn-cancel {
+    order: 1;
+
+    position: relative !important;
+    /* reset any previous positioning */
+  }
+
+
+  .btn-next,
+  .btn-submit {
+    order: 2;
+    /* comes second */
+    position: relative;
+
+
+  }
+
+  .btn-cancel,
+  .btn-next,
+  .btn-submit {
+    width: 70%;
+    /* Each button takes roughly half width */
+    margin-top: 90px;
+    /* Remove vertical margin */
+    position: relative !important;
+    /* Reset previous positioning */
+  }
+
+  /* ------- STEPS HORIZONTAL IN MOBILE ------- */
+
+  .steps-container {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    padding: 10px 0;
+    gap: 0;
+  }
+
+  .step-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 33% !important;
+    position: relative;
+  }
+
+  /* Circle on top */
+  .step-indicator {
+    margin-bottom: 10px !important;
+    width: 45px !important;
+    height: 45px !important;
+    z-index: 2;
+  }
+
+  /* Horizontal connecting line */
+  .step-line {
+    width: 50% !important;
+    height: 4px !important;
+    background: var(--color-text-muted) !important;
+    position: absolute !important;
+    top: 22px !important;
+    /* aligns between circles */
+    left: 105px !important;
+    transform: translateX(-50%);
+    z-index: 1;
+  }
+
+  /* Hide line after last item */
+  .step-item:last-child .step-line {
+    display: none !important;
+  }
+
+  /* Labels below circles */
+  .step-label {
+    margin-top: 10px !important;
+    text-align: center !important;
+    font-weight: 600;
+    font-size: 14px !important;
+    max-width: 130px;
   }
 }

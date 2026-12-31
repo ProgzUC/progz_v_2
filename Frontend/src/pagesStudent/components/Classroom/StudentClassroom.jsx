@@ -50,7 +50,7 @@ export default function StudentClassroom() {
       }
     } catch (err) {
       const message =
-        err.response?.data?.message || err.message || "Couldn't join the class. Try again.";
+        err.response?.data?.message || err.message || "Could not join class";
       const waiting =
         /has not started yet|wait for the trainer/i.test(String(message));
       setWaitingForTrainer(waiting);
@@ -147,6 +147,7 @@ export default function StudentClassroom() {
           <span>Dashboard</span>
         </button>
         <div className="sc-title">
+          <p className="sc-kicker">Live class</p>
           <h1>{batchName || "Classroom"}</h1>
         </div>
         <span className={`sc-status ${status ? "is-marked" : ""}`}>

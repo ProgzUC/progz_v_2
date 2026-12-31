@@ -184,7 +184,7 @@ export default function ClassStudio() {
                 }
             } catch (err) {
                 if (err?.name !== 'RenderingCancelledException' && !cancelled) {
-                    setDocError("Couldn't render this page. Try again.");
+                    setDocError('Could not render this page.');
                 }
             }
         };
@@ -340,16 +340,17 @@ export default function ClassStudio() {
     };
 
     return (
-        <section className="pz-frame class-studio-page">
-            <header className="pz-page-head">
+        <section className="class-studio-page">
+            <header className="cs-header">
                 <div>
-                    <h1>Class studio</h1>
-                    <p>
-                        Upload PDF slides or notes and present them here
+                    <p className="cs-kicker">Teaching materials</p>
+                    <h1>Class Studio</h1>
+                    <p className="cs-lead">
+                        Upload PDF slides or notes and present them directly inside ProgZ.
                     </p>
                 </div>
 
-                <div className="pz-page-actions">
+                <div className="cs-header-actions">
                     <input
                         ref={fileInputRef}
                         type="file"
@@ -361,7 +362,7 @@ export default function ClassStudio() {
                     />
                     <button
                         type="button"
-                        className="pz-btn is-primary"
+                        className="cs-upload-btn"
                         onClick={() => fileInputRef.current?.click()}
                     >
                         <i className="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
@@ -551,7 +552,7 @@ export default function ClassStudio() {
                                 </p>
                                 <button
                                     type="button"
-                                    className="pz-btn is-primary"
+                                    className="cs-upload-btn"
                                     onClick={() => fileInputRef.current?.click()}
                                 >
                                     <i className="bi bi-upload" aria-hidden="true"></i>

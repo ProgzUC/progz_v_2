@@ -14,13 +14,13 @@ import "./NotificationBell.css";
 
 const TYPE_META = {
   approval: { icon: "bi-check-circle", label: "Approval" },
-  rejection: { icon: "bi-x-circle", tone: "is-bad", label: "Rejection" },
+  rejection: { icon: "bi-x-circle", label: "Rejection" },
   pending_approval: { icon: "bi-person-check", label: "Needs review" },
   batch_assignment: { icon: "bi-people", label: "Batch" },
   assignment_assigned: { icon: "bi-journal-check", label: "Task" },
-  class_reminder: { icon: "bi-clock", tone: "is-info", label: "Class" },
-  attendance_warning: { icon: "bi-exclamation-triangle", tone: "is-warn", label: "Attendance" },
-  admin_event: { icon: "bi-megaphone", tone: "is-info", label: "Notice" },
+  class_reminder: { icon: "bi-clock", label: "Class" },
+  attendance_warning: { icon: "bi-exclamation-triangle", label: "Attendance" },
+  admin_event: { icon: "bi-megaphone", label: "Notice" },
 };
 
 const PREF_FIELDS = [
@@ -28,14 +28,14 @@ const PREF_FIELDS = [
   { key: "emailEnabled", label: "Email alerts", desc: "Send matching notices to your inbox" },
   { key: "approvalAlerts", label: "Approvals", desc: "Account approved, rejected, or pending review" },
   { key: "batchAssignment", label: "Batch assignment", desc: "Added to or removed from a batch" },
-  { key: "classReminders", label: "Class reminders", desc: "Email before a class starts" },
+  { key: "classReminders", label: "Class reminders", desc: "Email only — upcoming class start times" },
   { key: "attendanceWarnings", label: "Attendance warnings", desc: "When attendance falls below 75%" },
   { key: "adminEvents", label: "Admin notices", desc: "Announcements and important academy events" },
 ];
 
 const ADMIN_PREF_FIELDS = [
   ...PREF_FIELDS,
-  { key: "emailDigest", label: "Daily and weekly digest", desc: "Report every day at 7 pm and a summary on Mondays" },
+  { key: "emailDigest", label: "Daily & weekly digest", desc: "Daily 19:00 IST report plus Monday weekly summary" },
 ];
 
 function relativeTime(value) {
@@ -44,17 +44,17 @@ function relativeTime(value) {
   const diff = Date.now() - date.getTime();
   const mins = Math.floor(diff / 60000);
   if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 60) return `${mins}m ago`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days} ${days === 1 ? "day" : "days"} ago`;
+  if (days < 7) return `${days}d ago`;
   return date.toLocaleDateString();
 }
 
 function positionPanel(anchor, placement) {
   const rect = anchor.getBoundingClientRect();
-  const width = Math.min(400, window.innerWidth - 16);
+  const width = Math.min(380, window.innerWidth - 16);
   const margin = 8;
   let top;
   let left;
@@ -164,16 +164,16 @@ export default function NotificationBell({
     try {
       await markAll.mutateAsync();
     } catch (err) {
-      showError(err.message || "Couldn't mark notifications as read. Try again.");
+      showError(err.message || "Could not mark notifications as read");
     }
   };
 
   const togglePref = async (key, value) => {
     try {
       await updatePrefs.mutateAsync({ [key]: value });
-      showSuccess("Alert settings saved");
+      showSuccess("Alert preference saved");
     } catch (err) {
-      showError(err.message || "Couldn't save the preference. Try again.");
+      showError(err.message || "Could not save preference");
     }
   };
 
@@ -212,7 +212,7 @@ export default function NotificationBell({
                   <span>
                     {unreadCount
                       ? `${unreadCount} unread`
-                      : "All read"}
+                      : "You're up to date"}
                   </span>
                 </div>
                 <button
@@ -227,9 +227,9 @@ export default function NotificationBell({
 
               <div className="notify-panel-list">
                 {isLoading ? (
-                  <p className="notify-empty">Loading notifications…</p>
+                  <p className="notify-empty">Loading notices…</p>
                 ) : items.length === 0 ? (
-                  <p className="notify-empty">Nothing new. Class, task and batch updates show up here.</p>
+                  <p className="notify-empty">No important alerts right now.</p>
                 ) : (
                   items.map((item) => {
                     const meta = TYPE_META[item.type] || TYPE_META.admin_event;
@@ -240,12 +240,12 @@ export default function NotificationBell({
                         className={`notify-item ${item.read ? "" : "is-unread"}`}
                         onClick={() => handleItemClick(item)}
                       >
-                        <i className={`bi ${meta.icon} ${meta.tone || ""}`.trim()} aria-hidden="true" />
+                        <i className={`bi ${meta.icon}`} aria-hidden="true" />
                         <span>
                           <strong>{item.title}</strong>
                           {item.body ? <em>{item.body}</em> : null}
                           <small>
-                            {relativeTime(item.createdAt)}
+                            {meta.label} · {relativeTime(item.createdAt)}
                           </small>
                         </span>
                       </button>
@@ -265,8 +265,8 @@ export default function NotificationBell({
                         navigate(settingsHref);
                       }}
                     >
-                      <i className="bi bi-gear" aria-hidden="true" />
-                      Alert settings
+                      <i className="bi bi-gear" style={{ marginRight: "6px" }}></i>
+                      Manage alert preferences
                     </button>
                   ) : (
                     <>
@@ -275,7 +275,7 @@ export default function NotificationBell({
                         className="notify-text-btn"
                         onClick={() => setPrefsOpen((prev) => !prev)}
                       >
-                        {prefsOpen ? "Hide alert settings" : "Alert settings"}
+                        {prefsOpen ? "Hide preferences" : "Alert preferences"}
                       </button>
                       {prefsOpen ? (
                         <div className="notify-prefs">

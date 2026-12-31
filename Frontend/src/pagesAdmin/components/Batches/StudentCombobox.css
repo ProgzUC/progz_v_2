@@ -1,12 +1,12 @@
 .student-combo {
-  --sc-border: var(--color-border);
-  --sc-border-strong: var(--color-border-strong);
-  --sc-border-focus: var(--color-primary);
+  --sc-border: #e2e8f0;
+  --sc-border-strong: #cbd5e1;
+  --sc-border-focus: #10a879;
   --sc-ring: rgba(16, 168, 121, 0.16);
-  --sc-text: var(--color-text);
-  --sc-muted: var(--color-text-secondary);
+  --sc-text: #0f172a;
+  --sc-muted: #64748b;
   --sc-faint: #94a3b8;
-  --sc-surface: var(--color-surface);
+  --sc-surface: #ffffff;
   --sc-soft: #f8fafc;
   --sc-soft-hover: #f1f5f9;
   --sc-mint: #ecfdf5;
@@ -30,7 +30,7 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--sc-border);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--sc-surface);
   overflow: hidden;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -110,7 +110,7 @@
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: var(--sc-soft-hover);
   color: var(--sc-muted);
   cursor: pointer;
@@ -134,7 +134,7 @@
 
 .student-combo-clear:hover,
 .student-combo-clear:focus-visible {
-  background: var(--color-border) !important;
+  background: #e2e8f0 !important;
   color: var(--sc-text) !important;
   outline: none;
 }
@@ -148,15 +148,15 @@
   min-height: 52px;
   padding: 6px 8px 6px 6px;
   box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--color-success) 35%, transparent);
-  border-radius: var(--radius-md);
+  border: 1px solid #bfe5d4;
+  border-radius: 12px;
   background: var(--sc-mint);
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .student-combo-selected:hover,
 .student-combo-selected:focus-within {
-  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  border-color: #86d4b5;
   background: var(--sc-mint-strong);
   box-shadow: 0 0 0 3px var(--sc-ring);
 }
@@ -169,7 +169,7 @@
   gap: 12px;
   padding: 4px 6px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 9px;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -201,7 +201,7 @@
 }
 
 .student-combo-selected-email {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   color: var(--sc-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -225,8 +225,10 @@
 
 .student-combo-panel-meta {
   padding: 10px 14px 4px;
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--sc-faint);
 }
 
@@ -256,7 +258,7 @@
   padding: 9px 10px;
   margin: 0;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 9px;
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -283,14 +285,15 @@
   flex-shrink: 0;
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-success-bg);
+  background: linear-gradient(160deg, #e8f5ef 0%, #d5ebe2 100%);
   color: var(--sc-accent);
-  font-size: 0.75rem;
+  font-size: 11px;
   font-weight: 750;
+  letter-spacing: 0.02em;
 }
 
 .student-combo-avatar.is-solid {
@@ -317,7 +320,7 @@
 }
 
 .student-combo-option-email {
-  font-size: 0.8125rem;
+  font-size: 0.74rem;
   font-weight: 400;
   color: var(--sc-muted);
   line-height: 1.25;
@@ -362,7 +365,7 @@
   border: none;
   background: transparent;
   color: var(--sc-accent-bright);
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   font-weight: 650;
   cursor: pointer;
   padding: 4px 8px;

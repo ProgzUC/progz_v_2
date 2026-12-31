@@ -84,15 +84,14 @@ const MyCourses = () => {
         setOpenDropdownId(null);
         const courseName = course.courseName || 'this course';
         const confirmed = await confirmDelete(
-            `Delete ${courseName}?`,
-            'It moves to the Recycle bin. An admin can restore it for 15 days.',
-            'Delete course'
+            'Delete Course?',
+            `Are you sure you want to delete "${courseName}"? This cannot be undone.`
         );
         if (!confirmed) return;
 
         deleteCourse(course.courseId || course._id || course.id, {
-            onSuccess: () => showSuccess('Course moved to the Recycle bin'),
-            onError: (err) => showError(err?.message || "Couldn't delete the course. Try again."),
+            onSuccess: () => showSuccess('Course deleted successfully'),
+            onError: (err) => showError(err?.message || 'Failed to delete course'),
         });
     };
 
@@ -114,7 +113,7 @@ const MyCourses = () => {
 
     if (isLoading) {
         return (
-            <div className="pz-frame my-courses-container trainer-myCourses">
+            <div className="my-courses-container trainer-myCourses">
                 <Loader message="Loading courses..." />
             </div>
         );
@@ -122,7 +121,7 @@ const MyCourses = () => {
 
     if (isError) {
         return (
-            <div className="pz-frame my-courses-container trainer-myCourses">
+            <div className="my-courses-container trainer-myCourses">
                 <TrainerStatus
                     message="Courses could not be loaded."
                     onRetry={() => refetch()}
@@ -132,23 +131,27 @@ const MyCourses = () => {
     }
 
     return (
-        <div className="pz-frame my-courses-container trainer-myCourses">
-            <header className="pz-page-head">
-                <div>
-                    <h1>My courses</h1>
-                    <p>
-                        Create courses and edit their lessons
+        <div className="my-courses-container trainer-myCourses">
+            <section className="tc-hero">
+                <div className="tc-hero-left">
+                    <p className="tc-kicker">
+                        <span className="tc-kicker-dot" aria-hidden="true" />
+                        Course studio
+                    </p>
+                    <h1>Build and Manage Your Courses</h1>
+                    <p className="tc-lead">
+                        Create courses, organize curriculum, and manage learning content for every batch — all in one place.
                     </p>
                 </div>
                 <button
                     type="button"
-                    className="pz-btn is-primary"
+                    className="tc-create"
                     onClick={() => navigate('/trainer-dashboard/courses/new')}
                 >
                     <BiPlus aria-hidden="true" />
-                    <span>Create course</span>
+                    <span>Create Course</span>
                 </button>
-            </header>
+            </section>
 
             <section className="tc-statbar" aria-label="Course totals">
                 <article>
@@ -166,7 +169,8 @@ const MyCourses = () => {
             </section>
 
             <div className="tc-section-head">
-                                <h2>Your courses</h2>
+                <p>Library</p>
+                <h2>Your courses</h2>
             </div>
 
             <div className="trainer-courses-grid">
@@ -265,7 +269,7 @@ const MyCourses = () => {
                                     className="trainer-view-course-btn is-solid"
                                     onClick={() => navigate(`/trainer-dashboard/courses/${courseId}`)}
                                 >
-                                    <span>View course</span>
+                                    <span>View Course</span>
                                     <BsArrowRight className="view-course-arrow" aria-hidden="true" />
                                 </button>
                             </div>
@@ -282,7 +286,7 @@ const MyCourses = () => {
                     <div className="plus-icon-circle">
                         <BiPlus aria-hidden="true" />
                     </div>
-                    <p className="create-card-title">Create course</p>
+                    <p className="create-card-title">Create New Course</p>
                     <p className="create-card-subtitle">Start a new curriculum</p>
                 </button>
             </div>

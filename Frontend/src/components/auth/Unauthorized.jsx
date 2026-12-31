@@ -1,15 +1,11 @@
-import { Link } from "react-router-dom";
-import AuthLayout from "../../pagesAuth/AuthLayout";
-
 const Unauthorized = () => (
-  <AuthLayout
-    title="You can't open this page"
-    subtitle="Your account does not have access to it. Log in with a different account, or ask your admin."
-  >
-    <Link to="/login" className="pz-btn is-primary">
-      Go to log in
-    </Link>
-  </AuthLayout>
+  <div className="unauthorized-page-layout">
+    <div style={{ padding: "40px", textAlign: "center", fontFamily: "var(--font-family-base)", flex: 1 }}>
+      <h2>Access Denied</h2>
+      <p>You do not have permission to view this page.</p>
+      <a href="/login" style={{ color: "var(--color-primary)", fontWeight: 600 }}>Go to Login</a>
+    </div>
+  </div>
 );
 
 export default Unauthorized;

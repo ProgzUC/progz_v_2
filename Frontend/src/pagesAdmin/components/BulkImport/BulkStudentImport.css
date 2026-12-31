@@ -36,7 +36,7 @@
 .bulk-import-panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   padding: 20px 22px;
 }
 
@@ -65,15 +65,15 @@
   padding: 4px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
 }
 
 .mode-pill {
   border: none;
   background: transparent;
   padding: 7px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
+  border-radius: 8px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -107,7 +107,7 @@
   gap: 6px;
   min-height: 140px;
   border: 1.5px dashed var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--color-surface);
   cursor: pointer;
   padding: 20px;
@@ -122,7 +122,7 @@
 
 .upload-label i {
   font-size: 28px;
-  color: var(--color-primary, var(--color-info));
+  color: var(--color-primary, #4f46e5);
 }
 
 .upload-label span {
@@ -131,14 +131,14 @@
 }
 
 .upload-label small {
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--color-text-secondary);
 }
 
 .paste-zone textarea {
   width: 100%;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 12px 14px;
   font-size: 13px;
   font-family: inherit;
@@ -181,7 +181,7 @@
 .link-btn {
   font-size: 13px;
   font-weight: 600;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   cursor: pointer;
   border: none;
   text-decoration: none;
@@ -207,7 +207,7 @@
 
 .link-btn {
   background: transparent;
-  color: var(--color-primary, var(--color-info));
+  color: var(--color-primary, #4f46e5);
   padding: 8px 4px;
 }
 
@@ -216,7 +216,7 @@
 }
 
 .parsing-badge {
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--color-text-secondary);
 }
 
@@ -231,7 +231,7 @@
   max-height: 360px;
   overflow: auto;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
 }
 
 .preview-table {
@@ -296,12 +296,12 @@
   gap: 8px;
   padding: 10px 12px;
   background: var(--color-surface);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   font-size: 13px;
 }
 
 .import-summary .fail {
-  color: var(--color-error);
+  color: #b91c1c;
 }
 
 .import-errors ul {
@@ -311,7 +311,7 @@
   max-height: 200px;
   overflow: auto;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
 }
 
 .import-errors li {
@@ -320,7 +320,7 @@
   gap: 2px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--color-border);
-  font-size: 0.8125rem;
+  font-size: 12px;
 }
 
 .import-errors li:last-child {
@@ -333,7 +333,7 @@
 }
 
 .err-reason {
-  color: var(--color-error);
+  color: #b91c1c;
 }
 
 .bulk-import-layout.embedded {
@@ -341,10 +341,10 @@
 }
 
 .bulk-import-panel.embedded-panel {
-  border: 1px solid var(--color-border);
+  border: 1px solid #eef2f7;
   background: transparent;
   box-shadow: none;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   padding: 16px 16px 18px;
 }
 
@@ -353,13 +353,13 @@
 }
 
 .bulk-import-embedded .mode-pills {
-  background: var(--color-surface);
+  background: #fff;
   border-color: #e8edf3;
 }
 
 .bulk-import-embedded .upload-label {
-  background: var(--color-surface);
-  border-color: var(--color-border);
+  background: #fff;
+  border-color: #d7dee8;
 }
 
 @media (max-width: 960px) {

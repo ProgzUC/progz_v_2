@@ -147,13 +147,13 @@ const EnrollStudents = () => {
 
   const handleEnroll = async () => {
     if (!selectedStudent) {
-      showError("Choose a student");
+      showError("Please select a student");
       return;
     }
 
     const validSections = courseSections.filter((s) => s.courseId && s.batchId);
     if (validSections.length === 0) {
-      showError("Choose a course and a batch");
+      showError("Please select at least one Course and Batch");
       return;
     }
 
@@ -166,7 +166,7 @@ const EnrollStudents = () => {
           instructorId: section.instructorId || undefined,
         });
       }
-      showSuccess("Student enrolled");
+      showSuccess("Student enrolled successfully!");
       setSelectedStudent("");
       setCourseSections([{ id: createId(), courseId: "", instructorId: "", batchId: "" }]);
       handleRefreshData();
@@ -181,26 +181,27 @@ const EnrollStudents = () => {
 
   const handleBulkEnroll = async () => {
     if (!bulkBatchId) {
-      showWarning("Choose a batch first");
+      showWarning("Please select a target batch first.");
       return;
     }
 
     if (selectedActiveIds.size === 0 && selectedPendingIds.size === 0) {
-      showWarning("Tick the students you want to enroll");
+      showWarning("No students selected. Tick checkboxes next to the names.");
       return;
     }
 
     const ok = await confirmAction({
       title: "Enroll selected students?",
-      text: `${selectedActiveIds.size} active and ${selectedPendingIds.size} pending students will join ${
+      text: `${selectedActiveIds.size} active + ${selectedPendingIds.size} Zen CRM pending will be enrolled into ${
         selectedBulkBatch?.name || "batch"
-      }. Pending students are approved at the same time.`,
-      tone: "info",
-      confirmButtonText: "Enroll",
+      }. Pending CRM leads are auto-approved on enroll.`,
+      icon: "question",
+      confirmButtonColor: "#10A879",
+      confirmButtonText: "Yes, enroll",
     });
     if (!ok) return;
 
-    showInfo("Enrolling students…");
+    showInfo("Enrolling students and auto-approving pending CRM leads...");
 
     try {
       const response = await bulkEnrollMutation({
@@ -226,7 +227,7 @@ const EnrollStudents = () => {
         err.response?.data?.msg ||
           err.response?.data?.message ||
           err.message ||
-          "Couldn't process the bulk enrollment. Try again."
+          "Failed to process bulk enrollment"
       );
     }
   };
@@ -344,14 +345,14 @@ const EnrollStudents = () => {
 
   if (usersLoading || pendingLoading || coursesLoading || batchesLoading) {
     return (
-      <div className="pz-frame admin-enroll-students-page">
+      <div className="admin-enroll-students-page">
         <Loader />
       </div>
     );
   }
 
   return (
-    <div className="pz-frame admin-enroll-students-page">
+    <div className="admin-enroll-students-page">
       <header className="page-hero">
         <h1 className="page-title">Enroll students</h1>
         <p className="page-subtitle">
@@ -363,13 +364,9 @@ const EnrollStudents = () => {
         <div className="zen-crm-banner">
           <i className="bi bi-cloud-download" aria-hidden="true"></i>
           <div>
-            <strong>
-              {pendingStudentsList.length === 1
-                ? "1 student from Zen CRM is waiting."
-                : `${pendingStudentsList.length} students from Zen CRM are waiting.`}
-            </strong>{" "}
-            Enrolling them here also approves their account.{" "}
-            <Link to="/admin/approve-users">See who is waiting</Link>
+            <strong>{pendingStudentsList.length} Zen CRM synced lead(s)</strong> awaiting
+            enrollment. Pending students are auto-approved when enrolled here.{" "}
+            <Link to="/admin/approve-users">Review in Approve Users</Link>
           </div>
         </div>
       )}
@@ -377,6 +374,7 @@ const EnrollStudents = () => {
       <div className="content-card">
         <div className="card-toolbar">
           <div>
+            <p className="card-kicker">Enrollment</p>
             <h2 className="card-title">{paneTitles[activeTab]}</h2>
           </div>
           <div className="tab-pills" role="tablist" aria-label="Enrollment mode">
@@ -616,7 +614,7 @@ const EnrollStudents = () => {
                 </label>
               ) : (
                 <span className="select-hint">
-                  Double-click a name to choose it, and again to remove it.
+                  Double-click a name to select. Double-click again to deselect.
                 </span>
               )}
               {(selectedActiveIds.size > 0 || selectedPendingIds.size > 0 || bulkSelectMode) && (

@@ -14,7 +14,7 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   line-height: 1;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   border: none;
   cursor: pointer;
   transition: all var(--transition-base);
@@ -30,6 +30,7 @@
 
 .ds-btn-primary:hover {
   background: var(--color-primary-hover);
+  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
@@ -41,6 +42,7 @@
 
 .ds-btn-secondary:hover {
   background: var(--color-primary-soft);
+  transform: translateY(-1px);
 }
 
 .ds-btn-ghost {
@@ -198,6 +200,75 @@
   transition: width 0.4s ease;
 }
 
+/* ── Sidebar Navigation (Donezo style) ── */
+.ds-sidebar {
+  width: var(--sidebar-width);
+  background: var(--color-bg-sidebar);
+  height: 100vh;
+  padding: var(--spacing-md) var(--spacing-sm);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  transition: width var(--transition-slow);
+}
+
+.ds-sidebar.collapsed {
+  width: var(--sidebar-collapsed);
+}
+
+.ds-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.ds-sidebar-item:hover {
+  background: var(--color-navbar-hover-bg);
+  color: var(--color-navbar-hover-text);
+}
+
+/* Icon → label (left → right), vertically centered */
+.admin-sidebar .menu-item {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.ds-sidebar-item {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.ds-sidebar-item.active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.ds-sidebar-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 24px;
+  background: var(--color-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
 /* ── Top Navbar ── */
 .ds-navbar {
   position: fixed;
@@ -346,6 +417,7 @@
   background-color: var(--color-primary-hover) !important;
   border-color: var(--color-primary-hover) !important;
   color: var(--color-text-on-primary) !important;
+  transform: translateY(-1px);
 }
 
 .btn-outline-primary,
@@ -414,20 +486,35 @@
 .trainer-card:hover {
   box-shadow: var(--shadow-md) !important;
 }
+
+/* ── Navbar Global Rules ── */
+.student-navbar,
+.trainer-navbar,
 .admin-navbar,
 header.navbar {
   background: var(--color-navbar-bg) !important;
   border-bottom: 1px solid var(--color-navbar-border) !important;
   box-shadow: var(--shadow-navbar) !important;
 }
-.student-nav-item {
+
+.student-navbar.scrolled,
+.trainer-navbar.scrolled {
+  background: var(--color-navbar-bg) !important;
+}
+
+.student-nav-item,
+.trainer-navbar .nav-item {
   color: var(--color-navbar-text-muted) !important;
 }
-.student-nav-item:hover {
+
+.student-nav-item:hover,
+.trainer-navbar .nav-item:hover {
   color: var(--color-navbar-hover-text) !important;
   background: var(--color-navbar-hover-bg) !important;
 }
-.student-nav-item.active {
+
+.student-nav-item.active,
+.trainer-navbar .nav-item.active {
   color: var(--color-text-on-primary) !important;
   background: var(--color-primary) !important;
   font-weight: var(--font-weight-semibold) !important;
@@ -506,10 +593,4 @@ header.navbar {
     padding: 10px 20px;
     font-size: var(--font-size-xs);
   }
-}
-
-/* Fields follow the theme unless a page styles them */
-:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]), textarea, select) {
-  background-color: var(--color-surface);
-  color: var(--color-text);
 }

@@ -12,7 +12,7 @@
 .or-header h1 {
   margin: 0;
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.03em;
 }
 
@@ -26,7 +26,7 @@
   display: flex;
   gap: 6px;
   padding: 6px;
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   margin-bottom: 22px;
@@ -37,7 +37,7 @@
   border: none;
   background: transparent;
   color: var(--color-text-secondary);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 10px 14px;
   font: inherit;
   font-size: 0.88rem;
@@ -98,7 +98,7 @@
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 9px 14px;
   font: inherit;
   font-size: 0.85rem;
@@ -132,14 +132,14 @@
   gap: 12px;
   align-items: center;
   padding: 16px;
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
 }
 
 .or-kpi p {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   color: var(--color-text-secondary);
   font-weight: 650;
 }
@@ -148,14 +148,14 @@
   display: block;
   margin-top: 4px;
   font-size: 1.35rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .or-kpi-icon {
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -164,9 +164,9 @@
 }
 
 .or-kpi.tone-emerald .or-kpi-icon { background: var(--color-primary-light); color: var(--color-primary-bright); }
-.or-kpi.tone-sky .or-kpi-icon { background: var(--color-info-bg); color: var(--color-info); }
-.or-kpi.tone-violet .or-kpi-icon { background: var(--color-info-bg); color: #7c3aed; }
-.or-kpi.tone-amber .or-kpi-icon { background: var(--color-warning-bg); color: var(--color-warning); }
+.or-kpi.tone-sky .or-kpi-icon { background: #e0f2fe; color: #0284c7; }
+.or-kpi.tone-violet .or-kpi-icon { background: #ede9fe; color: #7c3aed; }
+.or-kpi.tone-amber .or-kpi-icon { background: #ffedd5; color: #c2410c; }
 
 .or-grid-2 {
   display: grid;
@@ -177,7 +177,7 @@
 .or-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   padding: 18px;
 }
 
@@ -200,7 +200,7 @@
 .or-stat-tiles div,
 .or-stat-tiles a {
   padding: 12px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
   text-decoration: none;
@@ -214,8 +214,10 @@
 .or-stat-tiles em {
   display: block;
   font-style: normal;
-  font-size: 0.8125rem;
+  font-size: 0.72rem;
   color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   font-weight: 700;
 }
 
@@ -261,7 +263,9 @@
 
 .or-table th {
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   font-weight: 700;
 }
 
@@ -275,7 +279,7 @@
 
 .or-muted {
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   margin-top: 2px;
 }
 
@@ -284,7 +288,7 @@
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 700;
   background: var(--color-bg-muted);
   color: var(--color-text-secondary);
@@ -297,13 +301,13 @@
 }
 
 .or-pill.warn {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .or-pill.bad {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: #fff1f2;
+  color: #be123c;
 }
 
 .or-pill.neutral {
@@ -333,7 +337,7 @@
 }
 
 .or-progress span {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   color: var(--color-text-secondary);
   min-width: 36px;
 }
@@ -366,7 +370,7 @@
 }
 
 .or-error strong {
-  color: var(--color-error);
+  color: #be123c;
 }
 
 @media (max-width: 900px) {

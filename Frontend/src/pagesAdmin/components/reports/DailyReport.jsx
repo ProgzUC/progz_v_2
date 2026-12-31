@@ -4,7 +4,6 @@ import "./DailyReport.css";
 import { useDailyReport } from "../../../hooks/useReports";
 import Loader from "../../../components/common/Loader/Loader";
 import { EmptyState, ErrorState } from "../../../components/common/PageState";
-import { formatTimingText } from "../../../pagesStudent/utils/formatNextClass";
 
 function todayIST() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -90,9 +89,9 @@ export default function DailyReport() {
   }, [tracker, statusFilter, search]);
 
   return (
-    <div className="pz-frame admin-daily-page">
+    <div className="admin-daily-page">
       <header className="page-hero">
-        <h1 className="page-title">Daily report</h1>
+        <h1 className="page-title">Daily Class Tracker</h1>
         <div className="hero-sub-row">
           <Link to="/admin/reports" className="back-link">
             ← Reports &amp; analytics
@@ -311,7 +310,7 @@ export default function DailyReport() {
                           <td>{row.trainerName || "—"}</td>
 
                           <td>
-                            <span className="timing-text">{formatTimingText(row.scheduledTiming) || "—"}</span>
+                            <span className="timing-text">{row.scheduledTiming || "—"}</span>
                           </td>
 
                           <td>

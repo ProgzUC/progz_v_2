@@ -196,6 +196,7 @@
 
 .trainer-announce-student.is-selected {
   background: var(--color-primary-light);
+  box-shadow: inset 3px 0 0 var(--color-primary-muted);
 }
 
 .trainer-announce-student input {
@@ -266,6 +267,7 @@
 
 .trainer-announce-primary:hover:not(:disabled) {
   background: var(--trainer-primary-hover);
+  transform: translateY(-2px);
   filter: brightness(1.06);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary-bright) 28%, transparent);
 }
@@ -361,7 +363,7 @@
 }
 
 .trainer-announce-recipient-chips span {
-  font-size: 0.75rem;
+  font-size: 11px;
   font-weight: var(--font-weight-semibold);
   padding: 4px 10px;
   border-radius: var(--radius-full);

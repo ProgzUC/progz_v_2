@@ -13,9 +13,11 @@
 
 .ts-kicker {
   margin: 0 0 4px;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--color-primary-bright, var(--color-primary));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary-bright, #10a879);
 }
 
 .ts-hero h1,
@@ -35,7 +37,7 @@
 .ts-created p,
 .ts-note {
   margin: 6px 0 0;
-  color: var(--color-text-secondary, var(--color-text-secondary));
+  color: var(--color-text-secondary, #64748b);
   line-height: 1.5;
 }
 
@@ -47,9 +49,9 @@
 }
 
 .ts-card {
-  background: var(--color-surface, var(--color-surface));
-  border: 1px solid var(--color-border, var(--color-border));
-  border-radius: var(--radius-lg);
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 16px;
   box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
 }
 
@@ -71,45 +73,31 @@
 
 .ts-form label {
   display: grid;
-  grid-template-columns: auto 1fr;
   gap: 6px;
-  align-content: start;
   font-size: 13px;
   font-weight: 700;
 }
 
-.ts-form label > :is(input, .app-select, [class*="select"]) {
-  grid-column: 1 / -1;
-}
-
-.ts-form label > span::before {
-  content: "(";
-}
-
-.ts-form label > span::after {
-  content: ")";
-}
-
-.ts-form label > span {
+.ts-form label span {
   font-weight: 500;
-  color: var(--color-text-secondary, var(--color-text-secondary));
+  color: var(--color-text-secondary, #64748b);
 }
 
 .ts-form input {
   width: 100%;
   height: 42px;
   box-sizing: border-box;
-  border: 1px solid var(--color-border, var(--color-border));
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 10px;
   padding: 0 12px;
   font: inherit;
   font-weight: 500;
-  background: var(--color-surface);
+  background: #fff;
 }
 
 .ts-form .app-select-trigger {
   min-height: 42px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
 }
 
 .ts-submit,
@@ -123,8 +111,8 @@
 .ts-submit {
   height: 42px;
   border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary, var(--color-surface-dark));
+  border-radius: 10px;
+  background: var(--color-primary, #0b3d2e);
   color: #fff;
   font-weight: 700;
 }
@@ -149,21 +137,22 @@
 .ts-password code {
   flex: 1;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-muted);
-  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   font-size: 15px;
+  letter-spacing: 0.04em;
 }
 
 .ts-password button,
 .ts-cancel {
-  border: 1px solid var(--color-border, var(--color-border));
-  background: var(--color-surface);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border, #e2e8f0);
+  background: #fff;
+  border-radius: 10px;
   min-height: 36px;
   padding: 0 12px;
   font-weight: 700;
-  color: var(--color-primary, var(--color-primary));
+  color: var(--color-primary, #0b3d2e);
 }
 
 .ts-list-head {
@@ -182,18 +171,18 @@
 }
 
 .ts-filters button {
-  border: 1px solid var(--color-border, var(--color-border));
-  background: var(--color-surface);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border, #e2e8f0);
+  background: #fff;
+  border-radius: 999px;
   padding: 6px 12px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--color-text-secondary, var(--color-text-secondary));
+  color: var(--color-text-secondary, #64748b);
 }
 
 .ts-filters button.active {
-  background: var(--color-primary, var(--color-primary));
-  border-color: var(--color-primary, var(--color-primary));
+  background: var(--color-primary, #0b3d2e);
+  border-color: var(--color-primary, #0b3d2e);
   color: #fff;
 }
 
@@ -211,14 +200,16 @@
 .ts-list td {
   text-align: left;
   padding: 12px 8px;
-  border-bottom: 1px solid var(--color-border, var(--color-border));
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
   font-size: 13.5px;
   vertical-align: middle;
 }
 
 .ts-list th {
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary, var(--color-text-secondary));
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #64748b);
 }
 
 .ts-list td strong,
@@ -227,39 +218,39 @@
 }
 
 .ts-list td span {
-  color: var(--color-text-secondary, var(--color-text-secondary));
-  font-size: 0.8125rem;
+  color: var(--color-text-secondary, #64748b);
+  font-size: 12.5px;
 }
 
 .ts-status {
   display: inline-flex;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 700;
-  background: var(--color-bg-muted);
-  color: var(--color-text-secondary);
+  background: #f1f5f9;
+  color: #475569;
 }
 
 .ts-status.is-pending {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .ts-status.is-approved {
-  background: var(--color-success-bg);
-  color: var(--color-primary);
+  background: #ecfdf5;
+  color: #047857;
 }
 
 .ts-status.is-rejected,
 .ts-status.is-cancelled {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 .ts-empty {
   margin: 8px 0 0;
-  color: var(--color-text-secondary, var(--color-text-secondary));
+  color: var(--color-text-secondary, #64748b);
 }
 
 @media (max-width: 860px) {

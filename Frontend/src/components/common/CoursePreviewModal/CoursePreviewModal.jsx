@@ -22,7 +22,7 @@ const CoursePreviewModal = ({
       <div className="course-preview-panel course-preview-panel--student">
         <div className="course-preview-topbar">
           <div>
-            <p className="course-preview-eyebrow">What students see</p>
+            <p className="course-preview-eyebrow">Student Preview</p>
             <h2>
               {viewOnly
                 ? "How students will see this course"

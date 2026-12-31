@@ -45,7 +45,7 @@
   align-items: stretch;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   overflow: hidden;
   vertical-align: middle;
   flex-shrink: 0;
@@ -67,7 +67,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--color-text-secondary);
+  color: #64748b;
   font-size: 16px;
   line-height: 1;
   transition: background 0.15s ease, color 0.15s ease;
@@ -95,14 +95,14 @@
 
 .admin-action-btn:hover {
   background: var(--color-bg-muted);
-  color: var(--color-text-secondary);
+  color: #475569;
 }
 
 .admin-action-group .admin-action-btn--primary,
 .admin-action-group .admin-action-btn--danger,
 .admin-action-btn--primary,
 .admin-action-btn--danger {
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .admin-action-btn--danger:hover {

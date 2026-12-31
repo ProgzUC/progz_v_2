@@ -1,9 +1,24 @@
 .course-builder-page {
   min-height: 100vh;
-  background: var(--color-bg);
+  background: #f5f6fa;
   padding: 24px;
   font-family: var(--font-family-base), sans-serif;
   box-sizing: border-box;
+}
+
+/* Admin: clear floating notify + account dock over Course Information */
+.layout .course-builder-page {
+  padding-top: 64px;
+}
+
+.layout .course-builder-page .step-header {
+  padding-right: 280px;
+}
+
+/* Trainer: clear fixed 70px navbar */
+.trainer-app .course-builder-page {
+  padding: var(--page-top-offset) 2rem 2rem;
+  min-height: 100vh;
 }
 
 .course-builder-layout {
@@ -20,7 +35,7 @@
   width: 80px;
   flex-shrink: 0;
   background: var(--color-surface);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   padding: 12px 0;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
   position: sticky;
@@ -51,7 +66,7 @@
 
 .trainer-app .course-builder-sidebar {
   top: var(--page-top-offset, calc(var(--navbar-height, 70px) + 24px));
-  max-height: calc(100vh - 94px - 24px);
+  max-height: calc(100vh - var(--page-top-offset, 94px) - 24px);
 }
 
 .course-builder-rail-nav {
@@ -69,7 +84,7 @@
 .sidebar-course-title {
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--color-text, var(--color-text));
+  color: var(--color-text, #073B32);
   letter-spacing: -0.01em;
   padding: 0 10px;
   margin: 0 0 8px;
@@ -104,11 +119,11 @@
   padding: 0;
   border: none;
   background: transparent;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: #555;
   text-align: left;
   appearance: none;
   transition: background 0.15s ease, width 0.22s ease, color 0.15s ease;
@@ -126,13 +141,13 @@
 .sidebar-step-icon {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--color-bg-muted);
-  color: var(--color-text-secondary);
+  background: #edf1ef;
+  color: #718096;
   font-size: 16px;
 }
 
@@ -185,7 +200,7 @@
   min-width: 0;
   margin-left: 24px;
   background: var(--color-surface);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
   overflow: visible;
   display: flex;
@@ -243,8 +258,8 @@
 .course-builder-page .error-text {
   display: block;
   margin-top: 6px;
-  font-size: 0.8125rem;
-  color: var(--color-error, var(--color-error));
+  font-size: 12px;
+  color: var(--color-error, #dc2626);
 }
 
 .layout .course-builder-page {
@@ -276,9 +291,9 @@
   height: 40px;
   border: none;
   background: transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   cursor: pointer;
-  color: var(--color-text-secondary);
+  color: #555;
   font-size: 20px;
   display: inline-flex;
   align-items: center;
@@ -304,7 +319,7 @@
 
 .step-header p {
   font-size: 14px;
-  color: var(--color-text-secondary);
+  color: #666;
   margin: 0;
 }
 
@@ -335,7 +350,8 @@
 .course-title-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(6, 24, 18, 0.56);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -345,7 +361,7 @@
 
 .course-title-modal {
   background: var(--color-surface);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   width: 100%;
   max-width: 480px;
   padding: 28px 32px 32px;
@@ -366,7 +382,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-text-secondary);
+  color: #555;
   font-size: 16px;
   transition: all 0.2s;
 }
@@ -379,9 +395,10 @@
 
 .course-title-modal-label {
   text-align: center;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--color-text-muted);
+  letter-spacing: 0.06em;
+  color: #888;
   margin-bottom: 16px;
 }
 
@@ -402,7 +419,7 @@
 .course-title-modal-sub {
   text-align: center;
   font-size: 14px;
-  color: var(--color-text-secondary);
+  color: #666;
   margin: 0 0 24px;
   line-height: 1.5;
 }
@@ -423,7 +440,7 @@
 
 .course-title-input-wrap input:focus {
   outline: none;
-  border-color: var(--color-primary);
+  border-color: #2a7d38;
   box-shadow: 0 0 0 2px rgba(42, 125, 56, 0.12);
 }
 
@@ -432,8 +449,8 @@
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
+  font-size: 12px;
+  color: #999;
 }
 
 .course-title-modal .submit-btn {

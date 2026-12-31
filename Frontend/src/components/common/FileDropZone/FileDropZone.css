@@ -4,9 +4,9 @@
 
 .file-drop-zone {
   position: relative;
-  border: 2px dashed var(--color-border-strong);
+  border: 2px dashed #cbd5e1;
   border-radius: var(--radius-md);
-  background: var(--color-bg-muted);
+  background: #f8fafc;
   padding: 24px 16px;
   text-align: center;
   cursor: pointer;
@@ -14,13 +14,13 @@
 }
 
 .file-drop-zone:hover {
-  border-color: var(--color-primary);
-  background: var(--color-success-bg);
+  border-color: #2a7d38;
+  background: #f0fdf4;
 }
 
 .file-drop-zone.is-drag-over {
-  border-color: var(--color-primary);
-  background: var(--color-bg-muted);
+  border-color: #2a7d38;
+  background: #f8fafc;
   box-shadow: 0 0 0 4px rgba(42, 125, 56, 0.12);
 }
 
@@ -38,7 +38,7 @@
 
 .file-drop-icon {
   font-size: 28px;
-  color: var(--color-primary);
+  color: #2a7d38;
 }
 
 .file-drop-hint {
@@ -49,14 +49,14 @@
 }
 
 .file-drop-or {
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--color-text-secondary);
 }
 
 .file-drop-error {
   display: block;
   margin-top: 6px;
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--color-error);
 }
 

@@ -144,7 +144,7 @@ const CourseMultiSelect = ({
                   checked={allSelected}
                   onChange={onToggleAll}
                 />
-                <span>All courses</span>
+                <span>(all)</span>
               </label>
             ) : null}
 

@@ -3,28 +3,57 @@
    ================================ */
 
 .student-app-layout {
-    --student-topbar-height: 68px;
+    --student-sidebar-width: 248px;
+    --student-topbar-height: 72px;
     min-height: 100vh;
-    width: 100%;
+    display: flex;
+    flex-direction: row;
     background-color: var(--color-bg);
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.student-shell {
+    flex: 1;
+    min-width: 0;
+    margin-left: var(--student-sidebar-width);
+    padding-top: var(--student-topbar-height);
+    display: flex;
+    flex-direction: column;
+}
+
+.student-app-layout--classroom {
+    display: block;
+}
+
+.student-shell--classroom {
+    margin-left: 0;
+    padding-top: 0;
 }
 
 .student-main-content {
+    flex: 1 0 auto;
     width: 100%;
     max-width: 100%;
     min-width: 0;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
 }
 
 .student-main-content--classroom {
+    padding-top: 0;
     min-height: 100vh;
 }
 
-@media (max-width: 699px) {
-    .student-app-layout {
-        /* top bar + bottom tab bar */
-        --student-topbar-height: 124px;
+.student-app-layout .portal-announce {
+    top: calc(var(--student-topbar-height) + 12px);
+}
+
+@media (max-width: 900px) {
+    .student-shell {
+        margin-left: 0;
     }
 }
 
@@ -52,6 +81,7 @@
 
 .student-card:hover {
     box-shadow: var(--student-shadow-lg);
+    transform: translateY(-2px);
 }
 
 .student-btn-primary {
@@ -59,7 +89,7 @@
     color: var(--color-text-on-primary);
     border: none;
     padding: 12px 24px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-full);
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
     box-shadow: var(--shadow-btn);
@@ -68,6 +98,7 @@
 
 .student-btn-primary:hover {
     background: var(--student-primary-hover);
+    transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }
 
@@ -76,7 +107,7 @@
     color: var(--student-primary);
     border: 1.5px solid var(--student-primary);
     padding: 12px 24px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-full);
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
     transition: transform var(--student-transition), background-color var(--student-transition), border-color var(--student-transition);
@@ -84,6 +115,7 @@
 
 .student-btn-secondary:hover {
     background: var(--student-primary-light);
+    transform: translateY(-1px);
 }
 
 /* ================================
@@ -127,6 +159,7 @@
 
 .student-app-layout table tbody tr:hover>td:first-child,
 .student-app-layout .attendance-table tbody tr:hover>td:first-child {
+    box-shadow: inset 3px 0 0 var(--color-primary-muted);
 }
 
 .student-app-layout table tbody tr:has(.empty-cell):hover,
@@ -143,6 +176,7 @@
 .student-app-layout .jc-lesson-item:hover {
     background: var(--color-primary-light);
     border-color: var(--color-primary-muted);
+    box-shadow: inset 3px 0 0 var(--color-primary-muted);
 }
 
 /* Soft secondary controls / nav */
@@ -279,9 +313,9 @@
     animation: studentFadeIn 0.4s ease-out;
 }
 
-.student-app-layout input:focus,
-.student-app-layout textarea:focus,
-.student-app-layout select:focus {
+.student-header input:focus,
+.student-header textarea:focus,
+.student-header select:focus {
     outline: none;
     box-shadow: 0 0 0 3px var(--color-focus-ring);
     transition: box-shadow var(--transition-fast);

@@ -117,9 +117,8 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
   const removeModule = async (index) => {
     const moduleName = course.modules[index]?.title?.trim() || `Module ${index + 1}`;
     const confirmed = await confirmDelete(
-      `Delete ${moduleName}?`,
-      "Its lessons and videos go too, once you save the course.",
-      "Delete module"
+      "Delete Module?",
+      `Are you sure you want to delete "${moduleName}"? This cannot be undone.`
     );
     if (!confirmed) return;
 
@@ -190,9 +189,8 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
     const sectionName =
       course.modules[mIndex]?.sections[sIndex]?.title?.trim() || `Section ${sIndex + 1}`;
     const confirmed = await confirmDelete(
-      `Delete ${sectionName}?`,
-      "Its notes and videos go too, once you save the course.",
-      "Delete lesson"
+      "Delete Section?",
+      `Are you sure you want to delete "${sectionName}"? This cannot be undone.`
     );
     if (!confirmed) return;
 
@@ -225,13 +223,13 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
 
   const addVideo = async (mIndex, sIndex) => {
     const link = await promptInput({
-      title: "Add a video",
-      placeholder: "Paste a YouTube or Google Drive link",
-      confirmText: "Add video",
+      title: "Add Video",
+      placeholder: "Paste YouTube or Google Drive URL",
+      confirmText: "Add Video",
       validate: (value) =>
         isValidVideoUrl(value)
           ? undefined
-          : "Paste a YouTube or Google Drive link",
+          : "Please enter a valid YouTube or Google Drive URL",
     });
     if (!link) return;
 
@@ -248,13 +246,13 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
 
   const addModuleVideo = async (mIndex) => {
     const link = await promptInput({
-      title: "Add a module video",
-      placeholder: "Paste a YouTube or Google Drive link",
-      confirmText: "Add video",
+      title: "Add Module Video",
+      placeholder: "Paste YouTube or Google Drive URL",
+      confirmText: "Add Video",
       validate: (value) =>
         isValidVideoUrl(value)
           ? undefined
-          : "Paste a YouTube or Google Drive link",
+          : "Please enter a valid YouTube or Google Drive URL",
     });
     if (!link) return;
 
@@ -288,7 +286,7 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
 
   const handlePreview = () => {
     if (!validateForm()) {
-      showWarning("Fill in the fields marked in red");
+      showWarning("Please fill all required fields correctly.");
       return;
     }
     setShowPreview(true);
@@ -296,7 +294,7 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
 
   const handleSubmit = async () => {
     if (!validateForm()) {
-      showWarning("Fill in the fields marked in red");
+      showWarning("Please fill all required fields correctly.");
       return;
     }
 
@@ -306,13 +304,13 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
 
       const mutationOptions = {
         onSuccess: (data) => {
-          showSuccess(isEditMode ? "Course saved" : "Course created");
+          showSuccess(isEditMode ? "Course updated successfully!" : "Course created successfully!");
           setShowPreview(false);
           if (typeof onSave === "function") onSave(data);
           setLoading(false);
         },
         onError: (err) => {
-          showError(getErrorMessage(err, "Couldn't save the course. Try again."));
+          showError(getErrorMessage(err, "Operation failed"));
           setLoading(false);
         },
       };
@@ -324,7 +322,7 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
         createCourseMutation(payload, mutationOptions);
       }
     } catch (err) {
-      showError(getErrorMessage(err, "Couldn't upload the file. Try again."));
+      showError(getErrorMessage(err, "Upload failed"));
       setLoading(false);
     }
   };
@@ -527,7 +525,7 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
                                           {/* Saved Files */}
                                           {section.savedMaterialFiles && section.savedMaterialFiles.length > 0 && (
                                             <div className="file-existing-list">
-                                              <p style={{ fontSize: '12px', color: "var(--color-text-secondary)" }}>Saved:</p>
+                                              <p style={{ fontSize: '12px', color: '#666' }}>Saved:</p>
                                               {section.savedMaterialFiles.map((f, i) => (
                                                 <div key={i} className="file-preview-mini">
                                                   <a href={f.url} target="_blank" rel="noopener noreferrer">{f.originalName || `File ${i + 1}`}</a>
@@ -602,7 +600,7 @@ const CourseBuilder = ({ onBack, onSave, initialData, isEditMode = false, course
                                           {/* Saved Challenge Files */}
                                           {section.savedChallengeFiles && section.savedChallengeFiles.length > 0 && (
                                             <div className="file-existing-list">
-                                              <p style={{ fontSize: '12px', color: "var(--color-text-secondary)" }}>Saved:</p>
+                                              <p style={{ fontSize: '12px', color: '#666' }}>Saved:</p>
                                               {section.savedChallengeFiles.map((f, i) => (
                                                 <div key={i} className="file-preview-mini">
                                                   <a href={f.url} target="_blank" rel="noopener noreferrer">{f.originalName || `Challenge ${i + 1}`}</a>

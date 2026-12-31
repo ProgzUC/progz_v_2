@@ -27,7 +27,7 @@
 
 .tb-statbar article {
   padding: 18px 20px;
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   color: var(--color-text);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -101,7 +101,7 @@
   text-align: center;
   background: var(--color-surface);
   border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: 24px;
 }
 
 .trainer-active-batches-page .batches-empty-state-title {
@@ -135,7 +135,7 @@
   cursor: pointer;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 22px;
   box-shadow: var(--shadow-sm);
   animation: tbRise 0.55s ease both;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
@@ -161,13 +161,14 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, transparent 62%);
   transform: translateX(-120%);
   transition: transform 0.65s ease;
   pointer-events: none;
 }
 
 .trainer-active-batches-page .batch-card:hover {
+  transform: translateY(-6px);
   border-color: color-mix(in srgb, var(--color-primary-bright) 45%, var(--color-border));
   box-shadow: var(--shadow-card-hover);
 }
@@ -203,15 +204,15 @@
 .trainer-active-batches-page .batch-card__avatar {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: var(--color-primary);
+  background: var(--color-primary-gradient);
   color: var(--color-text-on-primary);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   box-shadow: 0 8px 16px color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
@@ -227,13 +228,15 @@
 .trainer-active-batches-page .batch-card__batch {
   display: block;
   color: var(--color-primary);
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .trainer-active-batches-page .batch-card__title {
   margin: 4px 0 0;
-  color: var(--color-text);
+  color: #0f172a;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.4;
@@ -252,8 +255,10 @@
   gap: 6px;
   padding: 6px 10px;
   border-radius: var(--radius-full);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   flex-shrink: 0;
   background: var(--color-bg);
   color: var(--color-text-secondary);
@@ -322,7 +327,7 @@
   justify-content: space-between;
   margin-bottom: 8px;
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -341,7 +346,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--color-primary);
+  background: var(--color-primary-gradient);
   transition: width 0.6s ease;
 }
 
@@ -352,8 +357,8 @@
   justify-content: center;
   flex-shrink: 0;
   min-height: 42px;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary);
+  border-radius: 14px;
+  background: var(--color-primary-gradient);
   color: var(--color-text-on-primary);
   font-size: 14px;
   font-weight: 700;

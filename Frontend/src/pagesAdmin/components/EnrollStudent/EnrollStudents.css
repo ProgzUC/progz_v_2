@@ -12,11 +12,12 @@
 
 .admin-enroll-students-page .page-hero {
   margin-bottom: 16px;
+  padding-right: 280px;
 }
 
 .admin-enroll-students-page .page-title {
   font-size: 1.65rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-text);
   margin: 0 0 6px;
   letter-spacing: -0.03em;
@@ -37,16 +38,16 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  background: var(--color-bg-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
 }
 
 .admin-enroll-students-page .tab-pill {
   background: transparent;
   border: none;
   padding: 8px 16px;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
   color: var(--color-text-secondary);
@@ -72,15 +73,17 @@
   gap: 12px;
   padding: 12px 14px;
   margin-bottom: 14px;
-  background: var(--color-info-bg);
-  border-radius: 12px;
+  background: #f8fafc;
+  border: none;
+  border-left: 3px solid #10a879;
+  border-radius: 0 10px 10px 0;
   color: var(--color-text);
   font-size: 0.9rem;
   line-height: 1.45;
 }
 
 .admin-enroll-students-page .zen-crm-banner i {
-  color: var(--color-text-secondary);
+  color: #718096;
   font-size: 1.2rem;
   margin-top: 2px;
   flex-shrink: 0;
@@ -97,10 +100,10 @@
 }
 
 .admin-enroll-students-page .content-card {
-  background: var(--color-surface);
+  background: #fff;
   padding: 22px 24px 26px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
   min-height: 420px;
 }
@@ -113,14 +116,16 @@
   flex-wrap: wrap;
   margin-bottom: 18px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .admin-enroll-students-page .card-kicker {
   margin: 0 0 4px;
-  font-size: 0.8125rem;
+  font-size: 0.72rem;
   font-weight: 750;
-  color: var(--color-primary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #059669;
 }
 
 .admin-enroll-students-page .card-title {
@@ -137,7 +142,7 @@
   border-radius: 0;
   padding: 0 0 18px;
   margin-bottom: 18px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .admin-enroll-students-page .section-block:last-of-type {
@@ -154,9 +159,9 @@
 
 .admin-enroll-students-page .section-label {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 650;
-  color: var(--color-text-secondary);
+  color: #64748b;
   margin-bottom: 6px;
 }
 
@@ -182,7 +187,7 @@
   appearance: none !important;
   -webkit-appearance: none !important;
   padding: 11px 36px 11px 14px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   border: 1px solid var(--color-border) !important;
   font-size: 14px;
   font-family: inherit;
@@ -240,13 +245,13 @@
 }
 
 .create-batch-student-list::-webkit-scrollbar-track {
-  background: var(--color-border);
-  border-radius: var(--radius-sm);
+  background: #e2e8f0;
+  border-radius: 8px;
 }
 
 .create-batch-student-list::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: var(--radius-sm);
+  background: #94a3b8;
+  border-radius: 8px;
 }
 
 .admin-enroll-students-page .create-batch-link {
@@ -255,7 +260,7 @@
   background: none;
   border: none;
   padding: 0;
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-primary-bright);
   cursor: pointer;
@@ -270,7 +275,7 @@
   border: 1px solid var(--color-primary-bright);
   color: var(--color-primary-bright);
   background: transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
@@ -289,7 +294,7 @@
   border: 1px solid var(--color-error);
   color: var(--color-error);
   background: transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   padding: 6px 12px;
   font-size: 13px;
   font-weight: 500;
@@ -304,7 +309,7 @@
   border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
   background: var(--color-surface);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 500;
@@ -321,7 +326,7 @@
   color: #fff;
   border: none;
   padding: 11px 18px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
@@ -335,6 +340,7 @@
 
 .admin-enroll-students-page .create-btn:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
 }
 
@@ -368,7 +374,7 @@
 .admin-enroll-students-page .search-box input {
   width: 100%;
   padding: 11px 16px 11px 42px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   border: 1px solid var(--color-border);
   font-size: 14px;
   outline: none;
@@ -430,7 +436,7 @@
   top: 50%;
   transform: translateY(-50%);
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 12px;
   pointer-events: none;
 }
 
@@ -438,7 +444,7 @@
   appearance: none;
   -webkit-appearance: none;
   padding: 11px 36px 11px 40px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   border: 1px solid var(--color-border);
   width: 100%;
   min-width: 180px;
@@ -532,8 +538,8 @@
 
 .admin-enroll-students-page .bulk-selection-list {
   background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid #eef2f7;
+  border-radius: 12px;
   max-height: 400px;
   overflow-y: auto;
   display: flex;
@@ -545,7 +551,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #eef2f7;
   transition: background 0.15s;
 }
 
@@ -554,11 +560,11 @@
 }
 
 .admin-enroll-students-page .student-select-row:hover {
-  background: var(--color-surface);
+  background: #fff;
 }
 
 .admin-enroll-students-page .student-select-row.selected {
-  background: var(--color-success-bg);
+  background: #ecfdf5;
 }
 
 .admin-enroll-students-page .student-checkbox {
@@ -577,7 +583,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 10px;
   font-weight: 700;
   color: #fff;
   flex-shrink: 0;
@@ -622,32 +628,34 @@
 }
 
 .admin-enroll-students-page .student-info span {
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--color-text-secondary);
 }
 
 .admin-enroll-students-page .zen-course-hint {
-  font-size: 0.75rem !important;
-  color: var(--color-text-secondary) !important;
+  font-size: 11px !important;
+  color: #718096 !important;
 }
 
 .admin-enroll-students-page .status-pill {
   padding: 0;
   border-radius: 0;
-  font-size: 0.75rem;
+  font-size: 11px;
   font-weight: 650;
   flex-shrink: 0;
   white-space: nowrap;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .admin-enroll-students-page .status-pill.active {
   background: transparent;
-  color: var(--color-primary);
+  color: #059669;
 }
 
 .admin-enroll-students-page .status-pill.pending {
   background: transparent;
-  color: var(--color-text-secondary);
+  color: #64748b;
 }
 
 .admin-enroll-students-page .empty-bulk {
@@ -665,7 +673,7 @@
   flex-wrap: wrap;
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid #f1f5f9;
 }
 
 .admin-enroll-students-page .summary-text {
@@ -712,7 +720,7 @@
 
   .admin-enroll-students-page .content-card {
     padding: 18px 16px 22px;
-    border-radius: var(--radius-lg);
+    border-radius: 14px;
   }
 
   .admin-enroll-students-page .list-filters-row {

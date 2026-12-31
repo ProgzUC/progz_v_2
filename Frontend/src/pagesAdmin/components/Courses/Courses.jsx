@@ -73,25 +73,24 @@ const Courses = () => {
 
   const deleteHandler = async (course) => {
     const ok = await confirmDelete(
-      `Delete ${course.courseName}?`,
-      "It moves to the Recycle bin and you can restore it for 15 days.",
-      "Delete course"
+      "Delete Course?",
+      `Are you sure you want to delete "${course.courseName}"? This action cannot be undone.`
     );
     if (!ok) return;
     deleteCourseMutation(course._id, {
       onSuccess: () => {
-        showSuccess(`${course.courseName} moved to the Recycle bin`);
+        showSuccess(`"${course.courseName}" has been deleted successfully.`);
       },
       onError: (err) => {
-        showError(getErrorMessage(err, "Couldn't delete the course. Try again."));
+        showError(getErrorMessage(err, "Failed to delete course"));
       },
     });
   };
 
   return (
-    <div className="pz-frame admin-courses-page">
+    <div className="admin-courses-page">
       <header className="page-hero">
-        <h1 className="course-title">Courses</h1>
+        <h1 className="course-title">Course management</h1>
         <p className="course-subtitle">
           Add courses, assign instructors and see who is enrolled.
         </p>

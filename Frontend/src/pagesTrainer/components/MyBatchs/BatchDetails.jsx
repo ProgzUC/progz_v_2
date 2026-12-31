@@ -1,4 +1,3 @@
-import { formatTimingText } from "../../../pagesStudent/utils/formatNextClass";
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
@@ -39,7 +38,7 @@ const BatchDetails = () => {
 
     if (isLoading) {
         return (
-            <div className="pz-frame batch-details-container">
+            <div className="batch-details-container">
                 <Loader message="Loading batch details..." />
             </div>
         );
@@ -201,13 +200,13 @@ const BatchDetailsContent = ({
     const addModuleVideo = async (group) => {
         if (!group?.courseId || videoMutation?.isPending) return;
         const link = await promptInput({
-            title: `Add a video to ${group.moduleTitle}`,
-            placeholder: "Paste a YouTube or Google Drive link",
+            title: `Add video — ${group.moduleTitle}`,
+            placeholder: "Paste YouTube or Google Drive URL",
             confirmText: "Add video",
             validate: (value) =>
                 isValidVideoUrl(value)
                     ? undefined
-                    : "Paste a YouTube or Google Drive link",
+                    : "Please enter a valid YouTube or Google Drive URL",
         });
         if (!link) return;
         try {
@@ -219,20 +218,20 @@ const BatchDetailsContent = ({
             });
             showSuccess("Module video added");
         } catch (err) {
-            showError(err.response?.data?.message || err.message || "Couldn't add the video. Try again.");
+            showError(err.response?.data?.message || err.message || "Could not add video");
         }
     };
 
     const addSectionVideo = async (item) => {
         if (!item?.courseId || videoMutation?.isPending) return;
         const link = await promptInput({
-            title: `Add a video to ${item.title}`,
-            placeholder: "Paste a YouTube or Google Drive link",
+            title: `Add video — ${item.title}`,
+            placeholder: "Paste YouTube or Google Drive URL",
             confirmText: "Add video",
             validate: (value) =>
                 isValidVideoUrl(value)
                     ? undefined
-                    : "Paste a YouTube or Google Drive link",
+                    : "Please enter a valid YouTube or Google Drive URL",
         });
         if (!link) return;
         try {
@@ -245,7 +244,7 @@ const BatchDetailsContent = ({
             });
             showSuccess("Lesson video added");
         } catch (err) {
-            showError(err.response?.data?.message || err.message || "Couldn't add the video. Try again.");
+            showError(err.response?.data?.message || err.message || "Could not add video");
         }
     };
 
@@ -264,10 +263,10 @@ const BatchDetailsContent = ({
         return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     };
 
-    const classTimingLabel = formatTimingText(batch.timing
+    const classTimingLabel = batch.timing
         || (batch.classTiming?.startTime || batch.classTiming?.endTime
             ? `${batch.classTiming?.startTime || ""} - ${batch.classTiming?.endTime || ""}`.trim()
-            : "Not scheduled"));
+            : "Not scheduled");
     const classDaysLabel = batch.daysOfWeek?.length
         ? (batch.daysOfWeek.length === 7
             ? `${batch.daysOfWeek[0].substring(0, 3)} - ${batch.daysOfWeek[6].substring(0, 3)}`
@@ -280,18 +279,18 @@ const BatchDetailsContent = ({
     };
 
     return (
-        <div className="pz-frame batch-details-container">
+        <div className="batch-details-container">
             <header className="details-header">
                 <button type="button" className="trainer-back-btn" onClick={onBack}>
                     <span className="trainer-back-btn-circle"><FaArrowLeft /></span>
-                    <span className="trainer-back-btn-label">All batches</span>
+                    <span className="trainer-back-btn-label">Back to Batches</span>
                 </button>
                 <div className="details-header-row">
                     <h1 className="header-title">{batch.batchName}</h1>
                     <div className="details-header-actions">
                         <div className="today-class-chip">
                             <div className="today-class-chip__text">
-                                <span className="today-class-chip__label">Today&apos;s class</span>
+                                <span className="today-class-chip__label">Today&apos;s Class</span>
                                 <span className="today-class-chip__meta">
                                     {classTimingLabel} · {classDaysLabel} · {students.length} student{students.length === 1 ? "" : "s"}
                                 </span>
@@ -305,7 +304,7 @@ const BatchDetailsContent = ({
                                 Start
                             </button>
                         </div>
-                        <span className={`status-badge ${batch.status?.toLowerCase() || 'active'}`}>{(batch.status || 'Active').replace(/^./, (c) => c.toUpperCase())}</span>
+                        <span className={`status-badge ${batch.status?.toLowerCase() || 'active'}`}>{batch.status || 'Active'}</span>
                     </div>
                 </div>
             </header>
@@ -348,7 +347,7 @@ const BatchDetailsContent = ({
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                         </div>
                         <div className="stat-info">
-                            <span className="stat-label">Start date</span>
+                            <span className="stat-label">Start Date</span>
                             <span className="stat-value">{formatDate(batch.startDate)}</span>
                         </div>
                     </div>
@@ -392,7 +391,7 @@ const BatchDetailsContent = ({
                                 disabled={students.length === 0}
                             >
                                 <i className="bi bi-journal-plus" aria-hidden="true" />
-                                Assign task
+                                Assign Task
                             </button>
                         </div>
                     </div>
@@ -557,7 +556,7 @@ const BatchDetailsContent = ({
                                                                                 sectionIndex: item.sectionIndex,
                                                                             }, {
                                                                                 onError: (err) => {
-                                                                                    showError(err?.response?.data?.message || "Couldn't change the lock. Try again.");
+                                                                                    showError(`Failed to toggle: ${err?.response?.data?.message || err?.message || 'Unknown error'}`);
                                                                                 }
                                                                             });
                                                                         }}

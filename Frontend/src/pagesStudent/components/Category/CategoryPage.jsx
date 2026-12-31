@@ -319,11 +319,20 @@ function CategoryPage() {
   };
 
   return (
-    <div className="pz-frame student-catalog-page">
-      <header className="pz-page-head">
-        <div>
-          <h1>Explore courses</h1>
-          <p>Find a course by topic, level or length</p>
+    <div className="student-catalog-page">
+      {/* Top Header Banner matching ProgZ Forest + Mint Theme */}
+      <header className="catalog-header">
+        <div className="catalog-header-container">
+          <div className="catalog-header-badge">
+            <span className="badge-pulse-dot" />
+            <span>Student Catalog</span>
+          </div>
+          <h1 className="catalog-header-title">
+            Explore &amp; Master <span>Tech Skills</span>
+          </h1>
+          <p className="catalog-header-subtitle">
+            Industry-aligned courses, real-world coding challenges, and live instructor mentorship to power your developer career.
+          </p>
         </div>
       </header>
 
@@ -598,7 +607,7 @@ function CategoryPage() {
           ) : isError ? (
             <ErrorState
               title="Catalog could not be loaded"
-              message="Check your connection and try again."
+              message="Please check your connection and try again."
               onRetry={() => refetch()}
             />
           ) : visibleCourses.length === 0 ? (

@@ -10,7 +10,6 @@ const CompilerPage = () => {
 
   return (
     <div className="compiler-page">
-      <h1 className="visually-hidden">Compiler</h1>
       <iframe
         src={src}
         title="Code Compiler"

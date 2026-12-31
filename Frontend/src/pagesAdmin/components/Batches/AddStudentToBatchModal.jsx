@@ -30,7 +30,7 @@ const AddStudentToBatchModal = ({ batch, isOpen, onClose }) => {
 
     const handleEnroll = () => {
         if (!selectedStudentId) {
-            showError("Choose a student");
+            showError("Please select a student");
             return;
         }
         if (!batch.course && !(Array.isArray(batch.courses) && batch.courses.length)) {
@@ -42,7 +42,7 @@ const AddStudentToBatchModal = ({ batch, isOpen, onClose }) => {
             { batchId, studentId: selectedStudentId },
             {
                 onSuccess: () => {
-                    showSuccess("Student added to the batch");
+                    showSuccess("Student Added to Batch Successfully!");
                     onClose();
                     setSelectedStudentId("");
                 },
@@ -66,6 +66,7 @@ const AddStudentToBatchModal = ({ batch, isOpen, onClose }) => {
                 >
                     <div className="asb-header">
                         <div>
+                            <p className="asb-eyebrow">Enroll student</p>
                             <h3 className="modal-title asb-title">{batch.name}</h3>
                         </div>
                         <button
