@@ -1,4 +1,6 @@
+import jwt from "jsonwebtoken";
 import { sendError } from "../utils/apiError.js";
+import { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE } from "../utils/cookieAuth.js";
 
 /**
  * In-memory sliding-window rate limiter.
@@ -20,6 +22,32 @@ export const getClientIp = (req) => {
     req.socket?.remoteAddress ||
     "unknown";
   return String(raw).trim();
+};
+
+const readSignedUserId = (token, secret) => {
+  if (!token || !secret) return null;
+  try {
+    // Only used to pick a rate-limit bucket, so an expired token still counts
+    // as its owner. Routes check expiry themselves.
+    const { id } = jwt.verify(token, secret, { ignoreExpiration: true });
+    return id ? String(id) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** User id from any token we signed, or null for anonymous / forged tokens. */
+export const getTokenUserId = (req) => {
+  const authHeader = req.headers.authorization;
+  const bearer = authHeader?.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
+  const { JWT_SECRET, REFRESH_TOKEN_SECRET } = process.env;
+  return (
+    readSignedUserId(bearer, JWT_SECRET) ||
+    readSignedUserId(req.cookies?.[ACCESS_TOKEN_COOKIE], JWT_SECRET) ||
+    readSignedUserId(req.cookies?.[REFRESH_TOKEN_COOKIE], REFRESH_TOKEN_SECRET) ||
+    readSignedUserId(req.body?.refreshToken, REFRESH_TOKEN_SECRET) ||
+    readSignedUserId(bearer, REFRESH_TOKEN_SECRET)
+  );
 };
 
 /**
@@ -94,16 +122,31 @@ export const createRateLimiter = (options = {}) => {
   };
 };
 
-/** Broad IP limit for all API traffic */
+const isHealthCheck = (req) => {
+  const path = req.path || "";
+  return path === "/ping" || path === "/api/test" || path === "/api/class-session/health";
+};
+
+/** Broad IP limit for API traffic that is not signed in */
 export const globalApiRateLimit = createRateLimiter({
   keyPrefix: "global",
   windowMs: parsePositiveInt(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
   max: parsePositiveInt(process.env.RATE_LIMIT_MAX, 300),
   message: "Too many requests from this IP. Try again later.",
-  skip: (req) => {
-    const path = req.path || "";
-    return path === "/ping" || path === "/api/test" || path === "/api/class-session/health";
-  },
+  skip: (req) => isHealthCheck(req) || Boolean(getTokenUserId(req)),
+});
+
+/**
+ * Signed-in traffic is counted per user, not per IP: everyone in the academy
+ * shares one public IP, and the dashboards poll every 15-30 seconds.
+ */
+export const userApiRateLimit = createRateLimiter({
+  keyPrefix: "user",
+  windowMs: parsePositiveInt(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
+  max: parsePositiveInt(process.env.RATE_LIMIT_USER_MAX, 1500),
+  message: "Too many requests. Try again later.",
+  keyGenerator: getTokenUserId,
+  skip: (req) => isHealthCheck(req) || !getTokenUserId(req),
 });
 
 /** Public registration / signup */
@@ -135,6 +178,10 @@ export const refreshRateLimit = createRateLimiter({
   max: parsePositiveInt(process.env.REFRESH_RATE_MAX, 30),
   message: "Too many token refresh attempts. Try again later.",
   code: "REFRESH_RATE_LIMITED",
+  keyGenerator: (req) => {
+    const userId = getTokenUserId(req);
+    return userId ? `user:${userId}` : getClientIp(req);
+  },
 });
 
 /** Password reset submissions */
