@@ -65,7 +65,16 @@ test("self-registration creates a pending student and blocks admin signup", asyn
     email: "student@progz.test",
     password: TEST_PASSWORD,
   });
-  assert.equal(login.status, 401);
+  assert.equal(login.status, 403);
+  assert.equal(login.body.code, "ACCOUNT_PENDING");
+  assert.match(login.body.message, /pending approval/i);
+
+  const wrongPassword = await request(app).post("/api/auth/login").send({
+    email: "student@progz.test",
+    password: "WrongPassword1",
+  });
+  assert.equal(wrongPassword.status, 401);
+  assert.equal(wrongPassword.body.code, "INVALID_CREDENTIALS");
 });
 
 test("active users can log in and read their session", async () => {

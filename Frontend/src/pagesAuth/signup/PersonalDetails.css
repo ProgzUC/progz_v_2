@@ -72,7 +72,7 @@
     /* space for eye icon */
 }
 
-.eye-icon {
+.password-wrapper .eye-icon {
     position: absolute;
     right: 10px;
     top: 50%;
@@ -91,15 +91,15 @@
     line-height: 1;
 }
 
-.eye-icon:hover,
-.eye-icon:focus,
-.eye-icon:active {
+.password-wrapper .eye-icon:hover,
+.password-wrapper .eye-icon:focus,
+.password-wrapper .eye-icon:active {
     color: var(--color-primary);
     transform: none !important;
     translate: 0 -50%;
 }
 
-.eye-icon svg {
+.password-wrapper .eye-icon svg {
     width: 18px;
     height: 18px;
     display: block;

@@ -27,7 +27,6 @@ import {
 } from "../../../pagesStudent/utils/formatNextClass";
 
 const MINIMIZED_KEY = "progz_trainer_live_minimized_v3";
-const DISMISS_PREFIX = "progz_trainer_live_dismissed_v3:";
 const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const EARLY_LIVE_MS = 15 * 60 * 1000;
 
@@ -199,12 +198,9 @@ export default function TrainerLiveClassReminder() {
       setIsDismissed(false);
       setIsMinimized(false);
     } else {
-      const dismissed =
-        sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
-      setIsDismissed(dismissed);
-      setIsMinimized(
-        !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === "true"
-      );
+      // Close hides the reminder for this page visit only. A full refresh shows it again.
+      setIsDismissed(false);
+      setIsMinimized(sessionStorage.getItem(MINIMIZED_KEY) === "true");
     }
   }
 
@@ -282,9 +278,6 @@ export default function TrainerLiveClassReminder() {
   const handleDismiss = (e) => {
     e.stopPropagation();
     setIsDismissed(true);
-    if (classTargetKey) {
-      sessionStorage.setItem(`${DISMISS_PREFIX}${classTargetKey}`, "1");
-    }
   };
 
   const handleCopyLink = (e) => {

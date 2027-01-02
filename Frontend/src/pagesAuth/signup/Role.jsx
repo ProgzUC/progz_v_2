@@ -5,7 +5,7 @@ const Role = ({ onNext, onCancel, initialRole = null }) => {
     const [selectedRole, setSelectedRole] = useState(initialRole);
 
     const roles = [
-        { id: 'trainer', label: 'trainer' },
+        { id: 'trainer', label: 'Trainer' },
         { id: 'student', label: 'Student' }
     ];
 

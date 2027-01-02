@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import PendingUser from "../models/PendingUser.js";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
@@ -81,6 +82,39 @@ export const login = async (req, res) => {
     }).select("name email password role canAccessRecordings");
 
     if (!user) {
+      const pendingUser = await PendingUser.findOne({
+        email: { $regex: `^${escaped}$`, $options: "i" },
+      }).select("password status");
+
+      if (pendingUser) {
+        const pendingMatch = await bcrypt.compare(password, pendingUser.password);
+        if (pendingMatch) {
+          const status = pendingUser.status || "pending";
+          if (status === "rejected") {
+            return sendError(
+              res,
+              403,
+              "Your account was not approved. Please contact the admin.",
+              { code: "ACCOUNT_REJECTED" }
+            );
+          }
+          if (status === "cancelled") {
+            return sendError(
+              res,
+              403,
+              "Your registration was cancelled. Please sign up again or contact the admin.",
+              { code: "ACCOUNT_CANCELLED" }
+            );
+          }
+          return sendError(
+            res,
+            403,
+            "Your account is pending approval. You can log in after an admin approves it.",
+            { code: "ACCOUNT_PENDING" }
+          );
+        }
+      }
+
       recordLoginFailure(rateLimitKey);
       if (res.locals.loginRateLimited) return rejectLockedLogin(res);
       return sendError(res, 401, "Invalid email or password", { code: "INVALID_CREDENTIALS" });

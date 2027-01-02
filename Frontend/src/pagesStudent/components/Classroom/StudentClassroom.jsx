@@ -8,6 +8,19 @@ import Loader from "../../../components/common/Loader/Loader";
 import { showError, showSuccess } from "../../../utils/toast";
 import "./StudentClassroom.css";
 
+const studentJoinInFlight = new Map();
+let lastStudentJoinToast = { key: "", at: 0 };
+
+function showStudentJoinErrorOnce(batchId, message) {
+  const key = `${batchId}:${message}`;
+  const now = Date.now();
+  if (lastStudentJoinToast.key === key && now - lastStudentJoinToast.at < 800) {
+    return;
+  }
+  lastStudentJoinToast = { key, at: now };
+  showError(message);
+}
+
 export default function StudentClassroom() {
   const { batchId } = useParams();
   const navigate = useNavigate();
@@ -23,15 +36,27 @@ export default function StudentClassroom() {
   const openedRef = useRef(false);
   const successToastRef = useRef(false);
 
-  const attemptJoin = useCallback(async ({ silent = false } = {}) => {
-    if (!batchId || joinClassMutation.isPending) return;
+  const attemptJoin = useCallback(async ({ silent = false, shouldApply } = {}) => {
+    if (!batchId) return;
+    const apply = () => !shouldApply || shouldApply();
     if (!silent) {
       setJoining(true);
       setError("");
     }
 
+    let request = studentJoinInFlight.get(batchId);
+    if (!request) {
+      request = joinClassMutation.mutateAsync(batchId).finally(() => {
+        if (studentJoinInFlight.get(batchId) === request) {
+          studentJoinInFlight.delete(batchId);
+        }
+      });
+      studentJoinInFlight.set(batchId, request);
+    }
+
     try {
-      const result = await joinClassMutation.mutateAsync(batchId);
+      const result = await request;
+      if (!apply()) return;
       const link = result?.meetLink || "";
       setMeetLink(link);
       setBatchName(result?.session?.batch?.name || "");
@@ -52,6 +77,7 @@ export default function StudentClassroom() {
         window.open(link, "_blank", "noopener,noreferrer");
       }
     } catch (err) {
+      if (!apply()) return;
       const message =
         err.response?.data?.message || err.message || "Could not join class";
       const waiting =
@@ -61,17 +87,21 @@ export default function StudentClassroom() {
       setClassEnded(ended);
       setError(message);
       if (!waiting && !silent) {
-        showError(message);
+        showStudentJoinErrorOnce(batchId, message);
       }
     } finally {
-      setJoining(false);
+      if (apply()) setJoining(false);
     }
   }, [batchId, joinClassMutation]);
 
   useEffect(() => {
+    let active = true;
     openedRef.current = false;
     successToastRef.current = false;
-    attemptJoin();
+    attemptJoin({ shouldApply: () => active });
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- join once per batch
   }, [batchId]);
 

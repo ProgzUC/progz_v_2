@@ -189,8 +189,12 @@ function launchMeetViaAnchor(meetUrl) {
   }
 }
 
+function hasMeetUrl(meetUrl) {
+  return Boolean(meetUrl) && !/meet\.jit\.si/i.test(String(meetUrl));
+}
+
 /** Open during the click so Chrome does not treat Meet as a blocked popup. */
-function openMeetPlaceholder(batchId) {
+function openMeetPlaceholder(batchId, { silent = false } = {}) {
   const existing = getMeetPopup(batchId);
   if (existing) {
     focusMeetWindow(existing);
@@ -199,7 +203,9 @@ function openMeetPlaceholder(batchId) {
 
   const popup = launchBlankWindow(batchId);
   if (!popup) {
-    showError("Could not open Google Meet. Allow popups for this site, then try again.");
+    if (!silent) {
+      showError("Could not open Google Meet. Allow popups for this site, then try again.");
+    }
     return null;
   }
   setMeetPopup(batchId, popup);
@@ -520,11 +526,12 @@ export default function TrainerClassroom() {
       return;
     }
     const knownLink = meetLink || batch?.meetLink || "";
+    const knownValid = hasMeetUrl(knownLink);
     const wasOpen = isMeetPopupOpen(batchId);
-    const opened = knownLink
+    let opened = knownValid
       ? openMeetPopupWindow(knownLink, batchId)
-      : openMeetPlaceholder(batchId);
-    if (!opened) return;
+      : openMeetPlaceholder(batchId, { silent: true });
+    if (knownValid && !opened) return;
 
     setBusy(true);
     try {
@@ -533,11 +540,15 @@ export default function TrainerClassroom() {
         currentTopic: toTopicPayload(selectedTopic),
       });
       const link = result?.meetLink || knownLink || batch?.meetLink || "";
-      if (!isValidMeetUrl(link)) {
+      if (!hasMeetUrl(link)) {
         if (!wasOpen) closeMeetPopup(batchId);
+        isValidMeetUrl(link);
         return;
       }
-      if (!knownLink && !navigateMeetWindow(opened, link) && !launchMeetViaAnchor(link)) {
+      if (!opened) {
+        opened = openMeetPopupWindow(link, batchId);
+        if (!opened) return;
+      } else if (!knownValid && !navigateMeetWindow(opened, link) && !launchMeetViaAnchor(link)) {
         showError("Could not open Google Meet. Allow popups for this site, then try again.");
         return;
       }
@@ -547,7 +558,7 @@ export default function TrainerClassroom() {
       showSuccess(result?.created ? "Live meeting started" : "Joined existing live meeting");
       refetchSessions();
     } catch (err) {
-      if (!wasOpen && !knownLink) closeMeetPopup(batchId);
+      if (!wasOpen && !knownValid) closeMeetPopup(batchId);
       showError(err.response?.data?.message || err.message || "Could not start class");
     } finally {
       setBusy(false);
@@ -560,11 +571,12 @@ export default function TrainerClassroom() {
       return;
     }
     const knownLink = meetLink || batch?.meetLink || "";
+    const knownValid = hasMeetUrl(knownLink);
     const wasOpen = isMeetPopupOpen(batchId);
-    const opened = knownLink
+    let opened = knownValid
       ? openMeetPopupWindow(knownLink, batchId)
-      : openMeetPlaceholder(batchId);
-    if (!opened) return;
+      : openMeetPlaceholder(batchId, { silent: true });
+    if (knownValid && !opened) return;
 
     setBusy(true);
     try {
@@ -574,11 +586,15 @@ export default function TrainerClassroom() {
         currentTopic: toTopicPayload(selectedTopic),
       });
       const link = knownLink || result?.meetLink || batch?.meetLink || "";
-      if (!isValidMeetUrl(link)) {
+      if (!hasMeetUrl(link)) {
         if (!wasOpen) closeMeetPopup(batchId);
+        isValidMeetUrl(link);
         return;
       }
-      if (!knownLink && !navigateMeetWindow(opened, link) && !launchMeetViaAnchor(link)) {
+      if (!opened) {
+        opened = openMeetPopupWindow(link, batchId);
+        if (!opened) return;
+      } else if (!knownValid && !navigateMeetWindow(opened, link) && !launchMeetViaAnchor(link)) {
         showError("Could not open Google Meet. Allow popups for this site, then try again.");
         return;
       }
@@ -591,7 +607,7 @@ export default function TrainerClassroom() {
       goLive(selectedTopic, result?.session, link);
       showSuccess("Continued with next topic — same meeting");
     } catch (err) {
-      if (!wasOpen && !knownLink) closeMeetPopup(batchId);
+      if (!wasOpen && !knownValid) closeMeetPopup(batchId);
       showError(err.response?.data?.message || err.message || "Could not continue class");
     } finally {
       setBusy(false);

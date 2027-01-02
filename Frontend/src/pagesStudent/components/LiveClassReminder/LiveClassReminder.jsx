@@ -28,7 +28,6 @@ const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 /** Trainer may open classroom a bit early — only then treat as LIVE before start */
 const EARLY_LIVE_MS = 15 * 60 * 1000;
 const MINIMIZED_KEY = "progz_live_minimized_v3";
-const DISMISS_PREFIX = "progz_live_dismissed_v3:";
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long a newly created batch is spotlighted ahead of older batches */
 const NEW_BATCH_WINDOW_MS = DAY_MS;
@@ -295,19 +294,15 @@ export default function LiveClassReminder() {
     };
   }, [queryClient]);
 
-  // Persist dismiss per batch+class-day (v3 keys — ignore old mistaken dismiss)
+  // Close hides the reminder for this page visit only. A full refresh shows it again.
   useEffect(() => {
     if (!classTargetKey) {
       setIsDismissed(false);
       setIsMinimized(false);
       return;
     }
-    const dismissed =
-      sessionStorage.getItem(`${DISMISS_PREFIX}${classTargetKey}`) === "1";
-    setIsDismissed(dismissed);
-    setIsMinimized(
-      !dismissed && sessionStorage.getItem(MINIMIZED_KEY) === classTargetKey
-    );
+    setIsDismissed(false);
+    setIsMinimized(sessionStorage.getItem(MINIMIZED_KEY) === classTargetKey);
   }, [classTargetKey]);
 
   // Update countdown every second (IST schedule instant, not raw API UTC wall-clock)
@@ -390,9 +385,6 @@ export default function LiveClassReminder() {
   const handleDismiss = (e) => {
     e.stopPropagation();
     setIsDismissed(true);
-    if (classTargetKey) {
-      sessionStorage.setItem(`${DISMISS_PREFIX}${classTargetKey}`, "1");
-    }
   };
 
   const handleCopyLink = (e) => {

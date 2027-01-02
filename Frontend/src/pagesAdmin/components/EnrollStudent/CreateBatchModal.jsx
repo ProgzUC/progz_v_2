@@ -40,18 +40,31 @@ const CreateBatchModal = ({ isOpen, onClose, coursesList, weekDays }) => {
         onClose();
     };
 
+    const formHasInput =
+        Boolean(String(batchData.name || "").trim()) ||
+        (batchData.courseIds || []).length > 0 ||
+        (batchData.daysOfWeek || []).length > 0 ||
+        Boolean(batchData.classTiming?.startTime || batchData.classTiming?.endTime) ||
+        Boolean(String(batchData.meetLink || "").trim()) ||
+        Boolean(batchData.startDate || batchData.endDate) ||
+        (batchData.trainers || []).some((row) => row.trainer || (row.assignedModules || []).length) ||
+        (batchData.students || []).length > 0 ||
+        Boolean(String(studentSearch || "").trim());
+
     useEffect(() => {
         if (!isOpen) return undefined;
         const onKey = (e) => {
             if (e.key !== "Escape") return;
             // Nested dropdowns (courses / selects) handle Escape first
             if (e.defaultPrevented) return;
+            if (document.querySelector(".app-select.is-open, .course-multi-select-trigger.open")) return;
+            if (formHasInput) return;
             handleClose();
         };
         document.addEventListener("keydown", onKey);
         return () => document.removeEventListener("keydown", onKey);
         // eslint-disable-next-line react-hooks/exhaustive-deps -- close resets local form only
-    }, [isOpen]);
+    }, [isOpen, formHasInput]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
