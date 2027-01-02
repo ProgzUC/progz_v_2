@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useBatch } from "../../../hooks/useBatches";
+import { useBatch, useRemoveStudent } from "../../../hooks/useBatches";
 import { useCourse } from "../../../hooks/useCourses";
 import { useBatchAttendanceReport, useClassSessions } from "../../../hooks/useClassSession";
 import Loader from "../../../components/common/Loader/Loader";
@@ -29,12 +29,14 @@ import "./ViewBatch.css";
 import { formatTopicLabel } from "../../../utils/curriculumLabel";
 import { createBatchMeet } from "../../../api/googleApi";
 import { showError, showSuccess } from "../../../utils/toast";
+import { confirmDelete } from "../../../utils/confirmDelete";
 import ModuleNavigator from "../../../components/common/ModuleNavigator/ModuleNavigator";
 
 const ViewBatch = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { data: batch, isLoading, isError, refetch } = useBatch(id);
+  const { mutate: removeStudentMutation, isPending: isRemovingStudent } = useRemoveStudent();
   const [creatingMeet, setCreatingMeet] = useState(false);
   const { data: course } = useCourse(batch?.course?._id || batch?.course);
   const { data: attendanceReport, isLoading: attendanceLoading } =
@@ -42,6 +44,30 @@ const ViewBatch = () => {
   const { data: sessionsData, isLoading: sessionsLoading } = useClassSessions(id);
 
   const [selectedModuleIndex, setSelectedModuleIndex] = useState(0);
+
+  const handleRemoveStudent = async (student) => {
+    const studentId = typeof student === "object" ? student._id || student.id : student;
+    const studentName =
+      typeof student === "object" ? student.name || student.email || "this student" : "this student";
+    if (!studentId) return;
+    const ok = await confirmDelete(
+      "Remove student?",
+      `Remove ${studentName} from this batch?`
+    );
+    if (!ok) return;
+    removeStudentMutation(
+      { batchId: id, studentId: String(studentId) },
+      {
+        onSuccess: async () => {
+          showSuccess("Student removed from this batch.");
+          await refetch();
+        },
+        onError: (err) => {
+          showError(err.response?.data?.message || err.response?.data?.msg || "Could not remove student");
+        },
+      }
+    );
+  };
 
   const handleCreateMeet = async () => {
     try {
@@ -358,10 +384,6 @@ const ViewBatch = () => {
                     <div className="trainer-info">
                       <h3>{getTrainerName(t.trainer)}</h3>
                       <div className="trainer-meta">
-                        {t.fromDate && (
-                          <span>From: {formatDate(t.fromDate)}</span>
-                        )}
-                        {t.toDate && <span>To: {formatDate(t.toDate)}</span>}
                         {t.isCurrent && (
                           <span className="current-badge">Current</span>
                         )}
@@ -633,8 +655,11 @@ const ViewBatch = () => {
         </h2>
         {batch.students && batch.students.length > 0 ? (
           <div className="students-grid">
-            {batch.students.map((student, idx) => (
-              <div key={idx} className="student-card">
+            {batch.students.map((student, idx) => {
+              const studentKey =
+                typeof student === "object" ? student._id || student.id || idx : student || idx;
+              return (
+              <div key={studentKey} className="student-card">
                 <div className="student-avatar">
                   {(typeof student === "object"
                     ? student.name || student.email || "S"
@@ -653,8 +678,17 @@ const ViewBatch = () => {
                     <span className="student-email">{student.email}</span>
                   )}
                 </div>
+                <button
+                  type="button"
+                  className="student-remove-btn"
+                  onClick={() => handleRemoveStudent(student)}
+                  disabled={isRemovingStudent}
+                >
+                  Remove
+                </button>
               </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <p className="empty-message">No students enrolled yet.</p>

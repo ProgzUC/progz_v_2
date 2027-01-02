@@ -10,6 +10,7 @@ import {
   ensureBatchMeetLink,
   prepareTrainerCohostJoin,
   endActiveMeetConference,
+  openMeetForJoinWithoutHost,
 } from "../services/googleMeet/index.js";
 import { isOrganizerMeetReady, runWithMeetUser } from "../services/googleMeet/client.js";
 import { findOrganizerConnection } from "../services/googleOAuth/connections.js";
@@ -346,6 +347,20 @@ export async function joinClass(req, res) {
                 await session.save();
             }
 
+            if (batch.meetSpaceName && (await isOrganizerMeetReady())) {
+                const organizer = await findOrganizerConnection();
+                try {
+                    await runWithMeetUser(organizer?.user, () =>
+                        openMeetForJoinWithoutHost(batch.meetSpaceName)
+                    );
+                } catch (error) {
+                    console.warn(
+                        "Could not prepare class Meet for student audio:",
+                        error.message || error
+                    );
+                }
+            }
+
             const populated = await populateSession(session._id);
             return res.json({
                 meetLink: batch.meetLink,
@@ -542,7 +557,9 @@ export async function endClass(req, res) {
         try {
             const batchDoc = populatedSession?.batch;
             const next = batchDoc
-                ? getNextClassDate(batchDoc.daysOfWeek, batchDoc.classTiming)
+                ? getNextClassDate(batchDoc.daysOfWeek, batchDoc.classTiming, {
+                    skipToday: true,
+                  })
                 : null;
             nextClassAt = next ? next.toISOString() : null;
         } catch {

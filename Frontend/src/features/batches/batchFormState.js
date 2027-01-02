@@ -114,8 +114,9 @@ export const toBatchApiPayload = (
             : [],
           isCurrent: t.isCurrent !== undefined ? !!t.isCurrent : true,
         };
-        const fromDate = cleanOptionalDate(t.fromDate);
-        const toDate = cleanOptionalDate(t.toDate);
+        // Trainer assignment uses the batch schedule once; extra trainer dates are not collected.
+        const fromDate = cleanOptionalDate(batchData.startDate) || cleanOptionalDate(t.fromDate);
+        const toDate = cleanOptionalDate(batchData.endDate) || cleanOptionalDate(t.toDate);
         if (fromDate) row.fromDate = fromDate;
         if (toDate) row.toDate = toDate;
         return row;

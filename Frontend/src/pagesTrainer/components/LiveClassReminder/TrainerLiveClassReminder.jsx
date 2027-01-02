@@ -86,16 +86,27 @@ function normalizeBatch(raw) {
     raw.nextClassAt,
     classTiming,
     daysOfWeek,
-    raw.timing
+    raw.timing,
+    { classEndedToday: Boolean(raw.classEndedToday) }
   );
   if (!start) return null;
+  const nextClassAt = start.toISOString();
+  const windowEndMs = getClassWindowEndMs(
+    nextClassAt,
+    classTiming?.endTime,
+    CLASS_TZ,
+    classTiming,
+    daysOfWeek,
+    { classEndedToday: Boolean(raw.classEndedToday) }
+  );
   return {
     ...raw,
     batchId,
     classTiming,
     daysOfWeek,
-    nextClassAt: start.toISOString(),
+    nextClassAt,
     _resolvedStartMs: start.getTime(),
+    _windowEndMs: windowEndMs ?? start.getTime() + 90 * 60 * 1000,
   };
 }
 
@@ -139,7 +150,12 @@ export default function TrainerLiveClassReminder() {
         ...prev,
         ...raw,
         nextClassAt: raw.nextClassAt ?? prev.nextClassAt,
-        isLiveSession: Boolean(raw.isLiveSession || prev.isLiveSession),
+        isLiveSession:
+          raw.isLiveSession != null ? Boolean(raw.isLiveSession) : Boolean(prev.isLiveSession),
+        classEndedToday:
+          raw.classEndedToday != null
+            ? Boolean(raw.classEndedToday)
+            : Boolean(prev.classEndedToday),
         meetLink: raw.meetLink || prev.meetLink,
         classTiming: raw.classTiming?.startTime ? raw.classTiming : (prev.classTiming || raw.classTiming),
         daysOfWeek: raw.daysOfWeek?.length ? raw.daysOfWeek : prev.daysOfWeek,
@@ -149,21 +165,16 @@ export default function TrainerLiveClassReminder() {
       });
     }
 
-    const list = [...byId.values()].map(normalizeBatch).filter(Boolean);
+    const now = nowMs;
+    const list = [...byId.values()]
+      .map(normalizeBatch)
+      .filter(Boolean)
+      .filter((c) => now <= c._windowEndMs);
     if (!list.length) return null;
 
-    const now = nowMs;
     const live = list
       .filter((c) => {
         if (!isToday(c._resolvedStartMs)) return false;
-        const endMs = getClassWindowEndMs(
-          c.nextClassAt,
-          c.classTiming?.endTime,
-          CLASS_TZ,
-          c.classTiming,
-          c.daysOfWeek
-        );
-        if (endMs != null && now > endMs) return false;
         const untilStart = c._resolvedStartMs - now;
         if (untilStart <= 0) return true;
         return Boolean(c.isLiveSession) && untilStart <= EARLY_LIVE_MS;
@@ -238,13 +249,16 @@ export default function TrainerLiveClassReminder() {
     ? timeLeft.total
     : classStartAt.getTime() - nowMs;
 
-  const windowEndMs = getClassWindowEndMs(
-    classInfo.nextClassAt,
-    classInfo.classTiming?.endTime,
-    CLASS_TZ,
-    classInfo.classTiming,
-    classInfo.daysOfWeek
-  );
+  const windowEndMs =
+    classInfo._windowEndMs ??
+    getClassWindowEndMs(
+      classInfo.nextClassAt,
+      classInfo.classTiming?.endTime,
+      CLASS_TZ,
+      classInfo.classTiming,
+      classInfo.daysOfWeek,
+      { classEndedToday: Boolean(classInfo.classEndedToday) }
+    );
   const pastScheduleEnd =
     windowEndMs != null
       ? nowMs > windowEndMs
@@ -257,9 +271,6 @@ export default function TrainerLiveClassReminder() {
       (Boolean(classInfo.isLiveSession) && msUntilStart <= EARLY_LIVE_MS));
   const isStartingSoon =
     !isLiveNow && msUntilStart > 0 && msUntilStart <= 30 * 60 * 1000;
-
-  // Hide only after this class window fully ended
-  if (pastScheduleEnd && msUntilStart < 0) return null;
 
   // Show upcoming classes up to 14 days out
   if (!isLiveNow && msUntilStart > UPCOMING_WINDOW_MS) return null;
@@ -315,7 +326,8 @@ export default function TrainerLiveClassReminder() {
       classInfo.nextClassAt,
       classInfo.classTiming,
       classInfo.daysOfWeek,
-      classInfo.timing
+      classInfo.timing,
+      { classEndedToday: Boolean(classInfo.classEndedToday) }
     );
     if (scheduleIsToday && label) return label.replace(/^.*? at /, "Today at ");
     return label || "Scheduled class";

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BsPeople, BsArrowRight, BsCheck2Square } from 'react-icons/bs';
+import { BsPeople, BsArrowRight } from 'react-icons/bs';
 import { BiVideo, BiCopy, BiPlus, BiBookOpen } from 'react-icons/bi';
 import { HiOutlineClock, HiOutlineCalendar } from 'react-icons/hi';
 import { useTrainerCourses } from '../../../hooks/useTrainerCourses';
@@ -105,7 +105,8 @@ const Active = ({ data }) => {
                                                 nextClass.nextClassAt,
                                                 nextClass.classTiming,
                                                 nextClass.daysOfWeek,
-                                                nextClass.timing
+                                                nextClass.timing,
+                                                { classEndedToday: Boolean(nextClass.classEndedToday) }
                                             )}
                                         </p>
                                     ) : null}
@@ -239,67 +240,7 @@ const Active = ({ data }) => {
                 )}
             </section>
 
-            {/* 3. Quick Actions */}
-            <section className="td-panel td-actions-panel">
-                <header className="td-panel-head td-panel-head--compact">
-                    <div>
-                        <p className="td-eyebrow">Shortcuts</p>
-                        <h2 className="td-section-title">Quick actions</h2>
-                    </div>
-                </header>
-
-                <div className="td-actions-grid">
-                    <button
-                        type="button"
-                        className="td-action"
-                        onClick={() => {
-                            if (firstBatchId) navigate(`/trainer-dashboard/batches/${firstBatchId}`);
-                            else navigate('/trainer-dashboard/batches');
-                        }}
-                    >
-                        <span className="td-action-icon emerald"><BsCheck2Square /></span>
-                        <span>
-                            <strong>Mark attendance</strong>
-                            <em>Update today’s presence</em>
-                        </span>
-                    </button>
-                    <button
-                        type="button"
-                        className="td-action"
-                        onClick={() => navigate('/trainer-dashboard/courses/new')}
-                    >
-                        <span className="td-action-icon violet"><BiPlus /></span>
-                        <span>
-                            <strong>Create course</strong>
-                            <em>Start a new curriculum</em>
-                        </span>
-                    </button>
-                    <button
-                        type="button"
-                        className="td-action"
-                        onClick={() => navigate('/trainer-dashboard/courses')}
-                    >
-                        <span className="td-action-icon sky"><BiBookOpen /></span>
-                        <span>
-                            <strong>Course studio</strong>
-                            <em>Browse your courses</em>
-                        </span>
-                    </button>
-                    <button
-                        type="button"
-                        className="td-action"
-                        onClick={handleCopyMeetLink}
-                    >
-                        <span className="td-action-icon teal"><BiCopy /></span>
-                        <span>
-                            <strong>Copy meet link</strong>
-                            <em>Share class invite</em>
-                        </span>
-                    </button>
-                </div>
-            </section>
-
-            {/* 4. Recent Course */}
+            {/* 3. Recent Course */}
             <section className="td-panel">
                 <header className="td-panel-head">
                     <div>

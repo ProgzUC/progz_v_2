@@ -70,6 +70,40 @@ test("next class finds same weekday next week after today's window ends", () => 
   assert.equal(nextWeekday, weekday);
 });
 
+test("ended class today advances to the following session", () => {
+  const now = new Date();
+  const weekday = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    weekday: "long",
+  }).format(now);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+  const map = Object.fromEntries(parts.filter((p) => p.type !== "literal").map((p) => [p.type, p.value]));
+  const hour = Number(map.hour);
+  const minute = Number(map.minute);
+  const startMinuteTotal = hour * 60 + minute - 15;
+  const endMinuteTotal = hour * 60 + minute + 45;
+  const sh = Math.floor((((startMinuteTotal % 1440) + 1440) % 1440) / 60);
+  const sm = (((startMinuteTotal % 1440) + 1440) % 1440) % 60;
+  const eh = Math.floor((((endMinuteTotal % 1440) + 1440) % 1440) / 60);
+  const em = (((endMinuteTotal % 1440) + 1440) % 1440) % 60;
+  const timing = {
+    startTime: `${String(sh).padStart(2, "0")}:${String(sm).padStart(2, "0")}`,
+    endTime: `${String(eh).padStart(2, "0")}:${String(em).padStart(2, "0")}`,
+    timezone: "Asia/Kolkata",
+  };
+
+  const live = getNextClassDate([weekday], timing);
+  const afterEnd = getNextClassDate([weekday], timing, { skipToday: true });
+  assert.ok(live instanceof Date, "live window should still resolve");
+  assert.ok(afterEnd instanceof Date, "next session should resolve after end");
+  assert.ok(afterEnd.getTime() > live.getTime(), "ended class should move to the next occurrence");
+});
+
 test("next class stays visible during live window after start", () => {
   const now = new Date();
   const weekday = new Intl.DateTimeFormat("en-GB", {

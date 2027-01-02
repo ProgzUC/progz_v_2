@@ -228,6 +228,10 @@ export default function StudentClassroom() {
             Attendance is marked when you join from Progz (your login). Open Google Meet to enter
             the live class. Free Google Meet cannot be embedded inside the app.
           </p>
+          <p className="sc-audio-hint">
+            In Meet, allow the microphone and keep it unmuted so you and your trainer can hear each
+            other. If Meet shows View only, leave the call and join again.
+          </p>
           <button type="button" className="sc-open-meet" onClick={openMeet} disabled={!meetLink}>
             Open Google Meet <BiLinkExternal />
           </button>

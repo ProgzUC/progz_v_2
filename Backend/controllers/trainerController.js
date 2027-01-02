@@ -6,6 +6,7 @@ import {
   getNextClassDate,
   isSessionCurrentlyLive,
 } from "../utils/getNextClassDate.js";
+import { batchIdsWithClassEndedToday } from "../utils/classEndedToday.js";
 import ClassSession from "../models/ClassSession.js";
 import { validatePassword } from "../utils/passwordValidation.js";
 import { revokeRefreshToken } from "../utils/refreshTokenStore.js";
@@ -69,6 +70,8 @@ export const trainerBootstrap = async (req, res) => {
       liveByBatch.set(key, session);
     }
 
+    const endedTodayIds = await batchIdsWithClassEndedToday(batchIds);
+
     let totalStudents = 0;
     let activeBatches = [];
     let completedBatches = [];
@@ -121,8 +124,12 @@ export const trainerBootstrap = async (req, res) => {
         // get trainer-specific assignment data (assignedModules, isCurrent)
         const trainerAssign = batch.trainers?.find(t => String(t.trainer) === String(trainerId)) || null;
 
-        const nextClassDate = getNextClassDate(batch.daysOfWeek, batch.classTiming);
         const liveSession = liveByBatch.get(String(batch._id)) || null;
+        const classEndedToday =
+          endedTodayIds.has(String(batch._id)) && !liveSession;
+        const nextClassDate = getNextClassDate(batch.daysOfWeek, batch.classTiming, {
+          skipToday: classEndedToday,
+        });
         const nextIsToday =
           Boolean(nextClassDate) && istDayKey(nextClassDate) === todayKey;
         // Only "live" when next scheduled class is today — blocks Saturday→Sunday false LIVE
@@ -139,6 +146,7 @@ export const trainerBootstrap = async (req, res) => {
           daysOfWeek: batch.daysOfWeek || [],
           nextClassAt: nextClassDate ? nextClassDate.toISOString() : null,
           isLiveSession,
+          classEndedToday,
           startDate: batch.startDate,
           endDate: batch.endDate,
           status: batch.status,
@@ -166,6 +174,7 @@ export const trainerBootstrap = async (req, res) => {
             // Always schedule clock — never session.startTime (avoids UTC wall-clock bugs)
             nextClassAt: nextClassDate ? nextClassDate.toISOString() : null,
             isLiveSession,
+            classEndedToday,
             liveSessionId: isLiveSession ? liveSession?._id || null : null,
             liveSessionStartedAt:
               isLiveSession && liveSession?.startTime

@@ -1,0 +1,295 @@
+.admin-modal-overlay .batch-form-modal {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    width: min(760px, 100%);
+    max-height: min(90vh, 920px);
+}
+
+.admin-modal-overlay .batch-form-modal .modal-header {
+    margin: 0;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid #e8eef5;
+    background: #fff;
+}
+
+.admin-modal-overlay .batch-form-kicker {
+    margin: 0 0 4px;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #059669;
+}
+
+.admin-modal-overlay .batch-form-modal .modal-title {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.admin-modal-overlay .batch-form-subtitle {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    color: #64748b;
+    font-weight: 400;
+}
+
+.admin-modal-overlay .batch-form-body {
+    padding: 18px 24px 20px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+}
+
+.admin-modal-overlay .batch-form-modal:has(.app-select.is-open),
+.admin-modal-overlay .batch-form-modal:has(.course-multi-select-trigger.open),
+.admin-modal-overlay .batch-form-body:has(.app-select.is-open),
+.admin-modal-overlay .batch-form-body:has(.course-multi-select-trigger.open) {
+    overflow: visible;
+}
+
+.admin-modal-overlay .batch-form-modal .app-select.is-open,
+.admin-modal-overlay .batch-form-modal .course-multi-select {
+    position: relative;
+    z-index: 8;
+}
+
+.admin-modal-overlay .batch-form-modal .modal-actions {
+    margin: 0;
+    padding: 14px 24px 18px;
+    border-top: 1px solid #e8eef5;
+    background: #fff;
+    position: relative;
+    z-index: 2;
+}
+
+.admin-modal-overlay .batch-form-section {
+    margin-bottom: 18px;
+    padding: 16px;
+    border: 1px solid #e8eef5;
+    border-radius: 14px;
+    background: #f8fafc;
+}
+
+.admin-modal-overlay .batch-form-section-head {
+    margin-bottom: 12px;
+}
+
+.admin-modal-overlay .batch-form-section-head h4 {
+    margin: 0;
+    font-size: 0.98rem;
+    color: #0f172a;
+}
+
+.admin-modal-overlay .batch-form-section-head p {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    color: #64748b;
+    line-height: 1.4;
+}
+
+.admin-modal-overlay .batch-form-section .modal-field:last-child {
+    margin-bottom: 0;
+}
+
+.admin-modal-overlay .batch-schedule-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.admin-modal-overlay .batch-schedule-block {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.admin-modal-overlay .batch-schedule-kicker {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #0f766e;
+}
+
+.admin-modal-overlay .batch-datetime-pair {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 10px;
+}
+
+.admin-modal-overlay .batch-datetime-pair .modal-field {
+    margin-bottom: 0;
+}
+
+.admin-modal-overlay .batch-days-field {
+    margin-top: 14px;
+    margin-bottom: 0;
+}
+
+.admin-modal-overlay .batch-day-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-modal-overlay .batch-day-chip {
+    min-width: 48px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid #dbe3ee;
+    background: #fff;
+    color: #334155;
+    font-size: 0.82rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.admin-modal-overlay .batch-day-chip.is-on {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+    color: #047857;
+}
+
+.admin-modal-overlay .batch-form-modal .batch-trainers-section,
+.admin-modal-overlay .batch-form-modal .batch-students-section {
+    margin-top: 0;
+    border-top: none;
+    padding-top: 0;
+}
+
+.admin-modal-overlay .batch-students-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.admin-modal-overlay .batch-students-toolbar h4 {
+    margin: 0;
+    font-size: 0.98rem;
+}
+
+.admin-modal-overlay .batch-students-count {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.admin-modal-overlay .batch-students-search {
+    max-width: 240px;
+    margin: 0;
+}
+
+.admin-modal-overlay .batch-students-hint {
+    margin: 0 0 10px;
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.admin-modal-overlay .create-batch-student-list {
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px;
+    background: #fff;
+}
+
+.admin-modal-overlay .batch-student-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.admin-modal-overlay .batch-student-row:hover,
+.admin-modal-overlay .batch-student-row.is-selected {
+    background: #ecfdf5;
+}
+
+.admin-modal-overlay .batch-student-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f766e;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.admin-modal-overlay .batch-student-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-modal-overlay .batch-student-meta strong {
+    color: #0f172a;
+    font-size: 0.85rem;
+}
+
+.admin-modal-overlay .batch-student-meta span {
+    color: #64748b;
+    font-size: 0.75rem;
+}
+
+.admin-modal-overlay .batch-trainer-note {
+    margin: 0 0 12px;
+    font-size: 0.8rem;
+    color: #64748b;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.admin-modal-overlay .batch-current-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+@media (max-width: 640px) {
+    .admin-modal-overlay .batch-form-modal {
+        width: 100%;
+        max-height: none;
+        min-height: 100%;
+        border-radius: 0;
+    }
+
+    .admin-modal-overlay .batch-form-modal .modal-header,
+    .admin-modal-overlay .batch-form-body,
+    .admin-modal-overlay .batch-form-modal .modal-actions {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .admin-modal-overlay .batch-schedule-card,
+    .admin-modal-overlay .batch-datetime-pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-modal-overlay .batch-students-search {
+        max-width: none;
+        width: 100%;
+    }
+}

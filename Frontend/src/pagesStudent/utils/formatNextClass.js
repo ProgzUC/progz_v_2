@@ -101,8 +101,24 @@ export function alignNextClassToSchedule(iso, classTiming) {
 
 const ALL_WEEKDAYS = Object.keys(DAY_INDEX);
 
+const istDayKey = (value) => {
+  if (!value) return "";
+  try {
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: CLASS_TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date);
+  } catch {
+    return "";
+  }
+};
+
 /** Compute next/live class instant from days + classTiming (IST). */
-export function getNextClassAtFromSchedule(daysOfWeek, classTiming) {
+export function getNextClassAtFromSchedule(daysOfWeek, classTiming, options = {}) {
   // Older APIs sometimes omit daysOfWeek — fall back to every day so we still
   // advance past today's ended window instead of sticking on a stale ISO.
   const days =
@@ -111,11 +127,13 @@ export function getNextClassAtFromSchedule(daysOfWeek, classTiming) {
   if (!start) return null;
 
   const end = parseHm(classTiming?.endTime);
-  const now = new Date();
+  const now = options.now instanceof Date ? options.now : new Date();
+  const skipToday = Boolean(options.skipToday);
   const nowParts = zonedParts(now, CLASS_TZ);
   const todayIndex = DAY_INDEX[nowParts.weekday];
 
   for (let i = 0; i <= 7; i++) {
+    if (skipToday && i === 0) continue;
     const dayIndex = (todayIndex + i) % 7;
     const dayName = Object.keys(DAY_INDEX).find((key) => DAY_INDEX[key] === dayIndex);
     if (!days.includes(dayName)) continue;
@@ -181,13 +199,22 @@ export function ensureClassTiming(classTiming, timingStr) {
 
 /**
  * Prefer schedule-based IST instant; fall back to aligning API nextClassAt.
+ * When today's class was ended, skip that slot so the popup moves to the next class.
+ * If the API already advanced to a later India day, trust that date.
  */
-export function resolveClassInstant(nextClassAt, classTiming, daysOfWeek, timingStr) {
+export function resolveClassInstant(nextClassAt, classTiming, daysOfWeek, timingStr, options = {}) {
   const timing = ensureClassTiming(classTiming, timingStr);
-  const fromSchedule = getNextClassAtFromSchedule(daysOfWeek, timing);
-  if (fromSchedule) return fromSchedule;
-
+  const skipToday = Boolean(options.skipToday || options.classEndedToday);
+  const fromSchedule = getNextClassAtFromSchedule(daysOfWeek, timing, { skipToday });
   const aligned = alignNextClassToSchedule(nextClassAt, timing);
+
+  if (fromSchedule && aligned) {
+    const scheduleDay = istDayKey(fromSchedule);
+    const apiDay = istDayKey(aligned);
+    if (apiDay && scheduleDay && apiDay > scheduleDay) return aligned;
+    return fromSchedule;
+  }
+  if (fromSchedule) return fromSchedule;
   if (aligned) return aligned;
 
   if (!nextClassAt) return null;
@@ -196,9 +223,9 @@ export function resolveClassInstant(nextClassAt, classTiming, daysOfWeek, timing
 }
 
 /** Format a class start instant in India time (e.g. "Fri, 4 Dec, 10:00 am IST"). */
-export function formatNextClass(iso, classTiming, daysOfWeek, timingStr) {
+export function formatNextClass(iso, classTiming, daysOfWeek, timingStr, options = {}) {
   const timing = ensureClassTiming(classTiming, timingStr);
-  const instant = resolveClassInstant(iso, timing, daysOfWeek, timingStr);
+  const instant = resolveClassInstant(iso, timing, daysOfWeek, timingStr, options);
   if (!instant) return "";
 
   if (timing?.startTime) {
@@ -239,9 +266,9 @@ export function formatClassClock(iso, classTiming) {
  * Popup label: "Sat, 5 Dec at 10:00 am – 11:00 am IST"
  * Times always come from classTiming (IST wall clock).
  */
-export function formatClassScheduleLabel(nextClassAt, classTiming, daysOfWeek, timingStr) {
+export function formatClassScheduleLabel(nextClassAt, classTiming, daysOfWeek, timingStr, options = {}) {
   const timing = ensureClassTiming(classTiming, timingStr);
-  const instant = resolveClassInstant(nextClassAt, timing, daysOfWeek, timingStr);
+  const instant = resolveClassInstant(nextClassAt, timing, daysOfWeek, timingStr, options);
   if (!instant && !timing?.startTime) return "";
 
   const when = instant
@@ -289,12 +316,18 @@ export function formatScheduleHm(value) {
  * End of class window from schedule (Asia/Kolkata).
  * Returns epoch ms, or null if unknown.
  */
-export function getClassWindowEndMs(nextClassAt, endTimeHm, timeZone = CLASS_TZ, classTiming, daysOfWeek) {
-  const startInstant = resolveClassInstant(
-    nextClassAt,
-    classTiming || (endTimeHm ? { endTime: endTimeHm } : null),
-    daysOfWeek
-  );
+export function getClassWindowEndMs(nextClassAt, endTimeHm, timeZone = CLASS_TZ, classTiming, daysOfWeek, options = {}) {
+  const parsed = nextClassAt ? new Date(nextClassAt) : null;
+  const startInstant =
+    parsed && !Number.isNaN(parsed.getTime())
+      ? parsed
+      : resolveClassInstant(
+          nextClassAt,
+          classTiming || (endTimeHm ? { endTime: endTimeHm } : null),
+          daysOfWeek,
+          undefined,
+          options
+        );
   if (!startInstant) return null;
 
   const endHm = endTimeHm || classTiming?.endTime;

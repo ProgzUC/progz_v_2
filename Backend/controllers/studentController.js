@@ -30,6 +30,7 @@ import {
   isSessionCurrentlyLive,
   getLiveWindowEnd,
 } from "../utils/getNextClassDate.js";
+import { batchIdsWithClassEndedToday } from "../utils/classEndedToday.js";
 
 function plainText(html) {
     if (!html) return "";
@@ -54,16 +55,22 @@ function formatDurationLabel(hours, months) {
     return parts.join(" · ") || "Self-paced";
 }
 
-function resolveNextClassAt(batch) {
+function resolveNextClassAt(batch, options = {}) {
     const startTime = batch?.classTiming?.startTime;
     const days = Array.isArray(batch?.daysOfWeek) ? batch.daysOfWeek : [];
     if (!startTime || days.length === 0) return null;
     try {
-        const next = getNextClassDate(days, batch.classTiming);
+        const next = getNextClassDate(days, batch.classTiming, options);
         return next ? next.toISOString() : null;
     } catch {
         return null;
     }
+}
+
+async function classEndedTodayForBatch(batchId, liveSession = null) {
+    if (!batchId || liveSession) return false;
+    const ended = await batchIdsWithClassEndedToday([batchId]);
+    return ended.has(String(batchId));
 }
 
 function pickContinueLesson(modules) {
@@ -462,6 +469,8 @@ export async function getStudentCourses(req, res) {
             );
         }
 
+        const endedTodayIds = await batchIdsWithClassEndedToday(batchIds);
+
         const recordingSessions = batchIds.length
             ? await ClassSession.find({
                   batch: { $in: batchIds },
@@ -540,7 +549,9 @@ export async function getStudentCourses(req, res) {
                 .find(Boolean) || (batchId ? liveByBatch.get(String(batchId)) : null);
             // Always use schedule clock (IST) for nextClassAt — never swap in session.startTime
             // (that caused 17:56 UTC → 11:26 PM IST on the student popup).
-            const nextClassAt = resolveNextClassAt(batch);
+            const classEndedToday =
+                Boolean(batchId) && endedTodayIds.has(String(batchId)) && !liveSession;
+            const nextClassAt = resolveNextClassAt(batch, { skipToday: classEndedToday });
             const nextIsToday =
                 Boolean(nextClassAt) && istDayKey(nextClassAt) === todayKey;
             const isLiveSession = Boolean(liveSession && nextIsToday);
@@ -569,6 +580,7 @@ export async function getStudentCourses(req, res) {
                 recordingCount,
                 nextClassAt,
                 isLiveSession,
+                classEndedToday,
                 liveSessionId: isLiveSession ? liveSession?._id || null : null,
                 liveSessionStartedAt:
                     isLiveSession && liveSession?.startTime
@@ -623,6 +635,7 @@ export async function getStudentBatches(req, res) {
         const liveByBatch = new Map(
             liveSessions.map((session) => [String(session.batch), session])
         );
+        const endedTodayIds = await batchIdsWithClassEndedToday(batchIds);
 
         for (const batch of batches) {
             const bid = String(batch._id);
@@ -700,8 +713,11 @@ export async function getStudentBatches(req, res) {
                     progress.total > 0
                         ? Math.round((progress.completed / progress.total) * 100)
                         : 0,
-                nextClassAt: resolveNextClassAt(batch),
+                nextClassAt: resolveNextClassAt(batch, {
+                    skipToday: endedTodayIds.has(bid) && !liveByBatch.has(bid),
+                }),
                 isLiveSession: liveByBatch.has(bid),
+                classEndedToday: endedTodayIds.has(bid) && !liveByBatch.has(bid),
                 liveSessionId: liveByBatch.get(bid)?._id || null,
             };
         });
@@ -830,6 +846,7 @@ export async function getCourseProgress(req, res) {
             })
         );
 
+        const endedForCourse = await classEndedTodayForBatch(batch?._id);
         const batchInfo = batch
             ? {
                 batchId: batch._id,
@@ -840,7 +857,10 @@ export async function getCourseProgress(req, res) {
                 classTiming: batch.classTiming,
                 meetLink: null,
                 daysOfWeek: batch.daysOfWeek,
-                nextClassAt: resolveNextClassAt(batch),
+                nextClassAt: resolveNextClassAt(batch, {
+                    skipToday: endedForCourse,
+                }),
+                classEndedToday: endedForCourse,
             }
             : null;
 
@@ -989,6 +1009,7 @@ export async function getStudentCatalogCourse(req, res) {
                 : [],
         }));
 
+        const endedForCatalog = await classEndedTodayForBatch(batch?._id);
         res.json({
             course: {
                 ...summary,
@@ -998,7 +1019,8 @@ export async function getStudentCatalogCourse(req, res) {
                 meetLink: null,
                 classTiming: batch?.classTiming || null,
                 daysOfWeek: batch?.daysOfWeek || [],
-                nextClassAt: resolveNextClassAt(batch),
+                nextClassAt: resolveNextClassAt(batch, { skipToday: endedForCatalog }),
+                classEndedToday: endedForCatalog,
                 enrolledAt: enrollment?.enrolledAt || null,
             },
         });

@@ -11,13 +11,22 @@ import {
     isStudentRole,
 } from "../../../features/batches/batchFormState";
 import CourseMultiSelect from "./CourseMultiSelect";
+import BatchScheduleFields from "./BatchScheduleFields";
 import AppSelect from "../../../components/common/AppSelect/AppSelect";
 import ModalPortal from "../../../components/common/ModalPortal";
 import Loader from "../../../components/common/Loader/Loader";
 import "../Modal.css";
+import "./BatchForm.css";
 import "../EnrollStudent/EnrollStudents.css";
 
 import { showError, showSuccess } from "../../../utils/toast";
+
+const studentInitials = (name = "") => {
+    const parts = String(name).trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "S";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
 
 const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
     const { mutate: updateBatchMutation, isPending: isSaving } = useUpdateBatch();
@@ -85,13 +94,14 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
         });
     };
 
-    const allDaysSelected = weekDays.every(day => batchData.daysOfWeek.includes(day));
-
     const handleToggleAllDays = () => {
-        setBatchData(prev => ({
-            ...prev,
-            daysOfWeek: allDaysSelected ? [] : [...weekDays]
-        }));
+        setBatchData(prev => {
+            const allSelected = weekDays.every(day => prev.daysOfWeek.includes(day));
+            return {
+                ...prev,
+                daysOfWeek: allSelected ? [] : [...weekDays]
+            };
+        });
     };
 
     const addTrainerRow = () => {
@@ -203,10 +213,6 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                 showError(`Please select a trainer for row ${i + 1}`);
                 return;
             }
-            if (t.fromDate && t.toDate && new Date(t.toDate) < new Date(t.fromDate)) {
-                showError(`Trainer ${i + 1}: End date cannot be before start date`);
-                return;
-            }
         }
 
         const payload = toBatchApiPayload(batchData, {
@@ -234,15 +240,18 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
         <ModalPortal>
         <div className="admin-modal-overlay" onClick={onClose} role="presentation">
             <div
-                className="modal-content"
-                style={{ maxWidth: "800px", maxHeight: "90vh", overflowY: "auto" }}
+                className="modal-content batch-form-modal"
                 onClick={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="edit-batch-title"
             >
                 <div className="modal-header">
-                    <h3 id="edit-batch-title" className="modal-title">Edit Batch</h3>
+                    <div>
+                        <p className="batch-form-kicker">Batches</p>
+                        <h3 id="edit-batch-title" className="modal-title">Edit batch</h3>
+                        <p className="batch-form-subtitle">Update the course, one schedule, trainers, and students.</p>
+                    </div>
                     <button
                         type="button"
                         className="modal-close-btn"
@@ -254,134 +263,79 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                     </button>
                 </div>
 
-                <div className="modal-field">
-                    <label className="modal-label">Batch Name</label>
-                    <input
-                        name="name"
-                        className="modal-input"
-                        value={batchData.name}
-                        onChange={handleChange}
-                        placeholder="e.g. FSD-Morning-01"
-                    />
-                </div>
-
-                <div className="modal-field">
-                    <label className="modal-label">Courses</label>
-                    <CourseMultiSelect
-                        coursesList={coursesList}
-                        selectedIds={batchData.courseIds}
-                        onToggle={handleCourseToggle}
-                        onToggleAll={handleToggleAllCourses}
-                    />
-                </div>
-
-                <div className="input-grid-2">
-                    <div className="modal-field">
-                        <label className="modal-label">Start Date</label>
-                        <input
-                            type="date"
-                            name="startDate"
-                            className="modal-input"
-                            value={batchData.startDate}
-                            onChange={handleChange}
-                        />
+                <div className="batch-form-body">
+                <section className="batch-form-section">
+                    <div className="batch-form-section-head">
+                        <h4>Batch details</h4>
+                        <p>Name the batch and choose the courses it belongs to.</p>
                     </div>
                     <div className="modal-field">
-                        <label className="modal-label">End Date</label>
+                        <label className="modal-label">Batch Name</label>
                         <input
-                            type="date"
-                            name="endDate"
+                            name="name"
                             className="modal-input"
-                            value={batchData.endDate}
+                            value={batchData.name}
                             onChange={handleChange}
+                            placeholder="e.g. FSD-Morning-01"
                         />
                     </div>
-                </div>
 
-                <div className="input-grid-2">
                     <div className="modal-field">
-                        <label className="modal-label">Start Time</label>
-                        <input
-                            type="time"
-                            name="startTime"
-                            className="modal-input"
-                            value={batchData.classTiming.startTime}
-                            onChange={handleChange}
+                        <label className="modal-label">Courses</label>
+                        <CourseMultiSelect
+                            coursesList={coursesList}
+                            selectedIds={batchData.courseIds}
+                            onToggle={handleCourseToggle}
+                            onToggleAll={handleToggleAllCourses}
                         />
                     </div>
-                    <div className="modal-field">
-                        <label className="modal-label">End Time</label>
-                        <input
-                            type="time"
-                            name="endTime"
-                            className="modal-input"
-                            value={batchData.classTiming.endTime}
-                            onChange={handleChange}
-                        />
-                    </div>
-                </div>
 
-                <div className="modal-field">
-                    <label className="modal-label">Status</label>
-                    <AppSelect
-                        name="status"
-                        className="modal-input"
-                        value={batchData.status}
-                        onChange={handleChange}
-                        aria-label="Status"
-                        options={[
-                            { value: "active", label: "Active" },
-                            { value: "completed", label: "Completed" },
-                            { value: "upcoming", label: "Upcoming" },
-                        ]}
-                    />
-                </div>
-
-                <div className="modal-field">
-                    <label className="modal-label">Gmeet Link</label>
-                    <input
-                        name="meetLink"
-                        className="modal-input"
-                        placeholder="Leave blank to auto-create Meet"
-                        value={batchData.meetLink}
-                        onChange={handleChange}
-                    />
-                </div>
-
-                <div className="modal-field">
-                    <label className="modal-label">Days</label>
-                    <div className="days-checkbox-group">
-                        <label className="day-checkbox">
-                            <input
-                                type="checkbox"
-                                checked={allDaysSelected}
-                                onChange={handleToggleAllDays}
+                    <div className="input-grid-2">
+                        <div className="modal-field">
+                            <label className="modal-label">Status</label>
+                            <AppSelect
+                                name="status"
+                                className="modal-input"
+                                value={batchData.status}
+                                onChange={handleChange}
+                                aria-label="Status"
+                                options={[
+                                    { value: "active", label: "Active" },
+                                    { value: "completed", label: "Completed" },
+                                    { value: "upcoming", label: "Upcoming" },
+                                ]}
                             />
-                            (all)
-                        </label>
-                        {weekDays.map(day => (
-                            <label key={day} className="day-checkbox">
-                                <input
-                                    type="checkbox"
-                                    checked={batchData.daysOfWeek.includes(day)}
-                                    onChange={() => handleDayToggle(day)}
-                                />
-                                {day}
-                            </label>
-                        ))}
+                        </div>
+                        <div className="modal-field">
+                            <label className="modal-label">Gmeet Link</label>
+                            <input
+                                name="meetLink"
+                                className="modal-input"
+                                placeholder="Leave blank to auto-create Meet"
+                                value={batchData.meetLink}
+                                onChange={handleChange}
+                            />
+                        </div>
                     </div>
-                </div>
+                </section>
 
-                <div className="batch-trainers-section">
+                <BatchScheduleFields
+                    batchData={batchData}
+                    weekDays={weekDays}
+                    onChange={handleChange}
+                    onDayToggle={handleDayToggle}
+                    onToggleAllDays={handleToggleAllDays}
+                />
+
+                <div className="batch-form-section batch-trainers-section">
                     <div className="batch-trainers-head">
                         <h4>Trainers & Modules</h4>
                         <button type="button" className="batch-add-trainer-btn" onClick={addTrainerRow}>
                             + Add Trainer
                         </button>
                     </div>
-                    <p className="batch-empty">
-                        Every assigned trainer joins this batch Meet as a co-host with their login email.
-                        Class recordings are saved to the topic taught in that session.
+                    <p className="batch-trainer-note">
+                        Every assigned trainer joins this batch Meet as a co-host. Dates and class time come from the schedule above.
                     </p>
 
                     {batchData.trainers.map((t, index) => (
@@ -417,25 +371,15 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                                     />
                                 </div>
                                 <div className="modal-field">
-                                    <label className="modal-label inline-check">
-                                        Is Current?
+                                    <label className="modal-label">Assignment</label>
+                                    <label className="batch-current-toggle">
                                         <input
                                             type="checkbox"
                                             checked={t.isCurrent}
                                             onChange={(e) => updateTrainer(index, "isCurrent", e.target.checked)}
                                         />
+                                        Current trainer
                                     </label>
-                                </div>
-                            </div>
-
-                            <div className="input-grid-2">
-                                <div className="modal-field">
-                                    <label className="modal-label">From Date</label>
-                                    <input type="date" className="modal-input" value={t.fromDate} onChange={(e) => updateTrainer(index, "fromDate", e.target.value)} />
-                                </div>
-                                <div className="modal-field">
-                                    <label className="modal-label">To Date</label>
-                                    <input type="date" className="modal-input" value={t.toDate} onChange={(e) => updateTrainer(index, "toDate", e.target.value)} />
                                 </div>
                             </div>
 
@@ -478,46 +422,34 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                     {batchData.trainers.length === 0 && (
                         <p className="batch-empty">No trainers assigned yet.</p>
                     )}
-
                 </div>
 
-                <div style={{ marginTop: "20px", borderTop: "1px solid #eee", paddingTop: "20px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", gap: "12px", flexWrap: "wrap" }}>
-                        <h4 style={{ margin: 0 }}>
+                <div className="batch-form-section batch-students-section">
+                    <div className="batch-students-toolbar">
+                        <h4>
                             Students
-                            <span style={{ fontWeight: 400, color: "#718096", marginLeft: 8 }}>
-                                ({filteredStudents.length} shown
+                            <span className="batch-students-count">
+                                {filteredStudents.length} shown
                                 {batchData.students.length > 0 ? `, ${batchData.students.length} selected` : ""}
                                 {studentsList.length !== filteredStudents.length
                                     ? ` of ${studentsList.length}`
-                                    : ""})
+                                    : ""}
                             </span>
                         </h4>
                         <input
-                            className="modal-input"
-                            style={{ maxWidth: "240px", margin: 0 }}
+                            className="modal-input batch-students-search"
                             placeholder="Search students…"
                             value={studentSearch}
                             onChange={(e) => setStudentSearch(e.target.value)}
                             aria-label="Search students"
                         />
                     </div>
-                    <p style={{ margin: "0 0 12px", fontSize: "13px", color: "#64748b" }}>
+                    <p className="batch-students-hint">
                         Tick students to keep them in this batch. Untick to remove on save.
                     </p>
-                    <div
-                        className="create-batch-student-list"
-                        style={{
-                            maxHeight: "320px",
-                            overflowY: "auto",
-                            border: "1px solid #e2e8f0",
-                            borderRadius: "10px",
-                            padding: "8px 12px",
-                            background: "#f8fafc",
-                        }}
-                    >
+                    <div className="create-batch-student-list">
                         {filteredStudents.length === 0 ? (
-                            <p style={{ textAlign: "center", color: "#999", fontSize: "13px", margin: "12px 0" }}>
+                            <p className="batch-empty">
                                 {studentsList.length === 0
                                     ? "No approved students yet."
                                     : "No students match your search."}
@@ -529,30 +461,26 @@ const EditBatchForm = ({ onClose, batch, coursesList, weekDays }) => {
                                 return (
                                     <label
                                         key={id}
-                                        style={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                            gap: "10px",
-                                            padding: "8px 4px",
-                                            borderBottom: "1px solid #eef2f7",
-                                            cursor: "pointer",
-                                            fontSize: "13px",
-                                        }}
+                                        className={`batch-student-row${checked ? " is-selected" : ""}`}
                                     >
                                         <input
                                             type="checkbox"
                                             checked={checked}
                                             onChange={() => toggleStudent(id)}
                                         />
-                                        <span style={{ flex: 1 }}>
+                                        <span className="batch-student-avatar" aria-hidden="true">
+                                            {studentInitials(s.name)}
+                                        </span>
+                                        <span className="batch-student-meta">
                                             <strong>{s.name || "Student"}</strong>
-                                            <span style={{ color: "#64748b", marginLeft: 8 }}>{s.email}</span>
+                                            <span>{s.email}</span>
                                         </span>
                                     </label>
                                 );
                             })
                         )}
                     </div>
+                </div>
                 </div>
 
                 <div className="modal-actions">

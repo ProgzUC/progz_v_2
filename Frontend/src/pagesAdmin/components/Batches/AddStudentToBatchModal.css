@@ -1,5 +1,5 @@
 .asb-modal {
-  max-width: 420px;
+  max-width: 480px;
   padding: 24px;
 }
 
@@ -105,5 +105,82 @@
 
 .asb-btn-primary:disabled {
   opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.asb-enrolled {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.asb-enrolled-title {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #334155;
+}
+
+.asb-enrolled-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.asb-enrolled-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.asb-enrolled-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e8ecf0;
+  border-radius: 10px;
+}
+
+.asb-enrolled-row strong {
+  display: block;
+  font-size: 0.875rem;
+  color: #0f172a;
+}
+
+.asb-enrolled-row span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.asb-remove-btn {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.asb-remove-btn:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.asb-remove-btn:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }

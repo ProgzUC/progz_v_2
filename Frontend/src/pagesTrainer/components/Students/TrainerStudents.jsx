@@ -126,48 +126,83 @@ export default function TrainerStudents() {
   return (
     <div className="trainer-students-page">
       <header className="ts-hero">
-        <p className="ts-kicker">Students</p>
-        <h1>Add a student</h1>
-        <p>
-          Submit the student here. The account stays inactive until an admin approves it.
-          After approval, the student can sign in with the temporary password.
-        </p>
+        <div>
+          <p className="ts-kicker">Students</p>
+          <h1>Student requests</h1>
+        </div>
+        <div className="ts-hero-stat">
+          <strong>{pendingCount}</strong>
+          <span>Waiting for approval</span>
+        </div>
       </header>
 
-      <div className="ts-layout">
+      <div className={`ts-layout${created?.temporaryPassword ? " has-created" : ""}`}>
         <form className="ts-card ts-form" onSubmit={onSubmit}>
-          <h2>New student request</h2>
-          <label>
-            Full name
-            <input name="name" value={form.name} onChange={onChange} placeholder="Student name" required />
-          </label>
-          <label>
-            Email
-            <input name="email" type="email" value={form.email} onChange={onChange} placeholder="student@email.com" required />
-          </label>
-          <label>
-            Phone <span>optional</span>
-            <input name="phone" value={form.phone} onChange={onChange} placeholder="Phone number" />
-          </label>
-          <label>
-            Batch <span>optional</span>
-            <AppSelect
-              value={form.batchId}
-              onChange={(e) => setForm((prev) => ({ ...prev, batchId: e.target.value }))}
-              aria-label="Batch"
-              placeholder="Add to a batch after approval"
-              options={[
-                { value: "", label: "No batch yet" },
-                ...batches.map((batch) => ({
-                  value: String(batch.batchId),
-                  label: batch.batchName || "Batch",
-                })),
-              ]}
-            />
-          </label>
-          <button type="submit" className="ts-submit" disabled={createMutation.isPending}>
-            {createMutation.isPending ? "Sending..." : "Send for admin approval"}
-          </button>
+          <div className="ts-card-head">
+            <h2>Add student</h2>
+          </div>
+
+          <div className="ts-form-grid">
+            <label>
+              Full name
+              <input
+                name="name"
+                value={form.name}
+                onChange={onChange}
+                placeholder="Student name"
+                autoComplete="name"
+                required
+              />
+            </label>
+            <label>
+              Email
+              <input
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={onChange}
+                placeholder="student@email.com"
+                autoComplete="email"
+                required
+              />
+            </label>
+            <label>
+              <span className="ts-label-row">
+                Phone <em>optional</em>
+              </span>
+              <input
+                name="phone"
+                value={form.phone}
+                onChange={onChange}
+                placeholder="Phone number"
+                autoComplete="tel"
+              />
+            </label>
+            <label>
+              <span className="ts-label-row">
+                Batch <em>optional</em>
+              </span>
+              <AppSelect
+                value={form.batchId}
+                onChange={(e) => setForm((prev) => ({ ...prev, batchId: e.target.value }))}
+                aria-label="Batch"
+                placeholder="Add to a batch after approval"
+                options={[
+                  { value: "", label: "No batch yet" },
+                  ...batches.map((batch) => ({
+                    value: String(batch.batchId),
+                    label: batch.batchName || "Batch",
+                  })),
+                ]}
+              />
+            </label>
+          </div>
+
+          <div className="ts-form-actions">
+            <button type="submit" className="ts-submit" disabled={createMutation.isPending}>
+              {createMutation.isPending ? "Sending..." : "Send for admin approval"}
+            </button>
+          </div>
         </form>
 
         {created?.temporaryPassword && (
@@ -177,7 +212,9 @@ export default function TrainerStudents() {
             <p>{created.request?.email}</p>
             <div className="ts-password">
               <code>{created.temporaryPassword}</code>
-              <button type="button" onClick={copyPassword}>Copy</button>
+              <button type="button" onClick={copyPassword}>
+                Copy
+              </button>
             </div>
             <p className="ts-note">
               This password is shown only now. The student can sign in after the admin approves the request.
@@ -214,7 +251,10 @@ export default function TrainerStudents() {
         </div>
 
         {visible.length === 0 ? (
-          <p className="ts-empty">No student requests in this view.</p>
+          <div className="ts-empty">
+            <strong>No student requests in this view</strong>
+            <p>Submitted requests will appear here with their approval status.</p>
+          </div>
         ) : (
           <div className="ts-table-wrap">
             <table>

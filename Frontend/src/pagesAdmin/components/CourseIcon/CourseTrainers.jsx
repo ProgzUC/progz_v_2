@@ -2,14 +2,15 @@ import React, { useCallback, useMemo, useState, useEffect } from "react";
 import "./CourseTrainers.css";
 import { useParams, useNavigate } from "react-router-dom";
 import ModalPortal from "../../../components/common/ModalPortal";
-import { LuUsers, LuGraduationCap, LuX, LuPlus, LuInfo } from "react-icons/lu";
+import { LuUsers, LuGraduationCap, LuX, LuPlus, LuInfo, LuTrash2 } from "react-icons/lu";
 
 import { useCourse, useUpdateCourse } from "../../../hooks/useCourses";
 import { useAllUsers } from "../../../hooks/useAdminUsers";
-import { useBatches, useEnrollStudent } from "../../../hooks/useBatches";
+import { useBatches, useEnrollStudent, useRemoveStudent } from "../../../hooks/useBatches";
 import Loader from "../../../components/common/Loader/Loader";
 import StudentCombobox from "../Batches/StudentCombobox";
 import AppSelect from "../../../components/common/AppSelect/AppSelect";
+import { confirmDelete } from "../../../utils/confirmDelete";
 
 import { showError, showSuccess, showWarning } from "../../../utils/toast";
 
@@ -21,6 +22,25 @@ const batchBelongsToCourse = (batch, courseId) => {
   return (batch.courses || []).some((course) => courseIdOf(course) === courseId);
 };
 
+const personId = (value) => String(value?._id || value?.id || value || "");
+
+const personName = (value, fallback = "User") => {
+  if (!value || typeof value !== "object") return fallback;
+  return (
+    value.name ||
+    `${value.firstName || ""} ${value.lastName || ""}`.trim() ||
+    value.email ||
+    fallback
+  );
+};
+
+const getInitials = (name = "") => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
 const CourseTrainers = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -30,6 +50,7 @@ const CourseTrainers = () => {
   const { data: allBatches, isLoading: isBatchesLoading } = useBatches();
   const { mutate: updateCourseMutation } = useUpdateCourse();
   const { mutate: enrollStudentMutation, isPending: isEnrolling } = useEnrollStudent();
+  const { mutate: removeStudentMutation, isPending: isRemoving } = useRemoveStudent();
 
   const [activeTab, setActiveTab] = useState("add"); // add | add-student
   const [selectedInstructorId, setSelectedInstructorId] = useState("");
@@ -39,7 +60,16 @@ const CourseTrainers = () => {
 
   const isLoading = isCourseLoading || isUsersLoading || isBatchesLoading;
   const currentInstructors = useMemo(() => course?.instructor || [], [course]);
-  const busy = isUpdating || isEnrolling;
+  const busy = isUpdating || isEnrolling || isRemoving;
+
+  const usersById = useMemo(() => {
+    const map = new Map();
+    (allUsers || []).forEach((user) => {
+      const uid = personId(user);
+      if (uid) map.set(uid, user);
+    });
+    return map;
+  }, [allUsers]);
 
   const handleClose = useCallback(() => {
     if (window.history.length > 1) {
@@ -70,20 +100,75 @@ const CourseTrainers = () => {
     const ids = new Set();
     courseBatches.forEach((batch) => {
       (batch.students || []).forEach((student) => {
-        const studentId = String(student?._id || student || "");
+        const studentId = personId(student);
         if (studentId) ids.add(studentId);
       });
     });
     (course?.enrolledStudents || []).forEach((entry) => {
-      const studentId = String(entry?.student?._id || entry?.student || entry?._id || "");
+      const studentId = personId(entry?.student || entry);
       if (studentId) ids.add(studentId);
     });
     return ids;
   }, [course, courseBatches]);
 
+  const enrolledRows = useMemo(() => {
+    const rows = [];
+    const seen = new Set();
+
+    courseBatches.forEach((batch) => {
+      (batch.students || []).forEach((student) => {
+        const studentId = personId(student);
+        if (!studentId) return;
+        const key = `${batch._id}:${studentId}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const user = typeof student === "object" ? student : usersById.get(studentId);
+        rows.push({
+          key,
+          studentId,
+          batchId: String(batch._id),
+          batchName: batch.name || "Batch",
+          name: personName(user || student, "Student"),
+          email: user?.email || student?.email || "",
+        });
+      });
+    });
+
+    (course?.enrolledStudents || []).forEach((entry) => {
+      const student = entry?.student || entry;
+      const studentId = personId(student);
+      if (!studentId) return;
+      if (rows.some((row) => row.studentId === studentId)) return;
+      const user = typeof student === "object" ? student : usersById.get(studentId);
+      const batchId = personId(entry?.batchId);
+      rows.push({
+        key: `course:${studentId}:${batchId || "none"}`,
+        studentId,
+        batchId,
+        batchName: courseBatches.find((batch) => String(batch._id) === batchId)?.name || "",
+        name: personName(user || student, "Student"),
+        email: user?.email || student?.email || "",
+      });
+    });
+
+    return rows;
+  }, [course, courseBatches, usersById]);
+
+  const assignedInstructors = useMemo(() => {
+    return currentInstructors.map((inst) => {
+      const instructorId = personId(inst);
+      const user = typeof inst === "object" ? inst : usersById.get(instructorId);
+      return {
+        instructorId,
+        name: personName(user || inst, "Instructor"),
+        email: user?.email || inst?.email || "",
+      };
+    });
+  }, [currentInstructors, usersById]);
+
   const availableInstructors = useMemo(() => {
     return (allUsers || []).filter((user) => {
-      const isAlreadyAssigned = currentInstructors.some((inst) => inst._id === user._id);
+      const isAlreadyAssigned = currentInstructors.some((inst) => personId(inst) === personId(user));
       const role = (user.role || "").toLowerCase();
       const isInstructor = role === "trainer" || role === "instructor";
       return !isAlreadyAssigned && isInstructor;
@@ -97,9 +182,9 @@ const CourseTrainers = () => {
     });
   }, [allUsers, enrolledStudentIds]);
 
-  const handleUpdateInstructors = (newInstructorList) => {
+  const handleUpdateInstructors = (newInstructorList, successMessage) => {
     setIsUpdating(true);
-    const instructorIds = newInstructorList.map((inst) => inst._id);
+    const instructorIds = newInstructorList.map((inst) => personId(inst)).filter(Boolean);
 
     const payload = {
       ...course,
@@ -117,7 +202,7 @@ const CourseTrainers = () => {
       { id, data: payload },
       {
         onSuccess: () => {
-          showSuccess("Instructor added to this course.");
+          showSuccess(successMessage);
           setIsUpdating(false);
           setSelectedInstructorId("");
         },
@@ -136,7 +221,17 @@ const CourseTrainers = () => {
     }
     const user = allUsers.find((u) => u._id === selectedInstructorId);
     if (!user) return;
-    handleUpdateInstructors([...currentInstructors, user]);
+    handleUpdateInstructors([...currentInstructors, user], "Instructor added to this course.");
+  };
+
+  const handleRemoveInstructor = async (instructor) => {
+    const ok = await confirmDelete(
+      "Remove instructor?",
+      `Remove ${instructor.name} from this course?`
+    );
+    if (!ok) return;
+    const next = currentInstructors.filter((inst) => personId(inst) !== instructor.instructorId);
+    handleUpdateInstructors(next, "Instructor removed from this course.");
   };
 
   const handleAddStudent = () => {
@@ -162,6 +257,37 @@ const CourseTrainers = () => {
         },
         onError: (err) => {
           showError(err.response?.data?.message || err.response?.data?.msg || "Could not add student");
+        },
+      }
+    );
+  };
+
+  const handleRemoveStudent = async (row) => {
+    const batchId =
+      row.batchId ||
+      courseBatches.find((batch) =>
+        (batch.students || []).some((student) => personId(student) === row.studentId)
+      )?._id;
+
+    if (!batchId) {
+      showWarning("This student is not linked to a batch for this course.");
+      return;
+    }
+
+    const ok = await confirmDelete(
+      "Remove student?",
+      `Remove ${row.name} from ${row.batchName || "this course"}?`
+    );
+    if (!ok) return;
+
+    removeStudentMutation(
+      { batchId: String(batchId), studentId: row.studentId },
+      {
+        onSuccess: () => {
+          showSuccess("Student removed from this course.");
+        },
+        onError: (err) => {
+          showError(err.response?.data?.message || err.response?.data?.msg || "Could not remove student");
         },
       }
     );
@@ -206,7 +332,7 @@ const CourseTrainers = () => {
         <div className={`mi-modal ${busy ? "mi-modal--busy" : ""}`}>
         {busy && (
           <div className="mi-updating" aria-live="polite">
-            {isEnrolling ? "Adding student…" : "Updating…"}
+            {isEnrolling ? "Adding student…" : isRemoving ? "Removing student…" : "Updating…"}
           </div>
         )}
 
@@ -217,10 +343,10 @@ const CourseTrainers = () => {
             </div>
             <div>
               <h2 id="mi-title" className="mi-title">
-                Add Instructors & Students
+                Manage Instructors & Students
               </h2>
               <p className="mi-subtitle">
-                Add an instructor or a student to this course.
+                Add or remove instructors and students for this course.
               </p>
             </div>
           </div>
@@ -241,22 +367,20 @@ const CourseTrainers = () => {
           </div>
         </header>
 
-        <nav className="mi-tabs" aria-label="Add people sections">
+        <nav className="mi-tabs" aria-label="Manage people sections">
           <button
             type="button"
             className={`mi-tab ${activeTab === "add" ? "is-active" : ""}`}
             onClick={() => setActiveTab("add")}
           >
-            <LuPlus aria-hidden="true" />
-            Add New Instructor
+            Instructors
           </button>
           <button
             type="button"
             className={`mi-tab ${activeTab === "add-student" ? "is-active" : ""}`}
             onClick={() => setActiveTab("add-student")}
           >
-            <LuPlus aria-hidden="true" />
-            Add New Student
+            Students
           </button>
         </nav>
 
@@ -289,6 +413,44 @@ const CourseTrainers = () => {
             <p className="mi-add-hint">
               Only instructors not already assigned to this course are shown.
             </p>
+
+            <div className="mi-list-meta">
+              <span>Assigned instructors</span>
+            </div>
+            {assignedInstructors.length === 0 ? (
+              <p className="mi-empty">No instructors assigned yet.</p>
+            ) : (
+              <ul className="mi-instructor-list">
+                {assignedInstructors.map((instructor) => (
+                  <li key={instructor.instructorId} className="mi-instructor-card">
+                    <div className="mi-instructor-main">
+                      <span className="mi-avatar mi-avatar--initials" aria-hidden="true">
+                        {getInitials(instructor.name)}
+                      </span>
+                      <div className="mi-instructor-info">
+                        <div className="mi-instructor-top">
+                          <span className="mi-instructor-name">{instructor.name}</span>
+                        </div>
+                        {instructor.email ? (
+                          <span className="mi-instructor-email">{instructor.email}</span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="mi-instructor-actions">
+                      <button
+                        type="button"
+                        className="mi-btn mi-btn--remove"
+                        onClick={() => handleRemoveInstructor(instructor)}
+                        disabled={busy}
+                      >
+                        <LuTrash2 aria-hidden="true" />
+                        Remove
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
 
@@ -313,12 +475,9 @@ const CourseTrainers = () => {
                     const name = batch.name || "Batch";
                     const duplicate =
                       courseBatches.filter((item) => (item.name || "Batch") === name).length > 1;
-                    const count = (batch.students || []).length;
                     return {
                       value: String(batch._id),
-                      label: `${name}${duplicate ? ` · ${String(batch._id).slice(-4)}` : ""} · ${count} ${
-                        count === 1 ? "student" : "students"
-                      }`,
+                      label: `${name}${duplicate ? ` · ${String(batch._id).slice(-4)}` : ""}`,
                     };
                   }),
                 ]}
@@ -353,13 +512,54 @@ const CourseTrainers = () => {
                 ? "Students are enrolled through a batch for this course."
                 : "Create a batch for this course before adding students."}
             </p>
+
+            <div className="mi-list-meta">
+              <span>Enrolled students</span>
+            </div>
+            {enrolledRows.length === 0 ? (
+              <p className="mi-empty">No students enrolled yet.</p>
+            ) : (
+              <ul className="mi-instructor-list">
+                {enrolledRows.map((row) => (
+                  <li key={row.key} className="mi-instructor-card">
+                    <div className="mi-instructor-main">
+                      <span className="mi-avatar mi-avatar--initials" aria-hidden="true">
+                        {getInitials(row.name)}
+                      </span>
+                      <div className="mi-instructor-info">
+                        <div className="mi-instructor-top">
+                          <span className="mi-instructor-name">{row.name}</span>
+                        </div>
+                        {row.email ? (
+                          <span className="mi-instructor-email">{row.email}</span>
+                        ) : null}
+                        {row.batchName ? (
+                          <span className="mi-student-batch">{row.batchName}</span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="mi-instructor-actions">
+                      <button
+                        type="button"
+                        className="mi-btn mi-btn--remove"
+                        onClick={() => handleRemoveStudent(row)}
+                        disabled={busy}
+                      >
+                        <LuTrash2 aria-hidden="true" />
+                        Remove
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
 
         <footer className="mi-footer">
           <p className="mi-footer-info">
             <LuInfo aria-hidden="true" />
-            Add instructors to this course, and add students through its batches.
+            Add or remove instructors on this course, and manage students through its batches.
           </p>
           <button type="button" className="mi-btn mi-btn--ghost" onClick={handleClose}>
             Close

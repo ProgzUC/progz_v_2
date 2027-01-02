@@ -151,6 +151,28 @@ const ARTIFACT_CONFIG = {
   },
 };
 
+/**
+ * Class Meet must stay moderated so the trainer can be co-host, but every
+ * participant has to join as a contributor. View-only / moderated-contributor
+ * join blocks microphone and camera, so student and trainer cannot hear each other.
+ */
+const CLASS_MODERATION_RESTRICTIONS = {
+  chatRestriction: "NO_RESTRICTION",
+  reactionRestriction: "NO_RESTRICTION",
+  presentRestriction: "NO_RESTRICTION",
+  defaultJoinAsViewerType: "OFF",
+};
+
+const CLASS_ACCESS_CONFIG = {
+  accessType: "OPEN",
+  entryPointAccess: "ALL",
+  moderation: "ON",
+  moderationRestrictions: CLASS_MODERATION_RESTRICTIONS,
+};
+
+const CLASS_ACCESS_MASK =
+  "config.accessType,config.entryPointAccess,config.moderation,config.moderationRestrictions.chatRestriction,config.moderationRestrictions.reactionRestriction,config.moderationRestrictions.presentRestriction,config.moderationRestrictions.defaultJoinAsViewerType";
+
 function formatMeetSpace(space, connection, userId) {
   return {
     meetingUri: space.meetingUri || space.meeting_uri,
@@ -172,6 +194,10 @@ export async function createMeetSpace({ displayName } = {}) {
   // OPEN so trainer co-host and students can join even when admin host never enters.
   const configs = [
     {
+      ...CLASS_ACCESS_CONFIG,
+      artifactConfig: ARTIFACT_CONFIG,
+    },
+    {
       accessType: "OPEN",
       entryPointAccess: "ALL",
       moderation: "ON",
@@ -181,6 +207,9 @@ export async function createMeetSpace({ displayName } = {}) {
       accessType: "OPEN",
       entryPointAccess: "ALL",
       artifactConfig: ARTIFACT_CONFIG,
+    },
+    {
+      ...CLASS_ACCESS_CONFIG,
     },
     {
       accessType: "OPEN",
@@ -195,6 +224,7 @@ export async function createMeetSpace({ displayName } = {}) {
       accessType: "TRUSTED",
       entryPointAccess: "ALL",
       moderation: "ON",
+      moderationRestrictions: CLASS_MODERATION_RESTRICTIONS,
     },
   ];
 
@@ -224,27 +254,52 @@ function spaceId(spaceName) {
   return raw.startsWith("spaces/") ? raw.slice("spaces/".length) : raw;
 }
 
-/** Admin-owned class Meet: anyone with link can join, co-host can manage, auto-record ON. */
+async function patchMeetAccess(id, { updateMask, config }) {
+  return meetRequest("PATCH", `spaces/${id}`, {
+    params: { updateMask },
+    data: { config },
+  });
+}
+
+/** Admin-owned class Meet: anyone with link can join as a speaker, co-host can manage, auto-record ON. */
 export async function configureAdminMeetSpace(spaceName) {
   const id = spaceId(spaceName);
   if (!id) return null;
 
   let space = null;
   try {
-    space = await meetRequest("PATCH", `spaces/${id}`, {
-      params: {
-        updateMask: "config.accessType,config.entryPointAccess,config.moderation",
-      },
-      data: {
+    space = await patchMeetAccess(id, {
+      updateMask: CLASS_ACCESS_MASK,
+      config: CLASS_ACCESS_CONFIG,
+    });
+  } catch (error) {
+    console.warn("Could not open Meet contributor access:", error.message || error);
+    try {
+      space = await patchMeetAccess(id, {
+        updateMask:
+          "config.accessType,config.entryPointAccess,config.moderation,config.moderationRestrictions.defaultJoinAsViewerType",
         config: {
           accessType: "OPEN",
           entryPointAccess: "ALL",
           moderation: "ON",
+          moderationRestrictions: { defaultJoinAsViewerType: "OFF" },
         },
-      },
-    });
-  } catch (error) {
-    console.warn("Could not open Meet access:", error.message || error);
+      });
+    } catch (fallbackError) {
+      console.warn("Could not turn off Meet view-only join:", fallbackError.message || fallbackError);
+      try {
+        space = await patchMeetAccess(id, {
+          updateMask: "config.accessType,config.entryPointAccess,config.moderation",
+          config: {
+            accessType: "OPEN",
+            entryPointAccess: "ALL",
+            moderation: "ON",
+          },
+        });
+      } catch (legacyError) {
+        console.warn("Could not open Meet access:", legacyError.message || legacyError);
+      }
+    }
   }
 
   try {

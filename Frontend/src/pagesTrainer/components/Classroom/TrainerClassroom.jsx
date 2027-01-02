@@ -951,7 +951,8 @@ export default function TrainerClassroom() {
                     </button>
                   </div>
                   <p className="tcw-hint">
-                    Same meeting continues. No new meeting is created.
+                    Same meeting continues. No new meeting is created. In Meet, allow the microphone
+                    and keep it unmuted. Students must join with mic on, not View only.
                   </p>
                   <div className="tcw-side-actions">
                     <button
@@ -990,7 +991,8 @@ export default function TrainerClassroom() {
                     {busy ? "Working…" : "Start Class"}
                   </button>
                   <p className="tcw-btn-caption">
-                    Opens the Meet with your login email as co-host.
+                    Opens the Meet with your login email as co-host. Allow the microphone and unmute
+                    so the class can hear you.
                   </p>
                 </>
               )}

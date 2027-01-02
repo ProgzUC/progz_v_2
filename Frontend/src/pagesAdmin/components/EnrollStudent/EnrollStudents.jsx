@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "./EnrollStudents.css";
 
@@ -12,6 +12,7 @@ import AppSelect from "../../../components/common/AppSelect/AppSelect";
 import StudentCombobox from "../Batches/StudentCombobox";
 import { createId } from "../../../utils/courseBuilder";
 import BulkStudentImport from "../BulkImport/BulkStudentImport";
+import { useTableRowSelect } from "../../../hooks/useTableRowSelect";
 
 import CreateBatchModal from "./CreateBatchModal";
 
@@ -271,6 +272,14 @@ const EnrollStudents = () => {
     setBulkSelectMode(hasAny);
   };
 
+  const bulkListRef = useRef([]);
+  const getBulkRowSelectProps = useTableRowSelect((rowKey) => {
+    const student = bulkListRef.current.find(
+      (item) => `${item.isPending ? "p" : "a"}-${item._id}` === String(rowKey)
+    );
+    if (student) openBulkSelectMode(student);
+  });
+
   const getFilteredBulkList = () => {
     let list = [];
     if (bulkFilterStatus === "all" || bulkFilterStatus === "active") {
@@ -297,6 +306,7 @@ const EnrollStudents = () => {
   };
 
   const filteredBulkList = getFilteredBulkList();
+  bulkListRef.current = filteredBulkList;
 
   const visibleActiveIds = filteredBulkList.filter((s) => !s.isPending).map((s) => s._id);
   const visiblePendingIds = filteredBulkList.filter((s) => s.isPending).map((s) => s._id);
@@ -614,7 +624,7 @@ const EnrollStudents = () => {
                 </label>
               ) : (
                 <span className="select-hint">
-                  Double-click a name to select. Double-click again to deselect.
+                  Double-click or double-tap a row to select. Double-tap again to deselect.
                 </span>
               )}
               {(selectedActiveIds.size > 0 || selectedPendingIds.size > 0 || bulkSelectMode) && (
@@ -636,6 +646,7 @@ const EnrollStudents = () => {
                     <div
                       key={`${s.isPending ? "p" : "a"}-${s._id}`}
                       className={`student-select-row ${isChecked ? "selected" : ""}`}
+                      {...getBulkRowSelectProps(`${s.isPending ? "p" : "a"}-${s._id}`)}
                     >
                       {bulkSelectMode && (
                         <input
@@ -656,11 +667,10 @@ const EnrollStudents = () => {
                       </span>
                       <div
                         className="student-info student-info--selectable"
-                        onDoubleClick={() => openBulkSelectMode(s)}
                         title={
                           bulkSelectMode
-                            ? "Double-click again to deselect, or use the checkbox"
-                            : "Double-click name to select"
+                            ? "Double-tap again to deselect, or use the checkbox"
+                            : "Double-tap the row to select"
                         }
                         role="button"
                         tabIndex={0}

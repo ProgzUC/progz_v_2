@@ -134,6 +134,13 @@
   line-height: 1.5;
 }
 
+.sc-audio-hint {
+  margin: 0 0 18px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  font-size: 0.92rem;
+}
+
 .sc-open-meet {
   display: inline-flex;
   align-items: center;

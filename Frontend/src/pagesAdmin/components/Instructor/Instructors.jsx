@@ -11,6 +11,11 @@ import { getErrorMessage } from "../../../utils/apiError";
 import { confirmDelete } from "../../../utils/confirmDelete";
 import { confirmAction } from "../../../utils/confirmAction";
 import { showError, showSuccess, showWarning } from "../../../utils/toast";
+import {
+  TABLE_SELECT_HINT_ACTIVE,
+  TABLE_SELECT_HINT_IDLE,
+  useTableRowSelect,
+} from "../../../hooks/useTableRowSelect";
 
 const AVATAR_TONES = ["green", "blue", "orange", "purple", "teal", "rose"];
 
@@ -103,6 +108,8 @@ const Instructors = () => {
       return next;
     });
   };
+
+  const getRowSelectProps = useTableRowSelect(enterSelectModeFromSno);
 
   const toggleSelectAllPage = () => {
     if (isBulkProcessing) return;
@@ -258,9 +265,7 @@ const Instructors = () => {
             )}
 
             <p className="admin-table-scroll-hint">
-              {selectMode
-                ? "Click a number or checkbox to toggle. Use the S.No header to select this page."
-                : "Click a serial number to multi-select."}
+              {selectMode ? TABLE_SELECT_HINT_ACTIVE : TABLE_SELECT_HINT_IDLE}
             </p>
             <div className="table-responsive admin-table-wrap" tabIndex={0} aria-label="Instructors table">
               <table
@@ -306,6 +311,7 @@ const Instructors = () => {
                         <tr
                           key={instructorId || index}
                           className={isSelected ? "row-selected" : ""}
+                          {...getRowSelectProps(instructorId)}
                         >
                           <td className="col-sno">
                             {selectMode ? (

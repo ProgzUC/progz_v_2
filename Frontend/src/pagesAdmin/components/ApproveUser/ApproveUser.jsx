@@ -9,6 +9,11 @@ import { getErrorMessage } from "../../../utils/apiError";
 import PaginationBar from "../../../components/common/PaginationBar/PaginationBar";
 import { confirmAction } from "../../../utils/confirmAction";
 import { showError, showSuccess, showWarning } from "../../../utils/toast";
+import {
+  TABLE_SELECT_HINT_ACTIVE,
+  TABLE_SELECT_HINT_IDLE,
+  useTableRowSelect,
+} from "../../../hooks/useTableRowSelect";
 import "./ApproveUser.css";
 
 const AVATAR_TONES = ["green", "blue", "orange", "purple", "teal", "rose"];
@@ -109,6 +114,8 @@ const ApproveUser = () => {
       return next;
     });
   };
+
+  const getRowSelectProps = useTableRowSelect(enterSelectModeFromSno);
 
   const toggleSelectAllPage = () => {
     if (isBulkProcessing) return;
@@ -315,9 +322,7 @@ const ApproveUser = () => {
             )}
 
             <p className="admin-table-scroll-hint">
-              {selectMode
-                ? "Click a number or checkbox to toggle. Use the S.No header to select this page."
-                : "Click a serial number to multi-select."}
+              {selectMode ? TABLE_SELECT_HINT_ACTIVE : TABLE_SELECT_HINT_IDLE}
             </p>
             <div
               className="table-responsive admin-table-wrap"
@@ -375,7 +380,11 @@ const ApproveUser = () => {
                       const sno = (currentPage - 1) * rowsPerPage + index + 1;
 
                       return (
-                        <tr key={userId} className={isSelected ? "row-selected" : ""}>
+                        <tr
+                          key={userId}
+                          className={isSelected ? "row-selected" : ""}
+                          {...getRowSelectProps(userId)}
+                        >
                           <td className="col-sno">
                             {selectMode ? (
                               <label className="sno-select-cell">

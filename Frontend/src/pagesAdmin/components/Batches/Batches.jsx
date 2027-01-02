@@ -18,6 +18,11 @@ import AccessibleModal from "../../../components/common/AccessibleModal/Accessib
 import AppSelect from "../../../components/common/AppSelect/AppSelect";
 import { formatBatchCourseNames, getBatchCourseNames } from "../../../features/batches/batchFormState";
 import { showError, showSuccess, showWarning } from "../../../utils/toast";
+import {
+  TABLE_SELECT_HINT_ACTIVE,
+  TABLE_SELECT_HINT_IDLE,
+  useTableRowSelect,
+} from "../../../hooks/useTableRowSelect";
 
 const getBatchId = (batch) => batch._id || batch.id;
 
@@ -37,6 +42,11 @@ const Batches = () => {
   const [selectedBatch, setSelectedBatch] = useState(null);
   const [selectedBatchForEnroll, setSelectedBatchForEnroll] = useState(null);
   const [selectedBatchForEdit, setSelectedBatchForEdit] = useState(null);
+  const liveEnrollBatch = useMemo(() => {
+    if (!selectedBatchForEnroll) return null;
+    const enrollId = String(getBatchId(selectedBatchForEnroll));
+    return (batchesData || []).find((batch) => String(getBatchId(batch)) === enrollId) || selectedBatchForEnroll;
+  }, [batchesData, selectedBatchForEnroll]);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [selectMode, setSelectMode] = useState(false);
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
@@ -125,6 +135,8 @@ const Batches = () => {
       return next;
     });
   };
+
+  const getRowSelectProps = useTableRowSelect(enterSelectModeFromSno);
 
   const toggleSelectAllPage = () => {
     if (isBulkProcessing) return;
@@ -349,9 +361,7 @@ const Batches = () => {
             )}
 
             <p className="admin-table-scroll-hint">
-              {selectMode
-                ? "Click a number or checkbox to toggle. Use the S.No header to select this page."
-                : "Click a serial number to multi-select."}
+              {selectMode ? TABLE_SELECT_HINT_ACTIVE : TABLE_SELECT_HINT_IDLE}
             </p>
             <div
               className="table-responsive admin-table-wrap"
@@ -396,7 +406,6 @@ const Batches = () => {
                   {paginatedBatches.length > 0 ? (
                     paginatedBatches.map((batch, index) => {
                       const trainers = getTrainerList(batch);
-                      const studentCount = batch.students?.length || 0;
                       const batchId = getBatchId(batch);
                       const isSelected = selectedIds.has(batchId);
                       const sno = (currentPage - 1) * rowsPerPage + index + 1;
@@ -404,6 +413,7 @@ const Batches = () => {
                         <tr
                           key={batchId}
                           className={isSelected ? "row-selected" : ""}
+                          {...getRowSelectProps(batchId)}
                         >
                           <td className="col-sno">
                             {selectMode ? (
@@ -441,9 +451,16 @@ const Batches = () => {
                               : "—"}
                           </td>
                           <td>
-                            <span className="enrolled-badge">
-                              {studentCount} {studentCount === 1 ? "student" : "students"}
-                            </span>
+                            <PersonStack
+                              names={(batch.students || []).map((student) =>
+                                typeof student === "object"
+                                  ? student.name || student.email || "Student"
+                                  : "Student"
+                              )}
+                              emptyLabel="No students"
+                              singularLabel="student"
+                              pluralLabel="students"
+                            />
                           </td>
                           <td>
                             <span className={`status-badge ${getStatusClass(batch.status)}`}>
@@ -456,7 +473,8 @@ const Batches = () => {
                               <button
                                 type="button"
                                 className="admin-action-btn"
-                                aria-label={`Add student to ${batch.name}`}
+                                aria-label={`Manage students for ${batch.name}`}
+                                title="Add or remove students"
                                 onClick={() => handleAddStudent(batch)}
                               >
                                 <LuUserPlus aria-hidden="true" />
@@ -563,7 +581,7 @@ const Batches = () => {
       <AddStudentToBatchModal
         isOpen={showAddStudentModal}
         onClose={() => setShowAddStudentModal(false)}
-        batch={selectedBatchForEnroll}
+        batch={liveEnrollBatch}
       />
 
       <EditBatchModal

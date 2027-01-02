@@ -23,7 +23,11 @@ createOrUpdateAdmin();
 
 console.log("✅ Class session routes registered at /api/class-session");
 
-initCronJobs();
+if (process.env.DISABLE_CRON === "true") {
+  console.log("Cron jobs disabled");
+} else {
+  initCronJobs();
+}
 
 const PORT = process.env.PORT || 5002;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

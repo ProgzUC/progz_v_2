@@ -80,12 +80,27 @@ const parseHm = (value) => {
   return { hour, minute };
 };
 
+/** Inclusive start and exclusive end of the current India calendar day. */
+export function istDayRange(now = new Date()) {
+  const parts = zonedParts(now, DEFAULT_TZ);
+  const start = zonedDateTimeToUtc(
+    Number(parts.year),
+    Number(parts.month),
+    Number(parts.day),
+    0,
+    0,
+    DEFAULT_TZ
+  );
+  return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
+}
+
 /**
  * Next (or currently live) class Date for a batch schedule.
  * Returns today's start while the session is still within endTime / live window,
  * so student "Join class" popup stays visible during class.
+ * Pass `{ skipToday: true }` after today's class has been ended so the next session is returned.
  */
-export function getNextClassDate(daysOfWeek, classTiming) {
+export function getNextClassDate(daysOfWeek, classTiming, options = {}) {
   const days = Array.isArray(daysOfWeek) ? daysOfWeek : [];
   if (!days.length) return null;
 
@@ -95,13 +110,15 @@ export function getNextClassDate(daysOfWeek, classTiming) {
   const end = parseHm(classTiming?.endTime);
   // Class schedule is always India Standard Time (ignore stale/wrong stored zones)
   const tz = DEFAULT_TZ;
-  const now = new Date();
+  const now = options.now instanceof Date ? options.now : new Date();
+  const skipToday = Boolean(options.skipToday);
   const nowParts = zonedParts(now, tz);
   const todayIndex = DAY_INDEX[nowParts.weekday];
 
   // i=0..7 covers the rest of this week and the same weekday next week
   // (needed when today's class already ended and the batch meets only once a week).
   for (let i = 0; i <= 7; i++) {
+    if (skipToday && i === 0) continue;
     const dayIndex = (todayIndex + i) % 7;
     const dayName = Object.keys(DAY_INDEX).find((key) => DAY_INDEX[key] === dayIndex);
     if (!days.includes(dayName)) continue;

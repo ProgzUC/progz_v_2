@@ -87,6 +87,10 @@ export const useEndClass = () => {
         mutationFn: ({ sessionId, notes }) => endClass(sessionId, notes),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["classSessions"] });
+            queryClient.invalidateQueries({ queryKey: ["trainerBootstrap"] });
+            queryClient.invalidateQueries({ queryKey: ["trainerBatches"] });
+            queryClient.invalidateQueries({ queryKey: ["studentCourses"] });
+            queryClient.invalidateQueries({ queryKey: ["studentBatches"] });
         },
     });
 };

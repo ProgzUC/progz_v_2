@@ -28,6 +28,12 @@
   border-collapse: collapse;
 }
 
+.admin-data-table tbody tr {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .admin-data-table caption {
   caption-side: top;
   text-align: left;

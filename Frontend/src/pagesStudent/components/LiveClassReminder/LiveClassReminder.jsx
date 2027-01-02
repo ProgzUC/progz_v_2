@@ -56,6 +56,13 @@ function batchCreatedMs(batch) {
 const newestFirst = (a, b) =>
   b._createdMs - a._createdMs || String(b.batchId).localeCompare(String(a.batchId));
 
+function laterIso(a, b) {
+  const aMs = a ? new Date(a).getTime() : NaN;
+  const bMs = b ? new Date(b).getTime() : NaN;
+  if (Number.isFinite(aMs) && Number.isFinite(bMs)) return aMs >= bMs ? a : b;
+  return a || b || null;
+}
+
 /** True when no scheduled class of this batch has finished since it was created. */
 function isFirstClassSinceCreation(batch) {
   const durationMs = batch._windowEndMs - batch._resolvedStartMs;
@@ -153,7 +160,8 @@ export default function LiveClassReminder() {
         classTiming: prev.classTiming?.startTime ? prev.classTiming : (raw.classTiming || prev.classTiming),
         daysOfWeek: prev.daysOfWeek?.length ? prev.daysOfWeek : raw.daysOfWeek,
         timing: prev.timing || raw.timing,
-        nextClassAt: prev.nextClassAt || raw.nextClassAt,
+        nextClassAt: laterIso(prev.nextClassAt, raw.nextClassAt),
+        classEndedToday: Boolean(prev.classEndedToday || raw.classEndedToday),
       });
     }
 
@@ -165,7 +173,8 @@ export default function LiveClassReminder() {
         raw.nextClassAt,
         classTiming,
         daysOfWeek,
-        raw.timing
+        raw.timing,
+        { classEndedToday: Boolean(raw.classEndedToday) }
       );
       if (!start) continue;
 
@@ -179,7 +188,8 @@ export default function LiveClassReminder() {
         classTiming?.endTime,
         CLASS_TZ,
         classTiming,
-        daysOfWeek
+        daysOfWeek,
+        { classEndedToday: Boolean(raw.classEndedToday) }
       );
       const courseNames = (raw.courseNames || []).filter(Boolean);
       list.push({
@@ -198,10 +208,11 @@ export default function LiveClassReminder() {
         _createdMs: batchCreatedMs(raw),
       });
     }
-    if (!list.length) return null;
-
     const now = Date.now();
-    const live = list
+    const open = list.filter((c) => now <= c._windowEndMs);
+    if (!open.length) return null;
+
+    const live = open
       .filter((c) => {
         if (!isToday(c._resolvedStartMs)) return false;
         if (now > c._windowEndMs) return false;
@@ -212,7 +223,7 @@ export default function LiveClassReminder() {
       .sort(newestFirst);
 
     // Spotlight a newly created batch until its first class is over
-    const newest = list.slice().sort(newestFirst)[0];
+    const newest = open.slice().sort(newestFirst)[0];
     if (
       newest._createdMs &&
       now - newest._createdMs <= NEW_BATCH_WINDOW_MS &&
@@ -225,7 +236,7 @@ export default function LiveClassReminder() {
     // Overlapping live classes: show the most recently created batch
     if (live[0]) return live[0];
 
-    return list.sort((a, b) => a._resolvedStartMs - b._resolvedStartMs || newestFirst(a, b))[0];
+    return open.sort((a, b) => a._resolvedStartMs - b._resolvedStartMs || newestFirst(a, b))[0];
     // refreshTick re-evaluates the schedule even when the fetched data is unchanged
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, batchesData, refreshTick]);
@@ -236,7 +247,8 @@ export default function LiveClassReminder() {
       classInfo?.nextClassAt,
       classInfo?.classTiming,
       classInfo?.daysOfWeek,
-      classInfo?.timing
+      classInfo?.timing,
+      { classEndedToday: Boolean(classInfo?.classEndedToday) }
     );
   }, [
     classInfo?._resolvedStartMs,
@@ -244,6 +256,7 @@ export default function LiveClassReminder() {
     classInfo?.classTiming,
     classInfo?.daysOfWeek,
     classInfo?.timing,
+    classInfo?.classEndedToday,
   ]);
 
   const classTargetKey = useMemo(() => {
@@ -338,13 +351,16 @@ export default function LiveClassReminder() {
     : getTimeRemaining(classStartAt);
   const msUntilStart = remaining.total;
 
-  const windowEndMs = getClassWindowEndMs(
-    classInfo.nextClassAt,
-    classInfo.classTiming?.endTime,
-    CLASS_TZ,
-    classInfo.classTiming,
-    classInfo.daysOfWeek
-  );
+  const windowEndMs =
+    classInfo._windowEndMs ??
+    getClassWindowEndMs(
+      classInfo.nextClassAt,
+      classInfo.classTiming?.endTime,
+      CLASS_TZ,
+      classInfo.classTiming,
+      classInfo.daysOfWeek,
+      { classEndedToday: Boolean(classInfo.classEndedToday) }
+    );
   const endMs = windowEndMs != null ? windowEndMs - Date.now() : null;
 
   const hasActiveSession = Boolean(classInfo.isLiveSession);
@@ -363,10 +379,6 @@ export default function LiveClassReminder() {
   const isStartingSoon =
     !isLiveNow && msUntilStart > 0 && msUntilStart <= 30 * 60 * 1000;
 
-  // Hide after class end — even if a stale session was left open
-  const isEnded = pastScheduleEnd && msUntilStart < 0;
-
-  if (isEnded) return null;
   // Show next class up to 14 days ahead (match trainer)
   if (!isLiveNow && msUntilStart > UPCOMING_WINDOW_MS) {
     return null;
@@ -432,7 +444,8 @@ export default function LiveClassReminder() {
       classInfo.nextClassAt,
       classInfo.classTiming,
       classInfo.daysOfWeek,
-      classInfo.timing
+      classInfo.timing,
+      { classEndedToday: Boolean(classInfo.classEndedToday) }
     );
     if (scheduleIsToday && label) return label.replace(/^.*? at /, "Today at ");
     return label;

@@ -576,10 +576,38 @@
     font-weight: 600;
 }
 
+.view-batch-page .student-info {
+    min-width: 0;
+    flex: 1;
+}
+
 .view-batch-page .student-info h4 {
     margin: 0;
     font-size: 14px;
     color: var(--color-text);
+}
+
+.view-batch-page .student-remove-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fff;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.view-batch-page .student-remove-btn:hover:not(:disabled) {
+    background: #fef2f2;
+}
+
+.view-batch-page .student-remove-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .view-batch-page .student-email {

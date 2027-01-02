@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProgZ User Manual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./manual.css?v=3" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div>
+          <strong>ProgZ</strong>
+          <small>Client user manual</small>
+        </div>
+      </div>
+      <div class="nav-group">Start here</div>
+      <a href="#overview">Product overview</a>
+      <a href="#roles">Who uses ProgZ</a>
+      <a href="#journey">End-to-end journey</a>
+      <div class="nav-group">Access</div>
+      <a href="#login">Login</a>
+      <a href="#signup">Sign up</a>
+      <a href="#password">Forgot password</a>
+      <div class="nav-group">Admin</div>
+      <a href="#admin-dashboard">Dashboard</a>
+      <a href="#admin-approve">Approve users</a>
+      <a href="#admin-courses">Courses</a>
+      <a href="#admin-batches">Batches</a>
+      <a href="#admin-enroll">Enroll students</a>
+      <a href="#admin-reports">Attendance reports</a>
+      <div class="nav-group">Trainer</div>
+      <a href="#trainer-dashboard">Dashboard</a>
+      <a href="#trainer-batches">My batches</a>
+      <a href="#trainer-class">Live classroom</a>
+      <a href="#trainer-tools">Teaching tools</a>
+      <div class="nav-group">Student</div>
+      <a href="#student-dashboard">Dashboard</a>
+      <a href="#student-learn">Courses and classroom</a>
+      <a href="#student-practice">Practice and attendance</a>
+      <div class="nav-group">Support</div>
+      <a href="#alerts">Common alerts</a>
+    </aside>
+
+    <main class="main">
+      <section class="hero" id="overview">
+        <div class="kicker">UrbanCode · ProgZ</div>
+        <h1>ProgZ user manual</h1>
+        <p class="lead">
+          This guide explains the ProgZ screens in the same order a client walkthrough usually follows:
+          sign up, admin approval, batch setup, live class, and student learning.
+          Click any screenshot to enlarge it. Use Print to save a PDF for the meeting.
+        </p>
+        <div class="actions">
+          <button class="btn" id="print-manual" type="button">Print / Save PDF</button>
+          <a class="btn secondary" href="#journey">Start with the full journey</a>
+        </div>
+      </section>
+
+      <section class="section" id="roles">
+        <div class="section-head">
+          <div class="kicker">Roles</div>
+          <h2>Who uses ProgZ</h2>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Admin</h3>
+            <p>Approves new accounts, creates courses and batches, enrolls students, and reviews attendance.</p>
+          </article>
+          <article class="card">
+            <h3>Trainer</h3>
+            <p>Teaches assigned batches, starts the live class, tracks topics, and can request a new student.</p>
+          </article>
+          <article class="card">
+            <h3>Student</h3>
+            <p>Learns enrolled courses, joins the live classroom, submits tasks, and checks attendance.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="journey">
+        <div class="flow">
+          <div class="kicker">Walkthrough</div>
+          <h2>End-to-end journey</h2>
+          <p>Use this sequence when explaining ProgZ to a client. Each step maps to a real screen below.</p>
+          <div class="steps">
+            <div class="step"><strong>1. Sign up</strong>Student or trainer creates an account.</div>
+            <div class="step"><strong>2. Approve</strong>Admin reviews the pending request.</div>
+            <div class="step"><strong>3. Set up</strong>Admin creates a course, batch, and enrollment.</div>
+            <div class="step"><strong>4. Teach</strong>Trainer starts class and opens Google Meet.</div>
+            <div class="step"><strong>5. Learn</strong>Student joins class. Attendance is marked automatically.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="login">
+        <div class="section-head">
+          <div class="kicker">Access</div>
+          <h2>Login</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/login.png" alt="ProgZ login screen" />
+          <div class="screen-copy">
+            <h3>Login screen</h3>
+            <p>Every role uses the same login page. After a successful login, ProgZ opens the Admin, Trainer, or Student workspace.</p>
+            <ul>
+              <li>Enter email and password.</li>
+              <li>Use the eye icon to show or hide the password.</li>
+              <li>Remember me keeps the session on that device.</li>
+              <li>New users open Sign up from this page.</li>
+            </ul>
+            <div class="talk">Client line: “One login page. The system sends each person to the correct workspace.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="signup">
+        <div class="section-head">
+          <div class="kicker">Access</div>
+          <h2>Sign up</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/signup-personal.png" alt="Signup personal details" />
+          <div class="screen-copy">
+            <h3>Step 1 · Personal details</h3>
+            <p>The applicant enters name, email, password, phone, date of birth, and address.</p>
+            <div class="talk">Client line: “Self-registration is a 3-step form, so incomplete profiles do not enter the system.”</div>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/signup-role.png" alt="Signup role selection" />
+          <div class="screen-copy">
+            <h3>Step 2 · Role</h3>
+            <p>The applicant chooses Trainer or Student. Admin accounts are not created from public signup.</p>
+            <ul>
+              <li>After submit, the account stays pending.</li>
+              <li>Login is blocked until an admin approves the request.</li>
+            </ul>
+            <div class="talk">Client line: “Nobody gets classroom access until the academy approves them.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="password">
+        <div class="section-head">
+          <div class="kicker">Access</div>
+          <h2>Forgot password</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/forgot-password.png" alt="Forgot password screen" />
+          <div class="screen-copy">
+            <h3>Reset link</h3>
+            <p>The user enters the registered email. ProgZ sends a reset link so they can set a new password.</p>
+            <div class="talk">Client line: “Password recovery stays inside the product. Support does not need to reset it manually.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="admin-dashboard">
+        <div class="section-head">
+          <div class="kicker">Admin</div>
+          <h2>Admin dashboard</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/admin-overview.png" alt="Admin dashboard overview" />
+          <div class="screen-copy">
+            <h3>Academy overview</h3>
+            <p>The admin home shows courses, instructors, students, batches, pending approvals, and today’s live-class tracker.</p>
+            <ul>
+              <li>Shortcut cards open Enroll Students, Daily Report, Attendance, Reports, and Zen Sync.</li>
+              <li>The left sidebar is the full admin menu.</li>
+            </ul>
+            <div class="talk">Client line: “The admin sees academy health in one screen before opening any module.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="admin-approve">
+        <div class="section-head">
+          <div class="kicker">Admin</div>
+          <h2>Approve users</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/admin-approve-users.png" alt="Approve users screen" />
+          <div class="screen-copy">
+            <h3>Pending registrations</h3>
+            <p>New signups and trainer-requested students wait here. Admin can view, approve, or reject each request.</p>
+            <ul>
+              <li>Students and Trainers have separate tabs.</li>
+              <li>Until approval, login shows that the account is pending.</li>
+            </ul>
+            <div class="talk">Client line: “This is the control gate. Only approved people can enter the academy.”</div>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/admin-students.png" alt="Student management screen" />
+          <div class="screen-copy">
+            <h3>Approved students</h3>
+            <p>After approval, the student appears in Student management. Admin can search, add a student, import invites, and control recording access.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="admin-courses">
+        <div class="section-head">
+          <div class="kicker">Admin</div>
+          <h2>Courses</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/admin-courses.png" alt="Course management screen" />
+          <div class="screen-copy">
+            <h3>Course management</h3>
+            <p>Admin creates the curriculum, assigns instructors, and sees how many students are enrolled.</p>
+            <ul>
+              <li>Create new course starts the course builder.</li>
+              <li>Each row can be viewed, edited, assigned, or removed.</li>
+            </ul>
+            <div class="talk">Client line: “A batch always sits on top of a course. First the syllabus, then the class schedule.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="admin-batches">
+        <div class="section-head">
+          <div class="kicker">Admin</div>
+          <h2>Batches</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/admin-batches.png" alt="Batch management screen" />
+          <div class="screen-copy">
+            <h3>Batch management</h3>
+            <p>A batch is the live class group: course, instructor, dates, timing, and enrolled students.</p>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/admin-create-batch.png" alt="Create new batch modal" />
+          <div class="screen-copy">
+            <h3>Create new batch</h3>
+            <ul>
+              <li>Enter batch name, courses, start/end dates, and class time.</li>
+              <li>Select class days.</li>
+              <li>Leave the Meet link blank to auto-create Google Meet, or paste an existing link.</li>
+              <li>Add trainers and students before creating the batch.</li>
+            </ul>
+            <div class="talk">Client line: “This one form creates the timetable, teaching team, and student list together.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="admin-enroll">
+        <div class="section-head">
+          <div class="kicker">Admin</div>
+          <h2>Enroll students</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/admin-enroll.png" alt="Enroll students screen" />
+          <div class="screen-copy">
+            <h3>Enrollment</h3>
+            <p>Admin can enroll one student, bulk-select students, or import emails and send login links.</p>
+            <ul>
+              <li>Choose course, instructor, and batch.</li>
+              <li>Create new batch is available from the same screen if needed.</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="admin-reports">
+        <div class="section-head">
+          <div class="kicker">Admin</div>
+          <h2>Attendance reports</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/admin-attendance.png" alt="Attendance reports screen" />
+          <div class="screen-copy">
+            <h3>Student-wise attendance</h3>
+            <p>Admin selects a batch, reviews present / late / absent counts, and exports CSV.</p>
+            <div class="talk">Client line: “Attendance is not a separate spreadsheet. It comes from the live classroom join.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="trainer-dashboard">
+        <div class="section-head">
+          <div class="kicker">Trainer</div>
+          <h2>Trainer dashboard</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/trainer-dashboard.png" alt="Trainer dashboard" />
+          <div class="screen-copy">
+            <h3>Teaching day</h3>
+            <p>The trainer sees assigned batches, upcoming class time, and a live-class reminder when the session is due.</p>
+            <ul>
+              <li>Join live class opens the classroom.</li>
+              <li>Copy link shares the Meet invite when a link exists.</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="trainer-batches">
+        <div class="section-head">
+          <div class="kicker">Trainer</div>
+          <h2>My batches and students</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/trainer-batches.png" alt="Trainer batches" />
+          <div class="screen-copy">
+            <h3>Assigned batches</h3>
+            <p>Each card shows course, student count, schedule, next class, and completion.</p>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/trainer-students.png" alt="Trainer add student request" />
+          <div class="screen-copy">
+            <h3>Request a student</h3>
+            <p>A trainer can submit a new student. The account stays inactive until admin approval.</p>
+            <div class="talk">Client line: “Trainers can recommend students, but admin still controls who enters.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="trainer-class">
+        <div class="section-head">
+          <div class="kicker">Trainer</div>
+          <h2>Live classroom</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/trainer-classroom.png" alt="Trainer classroom topic selection" />
+          <div class="screen-copy">
+            <h3>Start class</h3>
+            <ol>
+              <li>Open the batch classroom.</li>
+              <li>Select the topic to teach.</li>
+              <li>Press Start Class.</li>
+              <li>ProgZ opens Google Meet with the trainer as co-host.</li>
+            </ol>
+            <p>Selecting a topic does not open Meet. The meeting opens only after Start Class.</p>
+            <div class="talk">Client line: “The trainer teaches topic by topic. Progress stays attached to the live session.”</div>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/trainer-daily-report.png" alt="Trainer daily report" />
+          <div class="screen-copy">
+            <h3>Daily report</h3>
+            <p>The trainer reviews today’s scheduled classes, sessions, and attendance from one report.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="trainer-tools">
+        <div class="section-head">
+          <div class="kicker">Trainer</div>
+          <h2>Teaching tools</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/trainer-courses.png" alt="Trainer courses" />
+          <div class="screen-copy">
+            <h3>My Courses</h3>
+            <p>Trainers can build and manage course content for the batches they teach.</p>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/trainer-class-studio.png" alt="Class Studio PDF presenter" />
+          <div class="screen-copy">
+            <h3>Class Studio</h3>
+            <p>Upload a PDF and present slides inside ProgZ during teaching.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="student-dashboard">
+        <div class="section-head">
+          <div class="kicker">Student</div>
+          <h2>Student dashboard</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/student-dashboard.png" alt="Student dashboard" />
+          <div class="screen-copy">
+            <h3>Learning home</h3>
+            <p>The student sees enrolled courses, progress, upcoming class countdown, and a Join Class reminder.</p>
+            <div class="talk">Client line: “The student does not hunt for the meeting. The next class is already on the home screen.”</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="student-learn">
+        <div class="section-head">
+          <div class="kicker">Student</div>
+          <h2>Courses and classroom</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/student-my-courses.png" alt="Student my courses" />
+          <div class="screen-copy">
+            <h3>My Courses</h3>
+            <p>The student opens the enrolled course to continue lessons, notes, and recordings.</p>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/student-classroom.png" alt="Student classroom hub" />
+          <div class="screen-copy">
+            <h3>Classroom</h3>
+            <p>Join Classroom opens the live session after the trainer starts class. Attendance is marked when the student enters.</p>
+            <ul>
+              <li>If the trainer has not started, the student waits.</li>
+              <li>If the batch has no Meet link, ProgZ shows a clear error instead of opening a blank meeting.</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="student-practice">
+        <div class="section-head">
+          <div class="kicker">Student</div>
+          <h2>Practice and attendance</h2>
+        </div>
+        <article class="screen">
+          <img src="./screens/student-tasks.png" alt="Student tasks and assignments" />
+          <div class="screen-copy">
+            <h3>Tasks and assignments</h3>
+            <p>Students filter due, pending, submitted, and overdue work, then submit from the same page.</p>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/student-compiler.png" alt="Student compiler" />
+          <div class="screen-copy">
+            <h3>Compiler</h3>
+            <p>Students write and run code in the browser without installing a local setup.</p>
+          </div>
+        </article>
+        <article class="screen">
+          <img src="./screens/student-attendance.png" alt="Student attendance history" />
+          <div class="screen-copy">
+            <h3>My Attendance</h3>
+            <p>The student can review present, late, and absent history for every batch.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="alerts">
+        <div class="section-head">
+          <div class="kicker">Support</div>
+          <h2>Common alerts to explain</h2>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Pending approval</h3>
+            <p>If a new user logs in before admin approval, ProgZ says the account is pending. This is expected.</p>
+          </article>
+          <article class="card">
+            <h3>Meet link missing</h3>
+            <p>If Google Meet is not created or connected, Start Class / Join Class shows a Meet setup message.</p>
+          </article>
+          <article class="card">
+            <h3>Wait for trainer</h3>
+            <p>Students cannot enter the live session until the trainer starts class.</p>
+          </article>
+          <article class="card">
+            <h3>Popup reminder</h3>
+            <p>The live-class reminder can be closed for the current visit. After refresh, it appears again while class is due.</p>
+          </article>
+        </div>
+        <p class="note" style="margin-top:16px;">
+          Demo screenshots in this manual use sample QA data. Replace them with the client’s live academy data before a production presentation if needed.
+        </p>
+      </section>
+
+      <p class="footer">ProgZ user manual · UI walkthrough for client explanation · UrbanCode</p>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" alt="" />
+  </div>
+  <script src="./manual.js"></script>
+</body>
+</html>

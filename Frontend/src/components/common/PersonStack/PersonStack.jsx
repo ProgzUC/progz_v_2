@@ -31,6 +31,7 @@ const PersonStack = ({
   singularLabel = "instructor",
   pluralLabel = "instructors",
   maxVisible = DEFAULT_MAX_VISIBLE,
+  showCount = false,
 }) => {
   const list = (names || []).map((n) => String(n || "").trim()).filter(Boolean);
   const triggerRef = useRef(null);
@@ -97,8 +98,10 @@ const PersonStack = ({
     return <span className="person-stack-empty">{emptyLabel}</span>;
   }
 
-  const label = `${list.length} ${list.length === 1 ? singularLabel : pluralLabel}`;
   const joined = list.join(", ");
+  const label = showCount
+    ? `${list.length} ${list.length === 1 ? singularLabel : pluralLabel}`
+    : joined;
 
   const tooltip = open
     ? createPortal(
@@ -168,7 +171,7 @@ const PersonStack = ({
           </span>
         )}
       </div>
-      <span className="person-stack-count">{label}</span>
+      {showCount ? <span className="person-stack-count">{label}</span> : null}
       {tooltip}
     </div>
   );

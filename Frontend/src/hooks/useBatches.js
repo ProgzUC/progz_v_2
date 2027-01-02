@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchBatches, createBatch, enrollStudent, bulkEnrollStudents, deleteBatch, updateBatch, getBatch, fetchTrainerBatches } from "../api/batchApi";
+import { fetchBatches, createBatch, enrollStudent, bulkEnrollStudents, deleteBatch, updateBatch, getBatch, fetchTrainerBatches, removeStudent } from "../api/batchApi";
 import { fetchBatchDetails, toggleSectionCompletion, updateTopicProgress, addTopicVideo } from "../api/trainerApi";
 import { getErrorMessage } from "../utils/apiError";
 
@@ -49,6 +49,17 @@ export const useEnrollStudent = () => {
         mutationFn: enrollStudent,
         onSuccess: () => {
             invalidateBatchScheduleQueries(queryClient);
+            queryClient.invalidateQueries({ queryKey: ["courses"] });
+        },
+    });
+};
+
+export const useRemoveStudent = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ batchId, studentId }) => removeStudent(batchId, studentId),
+        onSuccess: (_data, variables) => {
+            invalidateBatchScheduleQueries(queryClient, variables?.batchId);
             queryClient.invalidateQueries({ queryKey: ["courses"] });
         },
     });

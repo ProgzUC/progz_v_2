@@ -34,6 +34,14 @@
       "destination": "/.well-known/assetlinks.json"
     },
     {
+      "source": "/user-manual",
+      "destination": "/user-manual/index.html"
+    },
+    {
+      "source": "/user-manual/",
+      "destination": "/user-manual/index.html"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://api.progz.urbancode.in/api/:path*"
     },

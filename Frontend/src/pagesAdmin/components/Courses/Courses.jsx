@@ -219,6 +219,7 @@ const Courses = () => {
                                 type="button"
                                 className="admin-action-btn"
                                 aria-label={`Manage instructors and students for ${course.courseName}`}
+                                title="Add or remove instructors and students"
                                 onClick={() => usersHandler(course)}
                               >
                                 <LuUserPlus aria-hidden="true" />

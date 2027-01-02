@@ -513,15 +513,17 @@ export const removeStudent = async (req, res) => {
         batch.students = batch.students.filter((id) => id.toString() !== studentId);
         await batch.save();
 
-        // Update student's enrolledCourses to remove this batch reference
+        // Keep course + student enrollment records in sync with the batch roster
+        await Course.updateMany(
+            { "enrolledStudents.batchId": batch._id, "enrolledStudents.student": studentId },
+            { $pull: { enrolledStudents: { student: studentId, batchId: batch._id } } }
+        );
+
         const student = await User.findById(studentId);
         if (student) {
-            student.enrolledCourses = student.enrolledCourses.map((e) => {
-                if (e.batch && e.batch.toString() === batchId) {
-                    e.batch = undefined;
-                }
-                return e;
-            });
+            student.enrolledCourses = (student.enrolledCourses || []).filter(
+                (e) => String(e.batch) !== String(batchId)
+            );
             await student.save();
         }
 

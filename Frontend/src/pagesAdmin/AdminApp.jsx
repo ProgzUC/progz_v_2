@@ -21,7 +21,6 @@ import RecycleBin from "./components/RecycleBin/RecycleBin.jsx";
 import AttendanceReport from "./components/reports/AttendanceReport.jsx";
 import OperationalReports from "./components/reports/OperationalReports.jsx";
 import DailyReport from "./components/reports/DailyReport.jsx";
-import MonitoringDashboard from "./components/Monitoring/MonitoringDashboard.jsx";
 import Settings from "./components/Settings/Settings.jsx";
 
 import UserEnrollment from "./components/Sign/UserEnrollment.jsx";
@@ -96,7 +95,7 @@ export default function AdminApp() {
                   <Route path="reports/operational" element={<OperationalReports />} />
                   <Route path="reports/attendance" element={<AttendanceReport />} />
                   <Route path="reports/daily" element={<DailyReport />} />
-                  <Route path="monitoring" element={<MonitoringDashboard />} />
+                  <Route path="monitoring" element={<Navigate to="/admin/overview" replace />} />
                 </Routes>
             </AdminLayout>
           }
