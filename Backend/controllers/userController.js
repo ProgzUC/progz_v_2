@@ -16,6 +16,7 @@ import {
     closeTrainerStudentRequest,
     notifyTrainerStudentRejected,
 } from "../utils/trainerStudentRequests.js";
+import { attachLoginToken, sendMagicLoginEmail } from "../utils/magicLogin.js";
 
 const SELF_REGISTER_ROLES = ["student", "trainer"];
 const ALL_ROLES = ["admin", "trainer", "student"];
@@ -48,11 +49,13 @@ const pickProfileFields = (body = {}) => {
 
 const redactSensitiveUserData = (data = {}) => {
   const clone = { ...data };
-  delete clone.password;
+  // Keep the hashed password so Recycle Bin restore can recreate a login-capable account.
   delete clone.refreshTokenHash;
   delete clone.refreshTokenExpires;
   delete clone.resetPasswordToken;
   delete clone.resetPasswordExpires;
+  delete clone.loginToken;
+  delete clone.loginTokenExpires;
   return clone;
 };
 
@@ -256,6 +259,16 @@ export const approveUser = async (req, res) => {
 
         notifyUserApproved(newUser);
 
+        if (String(pendingUser.source || "").toLowerCase() === "zen") {
+            try {
+                const rawToken = attachLoginToken(newUser, 7 * 24 * 60 * 60 * 1000);
+                await newUser.save();
+                await sendMagicLoginEmail({ user: newUser, rawToken });
+            } catch (mailErr) {
+                console.error("Zen approval login email failed:", mailErr.message || mailErr);
+            }
+        }
+
         res.status(200).json({
             msg: "User approved and created successfully",
             user: {
@@ -311,6 +324,18 @@ export const getAllPendingUsers = async (req, res) => {
             .sort({ createdAt: -1 })
             .select("-password");
         res.status(200).json(pendingUsers);
+    } catch (error) {
+        res.status(500).json({ msg: error.message });
+    }
+};
+
+export const getPendingUser = async (req, res) => {
+    try {
+        const pendingUser = await PendingUser.findById(req.params.id).select("-password");
+        if (!pendingUser || (pendingUser.status && pendingUser.status !== "pending")) {
+            return res.status(404).json({ msg: "This registration is no longer available" });
+        }
+        res.status(200).json(pendingUser);
     } catch (error) {
         res.status(500).json({ msg: error.message });
     }

@@ -3,6 +3,9 @@ import axiosInstance from './axiosInstance';
 export const fetchPendingUsers = () =>
     axiosInstance.get("/users/pending").then((res) => res.data);
 
+export const fetchPendingUser = (id) =>
+    axiosInstance.get(`/users/pending/${id}`).then((res) => res.data);
+
 export const fetchAllUsers = () =>
     axiosInstance.get("/users/allUsers").then((res) => res.data);
 

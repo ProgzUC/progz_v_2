@@ -123,6 +123,13 @@ const AdminAccountMenu = ({ compact = false, className = "" }) => {
           >
             Profile &amp; preferences
           </button>
+          <a
+            className="admin-account-item"
+            role="menuitem"
+            href="/user-manual/"
+          >
+            Help
+          </a>
           <button
             type="button"
             className="admin-account-item"

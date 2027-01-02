@@ -430,25 +430,10 @@ export async function getStudentCourses(req, res) {
 
         const liveByBatch = new Map();
         const staleSessionIds = [];
-        const istDayKey = (value) => {
-            try {
-                return new Intl.DateTimeFormat("en-CA", {
-                    timeZone: "Asia/Kolkata",
-                    year: "numeric",
-                    month: "2-digit",
-                    day: "2-digit",
-                }).format(value instanceof Date ? value : new Date(value));
-            } catch {
-                return null;
-            }
-        };
-        const todayKey = istDayKey(new Date());
         for (const session of openSessions) {
             const batchKey = String(session.batch);
             const timing = timingByBatch.get(batchKey);
-            const sessionDay = session.startTime ? istDayKey(session.startTime) : null;
-            const sameDay = !sessionDay || !todayKey || sessionDay === todayKey;
-            if (isSessionCurrentlyLive(session, timing) && sameDay && session.trainerJoinedAt) {
+            if (isSessionCurrentlyLive(session, timing) && session.trainerJoinedAt) {
                 liveByBatch.set(batchKey, session);
             } else {
                 const endAt = getLiveWindowEnd(session.startTime, timing) || new Date();
@@ -806,7 +791,7 @@ export async function getCourseProgress(req, res) {
 
         const completionPercentage = totalSections > 0 ? Math.round((completedSections / totalSections) * 100) : 0;
         const canAccessRecordings = Boolean(user.canAccessRecordings);
-        const canViewRecordings = true;
+        const canViewRecordings = canAccessRecordings;
 
         const courseBatchesForRecordings = courseBatches.length ? courseBatches : [batch];
         const batchIds = courseBatchesForRecordings.map((item) => item._id).filter(Boolean);
@@ -888,7 +873,7 @@ export async function getCourseProgress(req, res) {
 
                             videos,
                             videoReferences: videos,
-                            recordingsLocked: false,
+                            recordingsLocked: !canViewRecordings,
                             canDownloadRecordings: canAccessRecordings,
 
                             isCompleted,
@@ -899,7 +884,7 @@ export async function getCourseProgress(req, res) {
                     const moduleUnlocked = sections.some((s) => s.isCompleted === true);
                     const rawModuleVideos = module.videoReferences || module.videos || [];
                     const moduleVideos = canViewRecordings ? rawModuleVideos : [];
-                    const moduleRecordingsLocked = false;
+                    const moduleRecordingsLocked = !canViewRecordings;
 
                     return {
                         moduleName: module.title || module.moduleName,
@@ -1085,7 +1070,13 @@ export async function getCourseClassDays(req, res) {
             })
         );
 
-        const groupedDays = groupSessionsByDay(collapsed, batchNameById);
+        const canViewRecordings = Boolean(user?.canAccessRecordings);
+        const groupedDays = groupSessionsByDay(collapsed, batchNameById).map((day) => ({
+            ...day,
+            sessions: (day.sessions || []).map((session) =>
+                canViewRecordings ? session : { ...session, recording: null }
+            ),
+        }));
         const recentCutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
         const recentKey = new Intl.DateTimeFormat("en-CA", {
             timeZone: "Asia/Kolkata",

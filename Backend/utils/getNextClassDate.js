@@ -11,6 +11,8 @@ const DAY_INDEX = {
 const DEFAULT_TZ = "Asia/Kolkata";
 /** Fallback live window after start when endTime is missing (matches FE popup). */
 const DEFAULT_LIVE_WINDOW_MS = 90 * 60 * 1000;
+/** Extra time after scheduled class end so overtime teaching is not auto-closed. */
+export const LIVE_OVERTIME_GRACE_MS = 3 * 60 * 60 * 1000;
 
 const zonedParts = (date, timeZone) => {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -197,8 +199,9 @@ export function getLiveWindowEnd(sessionStart, classTiming) {
 }
 
 /**
- * True only while an open ClassSession is still inside the batch schedule window.
- * Stale sessions (endTime null but past class end) are NOT live.
+ * True while an open ClassSession is still inside the schedule window
+ * plus overtime grace. Trainer End Class still closes it immediately.
+ * Stale leftover sessions after grace, or from a previous window, are NOT live.
  */
 export function isSessionCurrentlyLive(session, classTiming, now = new Date()) {
   if (!session || session.endTime) return false;
@@ -207,8 +210,8 @@ export function isSessionCurrentlyLive(session, classTiming, now = new Date()) {
   if (now < startAt) return false;
 
   const liveUntil = getLiveWindowEnd(startAt, classTiming);
-  if (!liveUntil) return now - startAt < DEFAULT_LIVE_WINDOW_MS;
-  return now <= liveUntil;
+  if (!liveUntil) return now - startAt < DEFAULT_LIVE_WINDOW_MS + LIVE_OVERTIME_GRACE_MS;
+  return now.getTime() <= liveUntil.getTime() + LIVE_OVERTIME_GRACE_MS;
 }
 
 export { parseHm as parseClassHm, zonedParts as classZonedParts, DEFAULT_LIVE_WINDOW_MS };

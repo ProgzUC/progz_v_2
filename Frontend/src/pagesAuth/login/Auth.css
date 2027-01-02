@@ -287,6 +287,11 @@ body:has(.auth-page-layout) {
 }
 
 .forgot:hover,
+.magic-link-btn {
+  display: block;
+  margin: 8px 0 0 auto;
+}
+
 .forgot-btn:hover {
   text-decoration: underline;
 }

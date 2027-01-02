@@ -57,7 +57,7 @@ const MagicLogin = () => {
           <h2 className="auth-title">
             {status === "loading" && "Signing you in…"}
             {status === "success" && "You're in!"}
-            {status === "error" && "Link expired"}
+            {status === "error" && "Login link unavailable"}
           </h2>
 
           {status === "loading" && (
@@ -71,7 +71,7 @@ const MagicLogin = () => {
           {status === "error" && (
             <>
               <p className="auth-subtitle">
-                Request a new passwordless login link from the login page using your registered email.
+                This login link is missing or expired. Go back to login, request a new link, or use Forgot Password.
               </p>
               <Link to="/login" className="login-btn" style={{ display: "inline-block", textAlign: "center" }}>
                 Back to Login

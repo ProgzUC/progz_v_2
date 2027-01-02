@@ -30,7 +30,7 @@ const NAV_GROUPS = [
             { name: "My Progress", to: "/student-dashboard/progress", icon: "bi-graph-up-arrow" },
             { name: "My Attendance", to: "/student-dashboard/my-attendance", icon: "bi-calendar-check" },
             { name: "My Projects", to: "/student-dashboard/projects", icon: "bi-folder2-open" },
-            { name: "Certificates & Portfolio", to: "/student-dashboard/certificate", icon: "bi-award-fill" },
+            { name: "Certificates", to: "/student-dashboard/certificate", icon: "bi-award-fill" },
             { name: "Announcements", to: "/student-dashboard/announcements", icon: "bi-megaphone-fill" },
             { name: "My Profile", to: "/student-dashboard/profile", icon: "bi-person-circle" },
         ],
@@ -48,14 +48,14 @@ const PAGE_TITLES = [
     { test: (path) => path.startsWith("/student-dashboard/my-courses"), title: "My Courses", hint: "Your enrolled courses and lessons" },
     { test: (path) => path.startsWith("/student-dashboard/my-batches"), title: "My Batches", hint: "Active cohorts and class schedule" },
     { test: (path) => path.startsWith("/student-dashboard/classroom"), title: "Classroom", hint: "Live class sessions" },
-    { test: (path) => path.startsWith("/student-dashboard/class-studio"), title: "Class Studio", hint: "Interactive slides and session materials" },
+    { test: (path) => path.startsWith("/student-dashboard/class-studio"), title: "Class Studio", hint: "Open a PDF on this device" },
     { test: (path) => path.startsWith("/student-dashboard/tasks/"), title: "Task Details", hint: "View instructions and submit work" },
     { test: (path) => path.startsWith("/student-dashboard/tasks"), title: "Tasks & Assignments", hint: "Your daily tasks and submissions" },
     { test: (path) => path.startsWith("/student-dashboard/compiler"), title: "Compiler", hint: "Write, run, and test code in browser" },
     { test: (path) => path.startsWith("/student-dashboard/progress"), title: "My Progress", hint: "Track milestones and course completion" },
     { test: (path) => path.startsWith("/student-dashboard/my-attendance"), title: "My Attendance", hint: "Your class attendance history" },
     { test: (path) => path.startsWith("/student-dashboard/projects"), title: "My Projects", hint: "Hands-on builds and submissions" },
-    { test: (path) => path.startsWith("/student-dashboard/certificate"), title: "Certificates & Portfolio", hint: "Earned certificates and credentials" },
+    { test: (path) => path.startsWith("/student-dashboard/certificate"), title: "Certificates", hint: "Earned certificates and credentials" },
     { test: (path) => path.startsWith("/student-dashboard/announcements"), title: "Announcements", hint: "Updates from your trainers and admins" },
     { test: (path) => path.startsWith("/student-dashboard/profile"), title: "My Profile", hint: "Account details and preferences" },
 ];
@@ -200,6 +200,14 @@ function HeaderContent({ onLogout }) {
                 </nav>
 
                 <div className="student-sidebar-footer">
+                    <a
+                        className="student-sidebar-link"
+                        href="/user-manual/"
+                        onClick={closeMenu}
+                    >
+                        <i className="bi bi-question-circle" aria-hidden="true"></i>
+                        <span>Help</span>
+                    </a>
                     <button
                         type="button"
                         className="student-sidebar-link student-sidebar-link--logout"
@@ -242,7 +250,7 @@ function HeaderContent({ onLogout }) {
                         <input
                             type="search"
                             value={search}
-                            placeholder="Search courses, tasks, pages"
+                            placeholder="Search pages"
                             onChange={(event) => {
                                 setSearch(event.target.value);
                                 setSearchOpen(true);

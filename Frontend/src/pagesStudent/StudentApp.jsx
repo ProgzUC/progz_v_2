@@ -17,6 +17,7 @@ import StudentProjects from "./components/Projects/StudentProjects";
 import ClassStudio from "../pagesTrainer/components/ClassStudio/ClassStudio";
 import StudentAnnouncements from "./components/Announcements/StudentAnnouncements";
 import StudentProgress from "./components/Progress/StudentProgress";
+import NotFound from "../components/common/NotFound/NotFound";
 
 import Header from "./components/Header/Header";
 import CourseDetails from "./components/CourseDetails/CourseDetails";
@@ -65,6 +66,7 @@ export default function StudentApp() {
             <Route path="/progress" element={<StudentProgress />} />
             <Route path="/projects" element={<StudentProjects />} />
             <Route path="/announcements" element={<StudentAnnouncements />} />
+            <Route path="*" element={<NotFound homeTo="/student-dashboard" homeLabel="Go to dashboard" />} />
           </Routes>
         </main>
       </div>

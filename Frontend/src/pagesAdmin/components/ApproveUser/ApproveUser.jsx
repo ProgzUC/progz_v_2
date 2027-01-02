@@ -185,11 +185,12 @@ const ApproveUser = () => {
     }
   };
 
-  const { mutate: approve } = useApproveUser();
-  const { mutate: reject } = useRejectUser();
+  const { mutateAsync: approve } = useApproveUser();
+  const { mutateAsync: reject } = useRejectUser();
 
   const handleView = (user) => {
-    navigate("/admin/user-detail-view", { state: { user } });
+    const id = getUserId(user);
+    navigate(`/admin/user-detail-view?id=${encodeURIComponent(id)}`, { state: { user } });
   };
 
   const handleApprove = async (user) => {
@@ -201,8 +202,12 @@ const ApproveUser = () => {
       confirmButtonText: "Yes, approve!",
     });
     if (!ok) return;
-    approve(user._id || user.id);
-    showSuccess("User has been approved.");
+    try {
+      await approve(user._id || user.id);
+      showSuccess("User has been approved.");
+    } catch (err) {
+      showError(getErrorMessage(err, "The user could not be approved. Try again."));
+    }
   };
 
   const handleReject = async (user) => {
@@ -214,8 +219,12 @@ const ApproveUser = () => {
       confirmButtonText: "Yes, reject!",
     });
     if (!ok) return;
-    reject(user._id || user.id);
-    showSuccess("User has been rejected.");
+    try {
+      await reject(user._id || user.id);
+      showSuccess("User has been rejected.");
+    } catch (err) {
+      showError(getErrorMessage(err, "The user could not be rejected. Try again."));
+    }
   };
 
   return (

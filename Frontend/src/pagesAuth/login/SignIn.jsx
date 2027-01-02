@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import pattern from "../../assets/login/pattern.png";
 import "./Auth.css";
-import { login, forgotPassword } from "../../api/authApi";
+import { login, forgotPassword, requestMagicLogin } from "../../api/authApi";
 import { showError, showSuccess } from "../../utils/toast";
 
 const safeNextPath = (value) => {
@@ -35,7 +35,7 @@ const SignIn = () => {
     }
   }, [navigate]);
 
-  // Views: 'login' | 'forgot'
+  // Views: 'login' | 'forgot' | 'magic'
   const [view, setView] = useState("login");
 
   const [email, setEmail] = useState("");
@@ -45,6 +45,7 @@ const SignIn = () => {
   const [fieldErrors, setFieldErrors] = useState({});
 
   const [forgotEmail, setForgotEmail] = useState("");
+  const [magicEmail, setMagicEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -138,6 +139,31 @@ const SignIn = () => {
     }
   };
 
+  const handleMagicSubmit = async (e) => {
+    e.preventDefault();
+    setFieldErrors({});
+
+    if (!magicEmail.trim()) {
+      setFieldErrors({ magicEmail: "Email is required" });
+      return;
+    }
+    if (!emailRegex.test(magicEmail.trim())) {
+      setFieldErrors({ magicEmail: "Please enter a valid email address" });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await requestMagicLogin({ email: magicEmail });
+      showSuccess(res.msg || "If an account exists for that email, a login link has been sent.");
+      setView("login");
+    } catch (err) {
+      showError(err.message || "The login link could not be sent.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="auth-page-layout">
       <div className="auth-container">
@@ -222,6 +248,9 @@ const SignIn = () => {
                     Forgot Password?
                   </button>
                 </div>
+                <button type="button" onClick={() => setView("magic")} className="forgot forgot-btn magic-link-btn">
+                  Email me a login link
+                </button>
 
                 {formError ? (
                   <div className="auth-form-error" role="alert">
@@ -282,6 +311,46 @@ const SignIn = () => {
                 </div>
                 <button className="login-btn" type="submit" disabled={loading}>
                   {loading ? "Sending..." : "Send Reset Link"}
+                </button>
+              </form>
+            </>
+          )}
+
+          {view === "magic" && (
+            <>
+              <button type="button" className="welcome back-link" onClick={() => setView("login")}>
+                ← Back to Login
+              </button>
+              <h2 className="auth-title">Email login link</h2>
+              <p className="auth-subtitle">
+                Enter your registered email and we&apos;ll send a one-time sign-in link.
+              </p>
+
+              <form onSubmit={handleMagicSubmit} className="auth-form" noValidate>
+                <div className={`auth-input-group ${fieldErrors.magicEmail ? "has-error" : ""}`}>
+                  <label htmlFor="magic-email">Enter your Email</label>
+                  <div className="input-wrapper">
+                    <FiMail className="input-icon" aria-hidden="true" />
+                    <input
+                      id="magic-email"
+                      type="email"
+                      placeholder="e.g. jane@example.com"
+                      value={magicEmail}
+                      onChange={(e) => {
+                        setMagicEmail(e.target.value);
+                        if (fieldErrors.magicEmail) {
+                          setFieldErrors((prev) => ({ ...prev, magicEmail: "" }));
+                        }
+                      }}
+                      aria-invalid={fieldErrors.magicEmail ? "true" : "false"}
+                    />
+                  </div>
+                  {fieldErrors.magicEmail && (
+                    <span className="field-error">{fieldErrors.magicEmail}</span>
+                  )}
+                </div>
+                <button className="login-btn" type="submit" disabled={loading}>
+                  {loading ? "Sending..." : "Send login link"}
                 </button>
               </form>
             </>

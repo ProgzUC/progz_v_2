@@ -27,6 +27,7 @@ import {
 import { enrollStudentIntoCourses } from "../utils/batchEnrollment.js";
 import { stripTrainerRequestFields, closeTrainerStudentRequest } from "../utils/trainerStudentRequests.js";
 import { ensureBatchMeetLink, syncBatchMeetCohosts } from "../services/googleMeet/index.js";
+import { ensureStudentOnOpenSession } from "./classSessionController.js";
 
 export { enrollStudentIntoCourses };
 
@@ -204,7 +205,7 @@ export const createBatch = async (req, res) => {
       trainers.length
         ? User.find({ _id: { $in: trainers.map((t) => t.trainer) } }).select("_id role").lean()
         : [],
-      students.length ? User.countDocuments({ _id: { $in: students } }) : 0,
+      students.length ? User.countDocuments({ _id: { $in: students }, role: "student" }) : 0,
     ]);
 
     const trainerRoles = new Map(trainerDocs.map((u) => [String(u._id), String(u.role).toLowerCase()]));
@@ -416,6 +417,9 @@ export const enrollStudent = async (req, res) => {
 
         const student = await User.findById(studentId);
         if (!student) return res.status(404).json({ msg: "Student not found" });
+        if (String(student.role || "").toLowerCase() !== "student") {
+            return res.status(400).json({ msg: "Only student accounts can be enrolled in a batch" });
+        }
 
         let batchDirty = false;
 
@@ -468,6 +472,7 @@ export const enrollStudent = async (req, res) => {
 
         const courseIds = getBatchCourseIds(batch);
         await enrollStudentIntoCourses(student, batchId, courseIds);
+        await ensureStudentOnOpenSession(batchId, student._id);
 
         await logAuditAction({
             req,
@@ -1044,6 +1049,7 @@ export const bulkEnrollStudents = async (req, res) => {
             try {
                 const student = await User.findById(sId);
                 if (!student) continue;
+                if (String(student.role || "").toLowerCase() !== "student") continue;
 
                 const alreadyInBatch = batch.students.some(
                     (id) => String(id) === String(sId)
@@ -1056,6 +1062,7 @@ export const bulkEnrollStudents = async (req, res) => {
 
                 const courseIds = getBatchCourseIds(batch);
                 await enrollStudentIntoCourses(student, batchId, courseIds);
+                await ensureStudentOnOpenSession(batchId, student._id);
 
                 await logAuditAction({
                     req,

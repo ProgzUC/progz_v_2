@@ -204,6 +204,10 @@ const Navbar = () => {
                         <i className="bi bi-person-circle" aria-hidden="true"></i>
                         <span>My Profile</span>
                     </button>
+                    <a className="trainer-sidebar-link" href="/user-manual/">
+                        <i className="bi bi-question-circle" aria-hidden="true"></i>
+                        <span>Help</span>
+                    </a>
                     <button type="button" className="trainer-sidebar-link trainer-sidebar-link--logout" onClick={handleLogout}>
                         <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
                         <span>Log Out</span>

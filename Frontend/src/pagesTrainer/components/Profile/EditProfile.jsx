@@ -26,6 +26,9 @@ const EditProfile = () => {
     const [formData, setFormData] = useState(profileData || {});
     const [selectedFile, setSelectedFile] = useState(null);
     const [saving, setSaving] = useState(false);
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
 
     // Update formData when profileData loads
     React.useEffect(() => {
@@ -72,8 +75,34 @@ const EditProfile = () => {
                 delete payload.profileImage;
             }
 
+            const changingPassword = Boolean(currentPassword || newPassword || confirmPassword);
+            if (changingPassword) {
+                if (!currentPassword || !newPassword) {
+                    setSaving(false);
+                    showError('Enter your current password and a new password.');
+                    return;
+                }
+                if (newPassword.length < 8) {
+                    setSaving(false);
+                    showError('New password must be at least 8 characters.');
+                    return;
+                }
+                if (newPassword !== confirmPassword) {
+                    setSaving(false);
+                    showError('New password and confirm password do not match.');
+                    return;
+                }
+                payload.currentPassword = currentPassword;
+                payload.newPassword = newPassword;
+            }
+
             updateProfile.mutate(payload, {
                 onSuccess: () => {
+                    if (changingPassword) {
+                        showSuccess('Password updated. Please log in again.');
+                        navigate('/');
+                        return;
+                    }
                     showSuccess('Profile updated successfully!');
                     leaveEditor();
                 },
@@ -309,6 +338,47 @@ const EditProfile = () => {
                                             value={formData.skills || ''}
                                             onChange={handleChange}
                                             placeholder="e.g. React, Node.js, Python"
+                                        />
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section className="details-section bordered-section">
+                                <div className="section-header">
+                                    <div className="section-title-group">
+                                        <h2>Change password</h2>
+                                        <p>Leave these fields empty if you only want to update profile details.</p>
+                                    </div>
+                                </div>
+                                <div className="form-grid">
+                                    <div className="form-group">
+                                        <label htmlFor="trainer-current-password">Current password</label>
+                                        <input
+                                            id="trainer-current-password"
+                                            type="password"
+                                            value={currentPassword}
+                                            onChange={(e) => setCurrentPassword(e.target.value)}
+                                            autoComplete="current-password"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="trainer-new-password">New password</label>
+                                        <input
+                                            id="trainer-new-password"
+                                            type="password"
+                                            value={newPassword}
+                                            onChange={(e) => setNewPassword(e.target.value)}
+                                            autoComplete="new-password"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="trainer-confirm-password">Confirm new password</label>
+                                        <input
+                                            id="trainer-confirm-password"
+                                            type="password"
+                                            value={confirmPassword}
+                                            onChange={(e) => setConfirmPassword(e.target.value)}
+                                            autoComplete="new-password"
                                         />
                                     </div>
                                 </div>

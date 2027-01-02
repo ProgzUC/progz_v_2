@@ -1,5 +1,7 @@
-import React from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { fetchPendingUser } from "../../../api/userApi";
+import { getErrorMessage } from "../../../utils/apiError";
 import "./UserDetailView.css";
 
 const Field = ({ label, value, full = false }) => (
@@ -12,25 +14,55 @@ const Field = ({ label, value, full = false }) => (
 const UserDetailView = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const pendingId = searchParams.get("id") || location.state?.user?._id || location.state?.user?.id;
+  const [user, setUser] = useState(location.state?.user || null);
+  const [error, setError] = useState(pendingId ? "" : "This registration is no longer available.");
+  const [loading, setLoading] = useState(Boolean(pendingId));
 
-  const user = location.state?.user || {
-    name: "Ram",
-    email: "ram@gmail.com",
-    phone: "8220807628",
-    alternatePhone: "8220807628",
-    altPhone: "8220807628",
-    dob: "26/11/2026",
-    address: "456 Elm Street, Suite 3 Los Angeles, CA 90001, USA",
-    role: "Student",
-    education: "Bsc",
-    university: "Harvard University, Stanford",
-    profession: "N/A",
-    experience: "0",
-    employmentStatus: "N/A",
-    skills: "",
-    zenCourseName: "",
-    zenCourseType: "",
-  };
+  useEffect(() => {
+    let cancelled = false;
+    if (!pendingId) return undefined;
+
+    fetchPendingUser(pendingId)
+      .then((data) => {
+        if (cancelled) return;
+        setUser(data);
+        setError("");
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setUser(null);
+        setError(getErrorMessage(err, "This registration is no longer available."));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingId]);
+
+  if (loading) {
+    return (
+      <div className="ud-page">
+        <p>Loading registration details…</p>
+      </div>
+    );
+  }
+
+  if (!user || error) {
+    return (
+      <div className="ud-page">
+        <button type="button" className="ud-back" onClick={() => navigate("/admin/approve-users")}>
+          <i className="bi bi-arrow-left" aria-hidden="true" />
+          Back
+        </button>
+        <p>{error || "This registration is no longer available."}</p>
+      </div>
+    );
+  }
 
   const initials = String(user.name || "U")
     .trim()
@@ -42,7 +74,7 @@ const UserDetailView = () => {
 
   return (
     <div className="ud-page">
-      <button type="button" className="ud-back" onClick={() => navigate(-1)}>
+      <button type="button" className="ud-back" onClick={() => navigate("/admin/approve-users")}>
         <i className="bi bi-arrow-left" aria-hidden="true" />
         Back
       </button>

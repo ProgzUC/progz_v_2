@@ -20,6 +20,7 @@ const StudentSignup = () => {
         role: '',
         educationEmployment: {}
     });
+    const [submitted, setSubmitted] = useState(false);
 
     const handleNextStep = (stepData) => {
         // Save the current step's data
@@ -58,7 +59,7 @@ const StudentSignup = () => {
             await registerUser(completeData);
 
             showSuccess('Your registration is pending approval. You will be notified once approved.');
-            navigate('/login');
+            setSubmitted(true);
         } catch (error) {
             showError(getErrorMessage(error, 'Something went wrong. Please try again.'));
         }
@@ -103,6 +104,24 @@ const StudentSignup = () => {
                 );
         }
     };
+
+    if (submitted) {
+        return (
+            <div className="signup-page-layout">
+                <div className="signup-waiting">
+                    <p className="signup-waiting-kicker">Registration received</p>
+                    <h1>Waiting for admin approval</h1>
+                    <p>
+                        Your account is pending. You can log in after the academy approves it.
+                        If you try before approval, ProgZ will tell you the account is still waiting.
+                    </p>
+                    <button type="button" className="signup-waiting-btn" onClick={() => navigate('/login')}>
+                        Go to login
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="signup-page-layout">

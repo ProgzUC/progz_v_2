@@ -22,6 +22,7 @@ import AttendanceReport from "./components/reports/AttendanceReport.jsx";
 import OperationalReports from "./components/reports/OperationalReports.jsx";
 import DailyReport from "./components/reports/DailyReport.jsx";
 import Settings from "./components/Settings/Settings.jsx";
+import NotFound from "../components/common/NotFound/NotFound.jsx";
 
 import UserEnrollment from "./components/Sign/UserEnrollment.jsx";
 import UserDetailView from "./components/ApproveUser/UserDetailView.jsx";
@@ -96,6 +97,7 @@ export default function AdminApp() {
                   <Route path="reports/attendance" element={<AttendanceReport />} />
                   <Route path="reports/daily" element={<DailyReport />} />
                   <Route path="monitoring" element={<Navigate to="/admin/overview" replace />} />
+                  <Route path="*" element={<NotFound homeTo="/admin/overview" homeLabel="Go to dashboard" />} />
                 </Routes>
             </AdminLayout>
           }

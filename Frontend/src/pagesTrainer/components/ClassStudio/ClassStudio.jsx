@@ -4,6 +4,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import './ClassStudio.css';
 import { listStoredPdfs, saveStoredPdf, deleteStoredPdf } from './classStudioStorage';
 import { showSuccess, showError } from '../../../utils/toast';
+import { useLocation } from 'react-router-dom';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -25,6 +26,8 @@ function isPdfFile(file) {
 }
 
 export default function ClassStudio() {
+    const location = useLocation();
+    const isStudentStudio = location.pathname.startsWith('/student-dashboard');
     const [pdfs, setPdfs] = useState([]);
     const [activePdfId, setActivePdfId] = useState(null);
     const [numPages, setNumPages] = useState(0);
@@ -343,10 +346,12 @@ export default function ClassStudio() {
         <section className="class-studio-page">
             <header className="cs-header">
                 <div>
-                    <p className="cs-kicker">Teaching materials</p>
+                    <p className="cs-kicker">{isStudentStudio ? 'This device' : 'Teaching materials'}</p>
                     <h1>Class Studio</h1>
                     <p className="cs-lead">
-                        Upload PDF slides or notes and present them directly inside ProgZ.
+                        {isStudentStudio
+                            ? 'Open a PDF on this device to read slides. Trainer class files are shared in the live classroom, not from this page.'
+                            : 'Upload PDF slides or notes and present them directly inside ProgZ.'}
                     </p>
                 </div>
 
@@ -548,7 +553,9 @@ export default function ClassStudio() {
                                 </span>
                                 <h3>No PDF selected</h3>
                                 <p>
-                                    Upload a PDF file to view and present it right here inside ProgZ — without opening a new browser tab.
+                                    {isStudentStudio
+                                        ? 'Choose a PDF from this device to read it here. Files stay on this browser only.'
+                                        : 'Upload a PDF file to view and present it right here inside ProgZ — without opening a new browser tab.'}
                                 </p>
                                 <button
                                     type="button"

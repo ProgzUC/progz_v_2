@@ -1,5 +1,5 @@
 import express from "express";
-import { registerUser, adminCreateUser, approveUser, getAllPendingUsers, rejectUser, deleteUser, updateUser, getUser, getAllUsers } from "../controllers/userController.js";
+import { registerUser, adminCreateUser, approveUser, getAllPendingUsers, getPendingUser, rejectUser, deleteUser, updateUser, getUser, getAllUsers } from "../controllers/userController.js";
 import { bulkImportStudents } from "../controllers/bulkImportController.js";
 import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
 import { registrationRateLimit, submissionRateLimit } from "../middlewares/rateLimit.js";
@@ -108,6 +108,7 @@ router.post("/approve/:id", protect, authorizeRoles("admin"), approveUser);
  *         description: List of pending users
  */
 router.get("/pending", protect, authorizeRoles("admin"), getAllPendingUsers);
+router.get("/pending/:id", protect, authorizeRoles("admin"), getPendingUser);
 
 /**
  * @swagger

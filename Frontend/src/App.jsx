@@ -10,6 +10,7 @@ import AuthBootstrap from "./components/auth/AuthBootstrap";
 import GuestOnlyRoute from "./components/auth/GuestOnlyRoute";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Unauthorized from "./components/auth/Unauthorized";
+import NotFound from "./components/common/NotFound/NotFound";
 import Loader from "./components/common/Loader/Loader";
 import GoogleOAuthReturnHandler from "./components/auth/GoogleOAuthReturnHandler";
 
@@ -68,6 +69,7 @@ const App = () => {
                 </ProtectedRoute>
               }
             />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </AuthBootstrap>

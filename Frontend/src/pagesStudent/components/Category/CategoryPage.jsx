@@ -47,7 +47,7 @@ const DURATION_OPTIONS = [
 const TYPE_OPTIONS = [
   { id: "all", label: "All Courses" },
   { id: "enrolled", label: "Enrolled" },
-  { id: "available", label: "Available to Join" },
+  { id: "available", label: "Not enrolled" },
 ];
 
 const SORT_OPTIONS = [

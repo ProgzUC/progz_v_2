@@ -55,6 +55,11 @@ export const restoreItem = async (req, res) => {
             if (existing) {
                 return res.status(400).json({ message: "ID conflict: Item with this ID already exists in active users." });
             }
+            if (!data.password) {
+                return res.status(400).json({
+                    message: "This user cannot be restored because the saved account is missing login data. Ask them to sign up again.",
+                });
+            }
             await User.create(data);
         } else if (itemType === "Batch") {
             const existing = await Batch.findById(data._id);

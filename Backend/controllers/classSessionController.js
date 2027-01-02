@@ -55,6 +55,41 @@ function requireMeetLink(batch) {
     return Boolean(batch?.meetLink && String(batch.meetLink).trim());
 }
 
+function isBatchClosedForClass(batch) {
+    return ["completed", "cancelled", "on-hold"].includes(String(batch?.status || "").toLowerCase());
+}
+
+function istDayKey(value) {
+    try {
+        return new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).format(value instanceof Date ? value : new Date(value));
+    } catch {
+        return null;
+    }
+}
+
+export async function ensureStudentOnOpenSession(batchId, studentId) {
+    const session = await ClassSession.findOne({ batch: batchId, endTime: null });
+    if (!session) return null;
+    const already = (session.attendance || []).some(
+        (entry) => String(entry.student) === String(studentId)
+    );
+    if (!already) {
+        session.attendance.push({
+            student: studentId,
+            status: "Absent",
+            joinedAt: null,
+            leftAt: null,
+        });
+        await session.save();
+    }
+    return session;
+}
+
 function isJitsiMeetLink(link) {
     return /meet\.jit\.si/i.test(String(link || ""));
 }
@@ -158,6 +193,9 @@ export async function startClass(req, res) {
         if (!isTrainerAssigned) {
             return res.status(403).json({ message: "You are not assigned to this batch" });
         }
+        if (isBatchClosedForClass(batch)) {
+            return res.status(400).json({ message: "This batch is not open for live class." });
+        }
 
         const ensured = await ensureMeetLinkOnBatch(batchId);
         const meetResult = ensured.meet;
@@ -238,6 +276,18 @@ export async function joinClass(req, res) {
                 return res.status(403).json({ message: "You are not assigned to this batch" });
             }
         }
+        if (isBatchClosedForClass(batch)) {
+            return res.status(400).json({ message: "This batch is not open for live class." });
+        }
+
+        if (role === "student") {
+            const isEnrolled = batch.students.some(
+                (s) => String(s._id) === String(userId)
+            );
+            if (!isEnrolled) {
+                return res.status(403).json({ message: "You are not enrolled in this batch" });
+            }
+        }
 
         let meetResult = null;
         if (role === "trainer") {
@@ -306,34 +356,28 @@ export async function joinClass(req, res) {
 
         // ── Student join: require active session; mark Present/Late (JWT identity) ──
         if (role === "student") {
-            const isEnrolled = batch.students.some(
-                (s) => String(s._id) === String(userId)
-            );
-            if (!isEnrolled) {
-                return res.status(403).json({ message: "You are not enrolled in this batch" });
-            }
-
             const session = await ClassSession.findOne({ batch: batchId, endTime: null });
             if (!session || !session.trainerJoinedAt) {
-                const endedToday = await ClassSession.findOne({
+                const lastEnded = await ClassSession.findOne({
                     batch: batchId,
                     endTime: { $ne: null },
                 })
                     .sort({ endTime: -1 })
                     .select("endTime")
                     .lean();
-                const endedRecently =
-                    endedToday?.endTime &&
-                    Date.now() - new Date(endedToday.endTime).getTime() < 12 * 60 * 60 * 1000;
+                const endedToday =
+                    lastEnded?.endTime &&
+                    istDayKey(lastEnded.endTime) === istDayKey(new Date());
                 return res.status(400).json({
-                    message: endedRecently
+                    message: endedToday
                         ? "This class has ended."
                         : "Class has not started yet. Please wait for the trainer to start the class.",
-                    ended: Boolean(endedRecently),
+                    ended: Boolean(endedToday),
                 });
             }
 
-            const entry = session.attendance.find(
+            const liveSession = await ensureStudentOnOpenSession(batchId, userId);
+            const entry = liveSession?.attendance.find(
                 (e) => String(e.student) === String(userId)
             );
             if (!entry) {
@@ -343,8 +387,8 @@ export async function joinClass(req, res) {
             // First join only — no duplicate Present/Late flips
             if (!entry.joinedAt) {
                 entry.joinedAt = now;
-                entry.status = computeJoinStatus(session.startTime, now);
-                await session.save();
+                entry.status = computeJoinStatus(liveSession.startTime, now);
+                await liveSession.save();
             }
 
             if (batch.meetSpaceName && (await isOrganizerMeetReady())) {
@@ -361,7 +405,7 @@ export async function joinClass(req, res) {
                 }
             }
 
-            const populated = await populateSession(session._id);
+            const populated = await populateSession(liveSession._id);
             return res.json({
                 meetLink: batch.meetLink,
                 role: "student",
